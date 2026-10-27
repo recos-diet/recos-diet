@@ -25,6 +25,7 @@ Fichiers associés :
 | 2026-10-06 | Phase conservée quand le poids, le produit ou les pathologies changent. Poids de calcul = poids ajusté (égal au poids réel si IMC ≤ 30). Débit toujours sur 24 h/24. Cible protéique à mettre davantage en valeur ; proposition à valider : bornes en g/kg/j dans la frise. |
 | 2026-10-06 | Anorexie mentale : phase 1 avec les mêmes chiffres que pour les autres patients. Statut protéique : pas de borne basse en phases 1 et 2, pas de marge de tolérance. Si la frise porte les bornes, elle affiche aussi les bornes énergétiques, et l'en-tête de phase ne reprend la cible protéique qu'en g/j. |
 | 2026-10-13 | Variante 1 retenue : bornes énergétiques et protéiques dans la frise, cible protéique en g/j seulement dans l'en-tête de phase. Phases renommées « Défaillance stabilisée », « Phase aiguë tardive », « Réhabilitation ». Phase 1 : cible énergétique de 6 kcal/kg/j (au lieu de ≤ 10). Poids ajusté appliqué dès IMC > 25 : retour sur la condition modifiée par 49a98b7, sa nouvelle formule est conservée. Nouveau concept : apports énergétiques non nutritionnels (propofol, glucosé, CVVH citrate), déduits de la cible énergétique sauf en phase 1, avec un débit libellé « Débit cible corrigé ». |
+| 2026-10-26 | Correction du débit abandonnée (trop de cas particuliers, cf. note vocale `transcript-vocal-2026-10-26.txt`) : les débits cibles restent ceux des paliers 6, 10, 15, 20, 20, 25 kcal/kg/j. Les apports non nutritionnels deviennent informatifs : pour chaque débit, énergie réelle totale (produit + apports non nutritionnels), surplus par rapport à la cible énergétique et taux de surplus. Avertissement éventuel encore à discuter. |
 
 ## 1. Objectif
 
@@ -71,22 +72,24 @@ Règles transmises par l'équipe diététique :
 Notations : `P` poids ajusté du patient (kg) — dans l'application il est égal au poids réel
 si IMC ≤ 25 (seuil à rétablir, cf. décision du 2026-10-13) —, `E` cible énergétique du palier (kcal/kg/j),
 `K` densité énergétique du produit (kcal/L), `G` teneur protéique du produit (g/L), `A` apports
-énergétiques non nutritionnels (kcal/j, § 4), **pris à 0 en phase 1**.
+énergétiques non nutritionnels (kcal/j, § 4), informatifs : ils n'entrent pas dans le débit.
 
 1. Cible énergétique du palier : `E` kcal/kg/j, soit `P × E` kcal/j.
-2. Débit théorique, toujours sur 24 h/24 : `D_th = (P × E − A) / K × 1000 / 24` (mL/h). Hypothèse
-   de la maquette : si `A ≥ P × E`, le débit est nul (question ouverte).
+2. Débit théorique, toujours sur 24 h/24 : `D_th = P × E / K × 1000 / 24` (mL/h).
 3. **Débit cible = `D = arrondi(D_th)` à l'entier le plus proche** (règle figée par l'équipe
    diététique, pas d'arrondi par défaut). Seuls des débits entiers sont applicables sur les pompes ;
    c'est une contrainte opérationnelle, pas un choix d'affichage.
 4. Volume quotidien effectif : `V = D × 24 / 1000` (L/j).
 5. Apports « réels », **toujours calculés à partir du débit arrondi `D`** :
-   - énergie totale `= V × K + A` (kcal/j) ; énergie par kg `= (V × K + A) / P` (kcal/kg/j). Ajout
-     de `A` : hypothèse de la maquette, puisque c'est ce total qui est comparé à la cible ;
+   - énergie réelle totale `= V × K + A` (kcal/j) ; énergie par kg `= (V × K + A) / P` (kcal/kg/j) ;
    - protéines totales `= V × G` (g/j) ; protéines par kg `= V × G / P` (g/kg/j). Les apports non
      nutritionnels n'apportent pas de protéines.
-6. Bornes protéiques de la phase en g/j : `borne (g/kg/j) × P`.
-7. Statut protéique de chaque palier : dans la cible si les protéines réelles respectent les bornes
+6. Surplus énergétique, seulement si `A > 0` : `S = V × K + A − P × E` (kcal/j), soit `S / P`
+   (kcal/kg/j) ; taux de surplus `= S / (P × E)`, en % de la cible, arrondi à l'unité. `S` comprend
+   aussi l'écart dû à l'arrondi du débit (quelques kcal, dans un sens ou dans l'autre) ; s'il est
+   nul ou négatif, la maquette affiche « aucun ».
+7. Bornes protéiques de la phase en g/j : `borne (g/kg/j) × P`.
+8. Statut protéique de chaque palier : dans la cible si les protéines réelles respectent les bornes
    de la phase, **sans marge de tolérance**. Phases 1 et 2 : pas de borne basse, un apport très bas
    est dans la cible. Sinon hors cible, par excès ou par défaut, avec un **écart exprimé en g/j** (protéines
    réelles g/j − borne dépassée g/j).
@@ -109,24 +112,27 @@ Patient 70 kg, Nutrison Protein Plus Energy (1500 kcal/L, 75 g/L), sans apport n
 | 3 | 25 | 1750 | 48,61 | **49** | 1764 | 25,2 | 88,2 | 1,26 | 84 à 105 | dans la cible |
 
 Même patient avec du propofol à 10 mL/h : `A = 10 × 24 × 1,1 = 264` kcal/j, soit 3,8 kcal/kg/j.
-La colonne « kcal/j réel » inclut `A` (hypothèse de la maquette).
+Débits et protéines inchangés (tableau précédent) ; seules l'énergie totale et le surplus changent.
 
-| Phase | Palier | Cible kcal/j | Cible produit kcal/j | D_th | D (mL/h) | kcal/j réel | kcal/kg/j réel | g prot/j | g/kg/j | Bornes g/j | Statut (écart) |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 6 | 420 | 420 (pas de déduction) | 11,67 | **12** | 432 | 6,2 | 21,6 | 0,31 | ≤ 28 | dans la cible |
-| 2 | 10 | 700 | 436 | 12,11 | **12** corrigé | 696 | 9,9 | 21,6 | 0,31 | ≤ 63 | dans la cible |
-| 2 | 15 | 1050 | 786 | 21,83 | **22** corrigé | 1056 | 15,1 | 39,6 | 0,57 | ≤ 63 | dans la cible |
-| 2 | 20 | 1400 | 1136 | 31,56 | **32** corrigé | 1416 | 20,2 | 57,6 | 0,82 | ≤ 63 | dans la cible |
-| 3 | 20 | 1400 | 1136 | 31,56 | **32** corrigé | 1416 | 20,2 | 57,6 | 0,82 | 84 à 105 | en dessous (−26,4 g/j) |
-| 3 | 25 | 1750 | 1486 | 41,28 | **41** corrigé | 1740 | 24,9 | 73,8 | 1,05 | 84 à 105 | en dessous (−10,2 g/j) |
+| Phase | Palier | Cible kcal/j | D (mL/h) | kcal/j produit | kcal/j total | kcal/kg/j total | Surplus kcal/j | Surplus kcal/kg/j | Taux de surplus |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 6 | 420 | **12** | 432 | 696 | 9,9 | 276 | 3,9 | +66 % |
+| 2 | 10 | 700 | **19** | 684 | 948 | 13,5 | 248 | 3,5 | +35 % |
+| 2 | 15 | 1050 | **29** | 1044 | 1308 | 18,7 | 258 | 3,7 | +25 % |
+| 2 | 20 | 1400 | **39** | 1404 | 1668 | 23,8 | 268 | 3,8 | +19 % |
+| 3 | 20 | 1400 | **39** | 1404 | 1668 | 23,8 | 268 | 3,8 | +19 % |
+| 3 | 25 | 1750 | **49** | 1764 | 2028 | 29,0 | 278 | 4,0 | +16 % |
 
 Ces valeurs sont celles à reprendre dans `daily-target-flows.spec.ts`.
 
 ## 4. Apports énergétiques non nutritionnels
 
 Le patient reçoit parfois des produits non nutritionnels qui apportent néanmoins de l'énergie.
-L'utilisateur les déclare dans un encart placé au-dessus de la frise ; leur énergie `A` est retirée
-de la cible énergétique de chaque palier pour calculer le débit, **sauf en phase 1**.
+L'utilisateur les déclare dans un encart placé au-dessus de la frise. Leur énergie `A` est
+**informative** : elle ne modifie pas le débit cible, mais s'ajoute à l'énergie réelle de chaque
+palier pour en donner le total et le surplus par rapport à la cible (§ 3). Retirer `A` de la cible
+pour corriger le débit (décision du 2026-10-13) a été abandonné le 2026-10-26 : trop de cas
+particuliers, notamment quand `A` couvre la cible.
 
 | Produit | Apport | Saisie |
 |---|---|---|
@@ -150,14 +156,14 @@ Règles transmises par l'équipe diététique :
   un chiffre après la virgule.
 - Dernière ligne, seulement si au moins un produit est coché : la somme des apports en kcal/kg/j,
   à 0,1 près.
-- Phases 2 et 3 : chaque débit calculé en déduisant des apports non nutritionnels est libellé
-  « Débit cible corrigé ».
+- Pour chaque débit, quand au moins un apport est saisi : énergie réelle totale, surplus par
+  rapport à la cible énergétique et taux de surplus.
 
-Propositions de la maquette (version 7), à valider : apport de chaque produit en kcal/j sur sa
+Propositions de la maquette (version 8), à valider : apport de chaque produit en kcal/j sur sa
 ligne et total aussi en kcal/j ; choisir une variante de glucosé coche le produit ; un produit
-dont le débit manque ou est mal formé n'est pas compté et son champ est
-signalé ; en phase 1, un rappel indique que les apports ne sont pas déduits ; la part non
-nutritionnelle est rappelée sous l'énergie réelle de chaque palier.
+dont le débit manque ou est mal formé n'est pas compté et son champ est signalé ; la part non
+nutritionnelle est rappelée sous l'énergie réelle totale ; total et surplus affichés aussi en
+phase 1 ; sans apport saisi, affichage inchangé (énergie réelle seule, pas de surplus).
 
 ## 5. Affichage
 
@@ -195,8 +201,10 @@ sélection de la phase, contenu de la phase choisie.
    - cible énergétique en kcal/kg/j **et** en kcal/j, libellée « Cible énergétique **10 kcal/kg/j**
      soit 700 kcal/j » (seule la valeur en kcal/kg/j est en gras) ;
    - **débit cible** en mL/h (entier), la donnée principale, celle que le soignant programme ;
-     libellé « Débit cible corrigé » quand des apports non nutritionnels sont déduits (phases 2 et 3) ;
-   - énergie réelle (kcal/kg/j et kcal/j) et protéines réelles (g/kg/j et g/j) ;
+   - énergie réelle (kcal/kg/j et kcal/j) et protéines réelles (g/kg/j et g/j). Avec des apports non
+     nutritionnels, l'énergie devient « Énergie réelle totale » (« dont x kcal/kg/j non
+     nutritionnels »), suivie du « Surplus énergétique » (+x kcal/kg/j, +y kcal/j, « +z % de la
+     cible ») ;
    - pastille protéique sans libellé : « Protéines dans la cible », « Protéines au-dessus de la cible
      (+x g/j) » ou « Protéines sous la cible (−x g/j) ».
 
@@ -215,18 +223,18 @@ sélection de la phase, contenu de la phase choisie.
 
 À trancher avant d'implémenter ; la maquette fait des hypothèses explicitement marquées.
 
-1. **Apports non nutritionnels supérieurs à la cible** : quand `A` atteint ou dépasse la cible
-   d'un palier, la maquette affiche 0 mL/h et « Cible énergétique déjà couverte ». Autre
-   comportement souhaité ?
-2. **Énergie réelle** : la maquette l'affiche apports non nutritionnels compris (« dont x kcal/kg/j
-   non nutritionnels »). À confirmer, ou afficher l'énergie du produit seul ?
-3. **Anorexie mentale** : seule la phase 1 est proposée, donc les apports non nutritionnels ne sont
-   jamais déduits. Masquer l'encart dans ce cas ?
-4. **Saisie incomplète** : un produit coché sans débit valide n'est pas compté et son champ est
-   signalé. Faut-il plutôt suspendre l'affichage des débits corrigés ?
-5. **Libellé de la phase 3** : les retours écrivent « Réabilitation » ; la maquette garde
+1. **Avertissement** : faut-il signaler le surplus énergétique (à partir de quel taux, avec quel
+   message) ? Évoqué dans la note vocale du 2026-10-26, encore à discuter.
+2. **Phase 1** : la maquette affiche le total et le surplus pour chaque débit, phase 1 comprise
+   (que la correction du débit excluait). À confirmer.
+3. **Choix d'un palier** : la note vocale évoque de cocher le palier visé (10, 15 ou 20) pour en
+   afficher le total. La maquette affiche le total de chaque palier sans sélection : suffisant ?
+4. **Taux de surplus** : exprimé en % de la cible du palier (surplus ÷ cible). À confirmer.
+5. **Saisie incomplète** : un produit coché sans débit valide n'est pas compté et son champ est
+   signalé.
+6. **Libellé de la phase 3** : les retours écrivent « Réabilitation » ; la maquette garde
    « Réhabilitation ». À confirmer.
-6. **Bibliographie** : en cours de préparation par l'équipe diététique, à intégrer dans
+7. **Bibliographie** : en cours de préparation par l'équipe diététique, à intégrer dans
    `assets/bibliography.json`.
 
 ## 8. Pistes techniques (pour mémoire, à affiner après validation)
@@ -239,9 +247,9 @@ sélection de la phase, contenu de la phase choisie.
   composant, sauf si une autre partie de l'app doit en dépendre (avertissements, micronutriments).
 - Apports non nutritionnels : produits et apports dans les données (par exemple
   `assets/non-nutritional-intakes.json`) ; un sous-domaine dédié tient la saisie, calcule `A` en
-  kcal/j et publie un `...UpdatedEvent` ; `DailyTargetFlows` s'y abonne et ne déduit `A` que pour les
-  phases qui le prévoient (pas la phase 1). La saisie est une écriture du composant vers le domaine,
-  comme `patient.updateSize(...)`.
+  kcal/j et publie un `...UpdatedEvent` ; `DailyTargetFlows` s'y abonne pour calculer l'énergie
+  réelle totale et le surplus de chaque palier, sans toucher au débit. La saisie est une écriture du
+  composant vers le domaine, comme `patient.updateSize(...)`.
 - Encart en composants Material déjà thémés (`mat-checkbox`, `mat-select`, `mat-form-field` /
   `matInput`, mixins présents dans `theme.scss`). Débit saisi en texte (`inputmode="decimal"`)
   pour accepter la virgule, validé par un motif « entier ou une décimale ».

@@ -130,18 +130,19 @@
   .step-head .name { font-weight: 500; margin-left: .2em; }
   .step-head .alt { color: var(--muted); font-size: .9rem; }
   .step-grid { display: grid; grid-template-columns: minmax(130px, auto) minmax(0, 1fr); gap: 12px 24px; align-items: center; background: var(--pc-soft); border-radius: 4px; padding: 12px 14px; }
-  .eyebrow .corr { color: var(--pc); }
   .flow { display: flex; align-items: baseline; gap: 6px; }
   .flow .v { font-size: 2rem; font-weight: 500; line-height: 1; color: var(--pc); }
   .flow .u { color: var(--muted); }
   .theo { font-size: .78rem; color: var(--muted); }
-  .vals { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px 18px; font-size: .92rem; align-items: center; min-width: 0; }
+  .vals { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px 18px; font-size: .92rem; align-items: start; min-width: 0; }
   .vals .lab { color: var(--muted); font-size: .78rem; }
   .vals .val { font-weight: 500; }
   .vals .val .tot { display: inline-block; font-weight: 400; color: var(--muted); margin-left: .35em; }
   .vals .part { font-size: .78rem; color: var(--muted); }
-  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px; font-size: .82rem; font-weight: 500; background: var(--card); }
+  .vals .rate { font-size: .85rem; font-weight: 500; color: var(--pc); }
+  .vals .none { color: var(--muted); }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 13px; /* rond sur une ligne, sans ovale si le texte passe à la ligne */ padding: 3px 10px; font-size: .82rem; font-weight: 500; background: var(--card); }
   .pill.ok { color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
   .pill.warn { color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); }
   .pill svg { width: 14px; height: 14px; fill: currentColor; flex: none; }
@@ -163,9 +164,9 @@
 <div class="wrap">
 
   <header class="section-head">
-    <div class="eyebrow">Recos Diet · carte « Débits cibles » · maquette de travail, version 7</div>
+    <div class="eyebrow">Recos Diet · carte « Débits cibles » · maquette de travail, version 8</div>
     <h1>Débits cibles par phase</h1>
-    <p class="lead">Le médecin choisit la phase courante du patient ; seuls les paliers et la cible protéique de cette phase s'affichent. Les apports énergétiques non nutritionnels (propofol, glucosé, citrate) saisis dans l'encart sont déduits de la cible énergétique des phases 2 et 3. Les valeurs sont recalculées à partir du poids et du produit ci-dessous, avec un débit arrondi à l'entier le plus proche et des apports réels dérivés de ce débit arrondi.</p>
+    <p class="lead">Le médecin choisit la phase courante du patient ; seuls les paliers et la cible protéique de cette phase s'affichent. Les apports énergétiques non nutritionnels (propofol, glucosé, citrate) saisis dans l'encart sont informatifs : ils ne modifient pas le débit cible, mais s'ajoutent à l'énergie réelle de chaque palier, qui indique alors le surplus par rapport à la cible. Les valeurs sont recalculées à partir du poids et du produit ci-dessous, avec un débit arrondi à l'entier le plus proche et des apports réels dérivés de ce débit arrondi.</p>
   </header>
 
   <section class="sim" aria-label="Simulation">
@@ -187,12 +188,10 @@
   </section>
 
   <section class="hyp">
-    <div class="eyebrow">Nouveautés de la version 7 (retours du 13 octobre)</div>
+    <div class="eyebrow">Nouveautés de la version 8 (échanges du 26 octobre)</div>
     <ul>
-      <li>Variante 1 retenue : la frise porte les bornes des recommandations (énergie et protéines par kg) ; l'en-tête de la phase donne la cible protéique en g/j.</li>
-      <li>Phases renommées : 1 « Défaillance stabilisée », 2 « Phase aiguë tardive », 3 « Réhabilitation ».</li>
-      <li>Phase 1 : cible énergétique de 6 kcal/kg/j (au lieu de ≤ 10), dans la frise et pour le calcul du débit.</li>
-      <li>Nouvel encart au-dessus de la frise : apports énergétiques non nutritionnels. Leur énergie est retirée de la cible énergétique de chaque palier, sauf en phase 1. Le débit ainsi calculé est libellé « Débit cible corrigé ».</li>
+      <li>Débits cibles non corrigés : les apports non nutritionnels ne sont plus retirés de la cible énergétique (trop de cas particuliers). Le libellé « Débit cible corrigé » disparaît.</li>
+      <li>Pour chaque débit, quand des apports non nutritionnels sont saisis : énergie réelle totale (produit + apports non nutritionnels), surplus par rapport à la cible énergétique (kcal/kg/j et kcal/j) et taux de surplus (en % de la cible).</li>
     </ul>
   </section>
 
@@ -202,7 +201,7 @@
       <section class="nn" aria-labelledby="nn-title">
         <div class="nn-head">
           <span class="eyebrow" id="nn-title">Apports énergétiques non nutritionnels</span>
-          <span class="hint">déduits de la cible énergétique, sauf en phase 1</span>
+          <span class="hint">à titre informatif : ajoutés à l'énergie réelle, sans modifier le débit cible</span>
         </div>
         <div class="nn-row">
           <label class="check"><input type="checkbox" data-nn="propofol"> Propofol</label>
@@ -235,13 +234,14 @@
   <section class="hyp todo">
     <div class="eyebrow">Hypothèses de la maquette sur les apports non nutritionnels, à valider</div>
     <ol>
-      <li><strong>Calcul</strong> : débit cible corrigé = arrondi((poids × cible du palier − apports non nutritionnels en kcal/j) ÷ densité du produit × 1000 ÷ 24). Propofol : débit × 24 × 1,1 ; glucosé : débit × 24 ÷ 1000 × 100, 200 ou 400 ; citrate : 200 kcal/j.</li>
-      <li><strong>Énergie réelle</strong> : produit + apports non nutritionnels, puisque c'est ce total qui est comparé à la cible. La ligne « dont x kcal/kg/j non nutritionnels » rappelle la part déduite. Les protéines ne viennent que du produit.</li>
-      <li><strong>Apports supérieurs à la cible</strong> : si les apports non nutritionnels atteignent ou dépassent la cible d'un palier, le débit affiché est 0 mL/h avec la mention « Cible énergétique déjà couverte ». Faut-il un autre comportement ?</li>
-      <li><strong>Phase 1</strong> : quand au moins un produit est coché, un rappel indique que ses apports ne sont pas déduits en phase 1.</li>
+      <li><strong>Calcul</strong> : énergie réelle totale = énergie du produit au débit arrondi + apports non nutritionnels (propofol : débit × 24 × 1,1 ; glucosé : débit × 24 ÷ 1000 × 100, 200 ou 400 ; citrate : 200 kcal/j). Surplus = énergie réelle totale − cible du palier. Taux de surplus = surplus ÷ cible du palier, en %, arrondi à l'unité.</li>
+      <li><strong>Phase 1 comprise</strong> : le total et le surplus s'affichent pour chaque débit, y compris en phase 1 (que la correction du débit excluait).</li>
+      <li><strong>Sans apport non nutritionnel</strong> : affichage inchangé, « Énergie réelle » seule et pas de surplus. L'écart de quelques kcal dû à l'arrondi du débit n'est pas présenté comme un surplus.</li>
+      <li><strong>Surplus nul ou négatif</strong> : possible avec des apports très faibles et un débit arrondi à l'entier inférieur ; la maquette affiche « aucun ».</li>
+      <li><strong>Avertissement</strong> : aucun pour l'instant, la question reste à discuter.</li>
+      <li><strong>Choix d'un palier</strong> : l'idée de cocher le palier visé (10, 15 ou 20) pour n'afficher que son total n'est pas représentée ; chaque palier affiche son propre total.</li>
       <li><strong>Saisie</strong> : choisir une variante de glucosé coche le produit. Tant que le débit manque ou est mal formé, le produit n'est pas compté et le champ est signalé en rouge.</li>
       <li><strong>Affichage par ligne</strong> : chaque produit coché affiche son apport en kcal/j, le total en kcal/kg/j (à 0,1 près) et en kcal/j.</li>
-      <li><strong>Anorexie mentale</strong> : seule la phase 1 est proposée, donc les apports ne sont jamais déduits. L'encart reste affiché ; faut-il le masquer ?</li>
       <li><strong>Conservation</strong> : les saisies restent en place quand on change de phase, de poids ou de produit.</li>
     </ol>
   </section>
@@ -249,11 +249,13 @@
   <section class="hyp">
     <div class="eyebrow">Règles validées</div>
     <ul>
+      <li>Frise avec les bornes des recommandations (énergie et protéines par kg) ; l'en-tête de la phase donne la cible protéique en g/j.</li>
+      <li>Phases : 1 « Défaillance stabilisée » (6 kcal/kg/j), 2 « Phase aiguë tardive » (10, 15, 20), 3 « Réhabilitation » (20, 25).</li>
       <li>Le palier 30 kcal/kg/j (futur « patient chronique ») n'est pas représenté.</li>
       <li>Phase 1 à l'ouverture, phase conservée quand le poids ou le produit changent, poids ajusté (égal au poids réel si IMC ≤ 25), débit sur 24 h/24.</li>
       <li>Protéines « dans la cible » si ≤ 0,4 (phase 1), ≤ 0,9 (phase 2), entre 1,2 et 1,5 g/kg/j (phase 3) : pas de borne basse en phases 1 et 2, pas de marge de tolérance.</li>
       <li>Anorexie mentale : seule la phase 1 est proposée, avec les mêmes chiffres que pour les autres patients ; la liste des produits est filtrée comme dans l'application.</li>
-      <li>Apports non nutritionnels : produits non cochés par défaut, plusieurs produits à la fois mais une seule variante de glucosé (2,5 % par défaut), débit obligatoire pour le propofol et le glucosé (entier ou une décimale), pas de déduction en phase 1. Les apports propres à chaque produit (kcal/mL, kcal/L, apport fixe du citrate) ne sont pas affichés : ils ne servent qu'au calcul.</li>
+      <li>Apports non nutritionnels : produits non cochés par défaut, plusieurs produits à la fois mais une seule variante de glucosé (2,5 % par défaut), débit obligatoire pour le propofol et le glucosé (entier ou une décimale). Ils sont informatifs : le débit cible n'est jamais corrigé. Les apports propres à chaque produit (kcal/mL, kcal/L, apport fixe du citrate) ne sont pas affichés : ils ne servent qu'au calcul.</li>
     </ul>
   </section>
 
@@ -282,11 +284,11 @@
   ];
 
   // Phases transmises par l'équipe diététique. energyMin / proteinMin null = pas de borne basse ;
-  // energyMin = energyMax = cible unique. deductsNonNutritional : apports non nutritionnels retirés de la cible.
+  // energyMin = energyMax = cible unique.
   var PHASES = [
-    { rank: 1, cls: "p1", name: "Défaillance stabilisée", energyMin: 6, energyMax: 6, steps: [6], proteinMin: null, proteinMax: 0.4, deductsNonNutritional: false },
-    { rank: 2, cls: "p2", name: "Phase aiguë tardive", energyMin: 10, energyMax: 20, steps: [10, 15, 20], proteinMin: null, proteinMax: 0.9, deductsNonNutritional: true },
-    { rank: 3, cls: "p3", name: "Réhabilitation", energyMin: 20, energyMax: 25, steps: [20, 25], proteinMin: 1.2, proteinMax: 1.5, deductsNonNutritional: true }
+    { rank: 1, cls: "p1", name: "Défaillance stabilisée", energyMin: 6, energyMax: 6, steps: [6], proteinMin: null, proteinMax: 0.4 },
+    { rank: 2, cls: "p2", name: "Phase aiguë tardive", energyMin: 10, energyMax: 20, steps: [10, 15, 20], proteinMin: null, proteinMax: 0.9 },
+    { rank: 3, cls: "p3", name: "Réhabilitation", energyMin: 20, energyMax: 25, steps: [20, 25], proteinMin: 1.2, proteinMax: 1.5 }
   ];
 
   // Variantes de glucosé (kcal/L), indexées par la valeur de la liste déroulante.
@@ -309,23 +311,24 @@
     return text + " " + unit;
   }
 
-  // nonNutritionalKcal : apports non nutritionnels déduits de la cible (0 en phase 1).
+  // nonNutritionalKcal : apports non nutritionnels (kcal/j), informatifs : ils s'ajoutent à l'énergie réelle
+  // sans modifier le débit.
   function computeStep(phase, energyPerKg, weight, product, nonNutritionalKcal) {
     var kcalPerL = product[2], gPerL = product[3];
     var targetKcal = energyPerKg * weight;
-    var productKcalTarget = Math.max(targetKcal - nonNutritionalKcal, 0);
-    var theo = productKcalTarget / kcalPerL * 1000 / 24;
+    var theo = targetKcal / kcalPerL * 1000 / 24;
     var flow = Math.round(theo); // débit entier : seul débit applicable sur une pompe
     var liters = flow * 24 / 1000;
     var energy = liters * kcalPerL + nonNutritionalKcal, proteins = liters * gPerL;
+    var surplus = energy - targetKcal;
     var status;
     if (phase.proteinMin != null && proteins < phase.proteinMin * weight) status = { ok: false, text: "Protéines sous la cible", delta: proteins - phase.proteinMin * weight };
     else if (proteins > phase.proteinMax * weight) status = { ok: false, text: "Protéines au-dessus de la cible", delta: proteins - phase.proteinMax * weight };
     else status = { ok: true, text: "Protéines dans la cible", delta: 0 };
     return {
       target: energyPerKg, targetKcal: targetKcal, theo: theo, flow: flow,
-      corrected: nonNutritionalKcal > 0, covered: nonNutritionalKcal > 0 && nonNutritionalKcal >= targetKcal,
-      nonNutritionalPerKg: nonNutritionalKcal / weight,
+      withNonNutritional: nonNutritionalKcal > 0, nonNutritionalPerKg: nonNutritionalKcal / weight,
+      surplus: surplus, surplusPerKg: surplus / weight, surplusRate: surplus / targetKcal,
       energy: energy, energyPerKg: energy / weight, proteins: proteins, proteinsPerKg: proteins / weight, status: status
     };
   }
@@ -338,9 +341,17 @@
     return '<span class="pill ' + (st.ok ? "ok" : "warn") + '">' + (st.ok ? ICON_OK : ICON_WARN) + st.text + d + "</span>";
   }
 
+  // Surplus d'énergie par rapport à la cible du palier, affiché seulement avec des apports non nutritionnels.
+  function surplusBlock(s) {
+    var html = '<div><div class="lab">Surplus énergétique</div>';
+    if (s.surplus <= 0) return html + '<div class="val none">aucun</div></div>';
+    var rate = Math.round(s.surplusRate * 100);
+    return html + '<div class="val"><span class="num">+' + fmt1.format(s.surplusPerKg) + '</span> kcal/kg/j<span class="tot num">+' + fmt0.format(s.surplus) + " kcal/j</span></div>" +
+      '<div class="rate num">' + (rate < 1 ? "moins de 1 %" : "+" + rate + " %") + " de la cible</div></div>";
+  }
+
   function renderPhase(phase, weight, product, nonNutritional) {
-    var deducted = phase.deductsNonNutritional ? nonNutritional.kcal : 0;
-    var steps = phase.steps.map(function (e) { return computeStep(phase, e, weight, product, deducted); });
+    var steps = phase.steps.map(function (e) { return computeStep(phase, e, weight, product, nonNutritional.kcal); });
     var proteinPerDay = range(phase.proteinMin == null ? null : phase.proteinMin * weight, phase.proteinMax * weight, fmt0.format, "g/j");
     var html = '<div class="phase-head ' + phase.cls + '">' +
       '<div class="phase-title"><span class="rank">' + phase.rank + "</span>" + esc(phase.name) + "</div>" +
@@ -348,9 +359,6 @@
       // g/kg/j déjà dans la frise : seul l'équivalent en g/j est repris ici
       '<div class="prot"><span class="lab">Cible protéique de la phase</span><b class="num">' + proteinPerDay + "</b></div>" +
       "</div>";
-    if (!phase.deductsNonNutritional && nonNutritional.selected) {
-      html += '<div class="info">Phase 1 : les apports énergétiques non nutritionnels ne sont pas déduits de la cible énergétique.</div>';
-    }
     html += '<div class="steps ' + phase.cls + '">';
     steps.forEach(function (s) {
       html += '<div class="step">' +
@@ -358,14 +366,16 @@
         '<div class="step-body">' +
         '<div class="step-head"><span>Cible énergétique <span class="name num">' + s.target + ' kcal/kg/j</span></span><span class="alt num">soit ' + fmt0.format(s.targetKcal) + " kcal/j</span></div>" +
         '<div class="step-grid">' +
-        '<div><div class="eyebrow">Débit cible' + (s.corrected ? ' <span class="corr">corrigé</span>' : "") + '</div>' +
+        '<div><div class="eyebrow">Débit cible</div>' +
         '<div class="flow"><span class="v num">' + s.flow + '</span><span class="u">mL/h</span></div><div class="theo">théorique ' + fmt2.format(s.theo) + " mL/h</div></div>" +
         '<div class="vals">' +
-        '<div><div class="lab">Énergie réelle</div><div class="val"><span class="num">' + fmt1.format(s.energyPerKg) + '</span> kcal/kg/j<span class="tot num">' + fmt0.format(s.energy) + " kcal/j</span></div>" +
-        (s.corrected ? '<div class="part num">dont ' + fmt1.format(s.nonNutritionalPerKg) + " kcal/kg/j non nutritionnels</div>" : "") +
+        '<div><div class="lab">' + (s.withNonNutritional ? "Énergie réelle totale" : "Énergie réelle") + '</div><div class="val"><span class="num">' + fmt1.format(s.energyPerKg) + '</span> kcal/kg/j<span class="tot num">' + fmt0.format(s.energy) + " kcal/j</span></div>" +
+        (s.withNonNutritional ? '<div class="part num">dont ' + fmt1.format(s.nonNutritionalPerKg) + " kcal/kg/j non nutritionnels</div>" : "") +
         "</div>" +
-        '<div><div class="lab">Protéines réelles</div><div class="val"><span class="num">' + fmt2.format(s.proteinsPerKg) + '</span> g/kg/j<span class="tot num">' + fmt1.format(s.proteins) + " g/j</span></div></div>" +
-        '<div class="pills">' + (s.covered ? '<span class="pill warn">' + ICON_WARN + "Cible énergétique déjà couverte</span>" : "") + pill(s.status) + "</div>" +
+        (s.withNonNutritional ? surplusBlock(s) : "") +
+        // pastille protéique sous les protéines qu'elle qualifie, pas dans une case de la grille
+        '<div><div class="lab">Protéines réelles</div><div class="val"><span class="num">' + fmt2.format(s.proteinsPerKg) + '</span> g/kg/j<span class="tot num">' + fmt1.format(s.proteins) + " g/j</span></div>" +
+        '<div class="pills">' + pill(s.status) + "</div></div>" +
         "</div></div></div></div>";
     });
     return html + "</div>";
