@@ -50,7 +50,7 @@
     {
       "name": "Nutrison Protein Plus Energy Multi Fibre",
       "nutritionType": "Entérale",
-      "indications": "Produit hypercalorique hyperprotidique avec fibres solubles et insolubles destiné aux patients dénutris ou à risque de dénutrition ayant des besoins Kcal et protéines majorées. A utiliser à partir de 1 mois de séjour en réa. Sur avis médical/diet.",
+      "indications": "Produit hypercalorique hyperprotidique avec fibres solubles et insolubles destiné aux patients dénutris ou à risque de dénutrition ayant des besoins Kcal et protéines majorées.",
       "compatibleWithAnorexia": false,
       "compatibleWithEerObesity": false,
       "kcalPerLiter": 1530,
@@ -102,13 +102,22 @@
       "proteinsGramsPerLiter": 65.5
     },
     {
-      "name": "Sondalis Energy Fibre",
+      "name": "Sondalis Energy",
       "nutritionType": "Entérale",
-      "indications": "Produit hypercalorique normoprotidique avec fibres solubles et insolubles destiné aux patients dénutris ou à risque de dénutrition ayant des besoins Kcal et protéines majorées. A utiliser à partir de 1 mois de séjour en réa. Sur avis médical/diet.",
+      "indications": "Produit hypercalorique normoprotidique destiné aux patients dénutris ou à risque de dénutrition ayant des besoins Kcal et protéines majorées.",
       "compatibleWithAnorexia": false,
       "compatibleWithEerObesity": false,
-      "kcalPerLiter": 1530,
-      "proteinsGramsPerLiter": 60
+      "kcalPerLiter": 1570,
+      "proteinsGramsPerLiter": 61
+    },
+    {
+      "name": "Sondalis Energy Fibre",
+      "nutritionType": "Entérale",
+      "indications": "Produit hypercalorique normoprotidique avec fibres solubles et insolubles destiné aux patients dénutris ou à risque de dénutrition ayant des besoins Kcal et protéines majorées.",
+      "compatibleWithAnorexia": false,
+      "compatibleWithEerObesity": false,
+      "kcalPerLiter": 1600,
+      "proteinsGramsPerLiter": 61
     },
     {
       "name": "Sondalis HP 2kcal",
@@ -122,7 +131,7 @@
     {
       "name": "Sondalis HP 2kcal Fibre",
       "nutritionType": "Entérale",
-      "indications": "Produit hypercalorique et hyperprotéiné avec fibres indiqué en cas de dénutrition ou risque de dénutrition des patients adultes avec des besoins énergétiques et protéiques élevés ou nécessitant une restriction des apports hydriques. A utiliser à partir de 1 mois de séjour en réa. Sur avis médical/diet.",
+      "indications": "Produit hypercalorique et hyperprotéiné avec fibres indiqué en cas de dénutrition ou risque de dénutrition des patients adultes avec des besoins énergétiques et protéiques élevés ou nécessitant une restriction des apports hydriques.",
       "compatibleWithAnorexia": false,
       "compatibleWithEerObesity": false,
       "kcalPerLiter": 2000,
