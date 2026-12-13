@@ -23,6 +23,7 @@ import {currentTheme, JsonTheme, ThemeService} from './theme.service';
 import themeAsset from '../../assets/theme.json';
 
 const seasons = [
+  {theme: 'summer', from: '06-21', to: '08-31'},
   {theme: 'halloween', from: '10-20', to: '11-01'},
   {theme: 'christmas', from: '12-01', to: '01-06'}
 ];
@@ -164,6 +165,11 @@ const day = (isoDate: string) => new Date(`${isoDate}T12:00`);
 
 describe('currentTheme', () => {
   [
+    {today: '2026-06-20', expected: undefined},
+    {today: '2026-06-21', expected: 'summer'},
+    {today: '2026-07-14', expected: 'summer'},
+    {today: '2026-08-31', expected: 'summer'},
+    {today: '2026-09-01', expected: undefined},
     {today: '2026-10-19', expected: undefined},
     {today: '2026-10-20', expected: 'halloween'},
     {today: '2026-10-31', expected: 'halloween'},

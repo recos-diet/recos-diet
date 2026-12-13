@@ -73,6 +73,11 @@
                 "input": "projects/web/src/themes/april-fools/april-fools.scss",
                 "bundleName": "theme-april-fools",
                 "inject": false
+              },
+              {
+                "input": "projects/web/src/themes/summer/summer.scss",
+                "bundleName": "theme-summer",
+                "inject": false
               }
             ],
             "scripts": [],
