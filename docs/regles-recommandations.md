@@ -219,6 +219,7 @@ clinique.
 |---|---|---|
 | 2026-10-04 au 2026-10-13 | Retours de l'équipe sur la refonte des débits cibles ([#42](https://github.com/recos-diet/recos-diet/issues/42)) | P-4, P-5, DC-4 à DC-8 |
 | 2026-10-28 | Questionnaire sur les micronutriments du 2026-10-27, rempli à la main par l'équipe | PA-2, PA-3, section 6 |
+| 2026-12-13 | Demande de l'équipe relayée par [#167](https://github.com/recos-diet/recos-diet/issues/167) : retour au produit par défaut quand une restriction disparaît | PR-5 |
 
 ## Annexe : références citées
 
