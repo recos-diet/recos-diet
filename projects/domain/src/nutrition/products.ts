@@ -64,6 +64,28 @@ export interface ProductsRead {
 export type ProductsRepository =
   | ProductsRead
 
+/**
+ * Pathologies that restrict the available products to the products they allow.
+ */
+interface ProductRestriction {
+  appliesTo(pathologies: SelectedPathologiesEvent): boolean
+  allows(product: ProductInfo): boolean
+}
+
+/**
+ * Rules PR-2 (anorexia) and PR-3 (EER with obesity).
+ */
+const PRODUCT_RESTRICTIONS: ProductRestriction[] = [
+  {
+    appliesTo: pathologies => pathologies.hasAnorexia(),
+    allows: product => product.compatibleWithAnorexia
+  },
+  {
+    appliesTo: pathologies => pathologies.hasEerObesity(),
+    allows: product => product.compatibleWithEerObesity
+  },
+];
+
 export class Products {
 
   private selectedNutritionType: NutritionType = DEFAULT_NUTRITION_TYPE;
@@ -72,9 +94,7 @@ export class Products {
 
   private lastSelectedProducts = new Map<NutritionType, string | undefined>();
 
-  private patientHasAnorexia = false;
-
-  private patientHasEerObesity = false;
+  private activeRestrictions: ProductRestriction[] = [];
 
   private availableProducts: ProductInfo[] = [];
 
@@ -87,26 +107,34 @@ export class Products {
 
   private nutritionTypeChanged(nutritionType: NutritionType) {
     this.selectedNutritionType = nutritionType;
-    this.updateAvailableProducts(nutritionType, this.patientHasAnorexia, this.patientHasEerObesity);
+    this.updateAvailableProducts();
     this.updateSelectedProductIfNecessary();
   }
 
   private updatePatientPathologiesStatus(event: SelectedPathologiesEvent) {
-    const hasAnorexia = event.hasAnorexia();
-    const hasEerObesity = event.hasEerObesity();
-    this.patientHasAnorexia = hasAnorexia;
-    this.patientHasEerObesity = hasEerObesity;
-    this.updateAvailableProducts(this.selectedNutritionType, hasAnorexia, hasEerObesity);
-    this.updateSelectedProductIfNecessary();
+    const previousRestrictions = this.activeRestrictions;
+    const restrictions = PRODUCT_RESTRICTIONS.filter(restriction => restriction.appliesTo(event));
+    const aRestrictionIsLifted = previousRestrictions.some(restriction => !restrictions.includes(restriction));
+    this.activeRestrictions = restrictions;
+    this.updateAvailableProducts();
+    if (aRestrictionIsLifted) {
+      this.selectDefaultProduct();
+    } else {
+      this.updateSelectedProductIfNecessary();
+    }
   }
 
-  private updateAvailableProducts(nutritionType: NutritionType, hasAnorexia: boolean, hasEerObesity: boolean) {
+  private updateAvailableProducts() {
+    const nutritionType = this.selectedNutritionType;
     const products = this.repository.read()
       .filter(product => product.nutritionType === nutritionType)
-      .filter(product => product.compatibleWithAnorexia || !hasAnorexia)
-      .filter(product => product.compatibleWithEerObesity || !hasEerObesity);
+      .filter(product => this.isAllowed(product));
     this.availableProducts = products;
     this.events.publish(new AvailableProductsEvent(products.map(product => product.name)));
+  }
+
+  private isAllowed(product: ProductInfo): boolean {
+    return this.activeRestrictions.every(restriction => restriction.allows(product));
   }
 
   /**
@@ -116,25 +144,30 @@ export class Products {
    */
   private updateSelectedProductIfNecessary() {
     const nutritionType = this.selectedNutritionType;
+    const selectedProduct = this.selectedProduct;
     let compatibleProduct: ProductInfo | undefined;
-    if (this.selectedProductIsNotCompatibleWith(nutritionType)) {
+    if (!selectedProduct || selectedProduct.nutritionType !== nutritionType) {
       const lastSelectedProduct = this.lastSelectedProducts.get(nutritionType);
       compatibleProduct = this.availableProducts.find(p => p.name === lastSelectedProduct) ?? this.availableProducts[0];
-    } else if (this.patientHasAnorexia && !this.selectedProduct?.compatibleWithAnorexia) {
-      compatibleProduct = this.availableProducts.find(p => p.compatibleWithAnorexia);
-    } else if (this.patientHasEerObesity && !this.selectedProduct?.compatibleWithEerObesity) {
-      compatibleProduct = this.availableProducts.find(p => p.compatibleWithEerObesity);
+    } else if (!this.isAllowed(selectedProduct)) {
+      compatibleProduct = this.availableProducts[0];
     }
     if (compatibleProduct) {
       this.updateSelectedProduct(compatibleProduct);
     }
   }
 
-  private selectedProductIsNotCompatibleWith(nutritionType: NutritionType) {
-    if (this.selectedProduct) {
-      return this.selectedProduct.nutritionType !== nutritionType;
-    } else {
-      return true;
+  /**
+   * Rule PR-5: once a restriction is lifted, every nutrition type starts again from its default product, so the last
+   * selected products are forgotten. The first available product is the default product of the nutrition type when the
+   * remaining restrictions allow it, and the first compatible product otherwise.
+   * Keeps the selected product when no available product is compatible.
+   */
+  private selectDefaultProduct() {
+    this.lastSelectedProducts.clear();
+    const defaultProduct = this.availableProducts[0];
+    if (defaultProduct && defaultProduct.name !== this.selectedProduct?.name) {
+      this.updateSelectedProduct(defaultProduct);
     }
   }
 

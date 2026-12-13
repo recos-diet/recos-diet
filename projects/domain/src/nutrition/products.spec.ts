@@ -177,6 +177,128 @@ describe('Products', () => {
     expect(availableProducts()).toEqual([]);
   });
 
+  describe('when a restriction is lifted', () => {
+
+    it('should select the default enteral product when anorexia is unchecked', () => {
+      events.publish(new SelectedPathologiesEvent([Pathology.ANOREXIE_MENTALE]));
+      expect(selectedProduct()).toBe('Sondalis Junior Standard');
+
+      events.publish(new SelectedPathologiesEvent([]));
+
+      expect(availableProducts()).toHaveLength(4);
+      expect(selectedProduct()).toBe('Nutrison Protein Plus Energy');
+    });
+
+    it('should select the default parenteral product when anorexia is unchecked', () => {
+      events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
+      events.publish(new SelectedPathologiesEvent([Pathology.ANOREXIE_MENTALE, Pathology.OH]));
+      expect(selectedProduct()).toBe('Periolimel N4E');
+
+      events.publish(new SelectedPathologiesEvent([Pathology.OH]));
+
+      expect(selectedProduct()).toBe('Réanutriflex Omega N8 (Réa)');
+    });
+
+    it('should select the default product when obesity is no longer checked with EER', () => {
+      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OBESITE]));
+      expect(selectedProduct()).toBe('Nutrison Protein intense');
+
+      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF]));
+
+      expect(selectedProduct()).toBe('Nutrison Protein Plus Energy');
+    });
+
+    it('should select the default product when EER is no longer checked with obesity', () => {
+      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OBESITE]));
+
+      events.publish(new SelectedPathologiesEvent([Pathology.OBESITE]));
+
+      expect(selectedProduct()).toBe('Nutrison Protein Plus Energy');
+    });
+
+    it('should select the first product compatible with the remaining restriction', () => {
+      events.publish(new SelectedPathologiesEvent([Pathology.ANOREXIE_MENTALE]));
+      events.publish(new SelectedPathologiesEvent([Pathology.ANOREXIE_MENTALE, Pathology.CVVHDF, Pathology.OBESITE]));
+      expect(selectedProduct()).toBe('Sondalis Junior Standard');
+
+      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OBESITE]));
+
+      expect(selectedProduct()).toBe('Nutrison Protein intense');
+    });
+
+    it('should forget the last selected product of the other nutrition type', () => {
+      events.publish(new SelectedPathologiesEvent([Pathology.ANOREXIE_MENTALE]));
+      events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
+
+      events.publish(new SelectedPathologiesEvent([]));
+      events.publish(new SelectedNutritionTypeEvent(NutritionType.ENTERALE));
+
+      expect(selectedProduct()).toBe('Nutrison Protein Plus Energy');
+    });
+
+    it('should forget a product selected before the restriction', () => {
+      products.selectProduct('Peptamen HN');
+      events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
+      events.publish(new SelectedPathologiesEvent([Pathology.ANOREXIE_MENTALE]));
+
+      events.publish(new SelectedPathologiesEvent([]));
+      events.publish(new SelectedNutritionTypeEvent(NutritionType.ENTERALE));
+
+      expect(selectedProduct()).toBe('Nutrison Protein Plus Energy');
+    });
+
+    it('should not publish when the default product is already selected', () => {
+      events.publish(new SelectedPathologiesEvent([Pathology.ANOREXIE_MENTALE, Pathology.CVVHDF, Pathology.OBESITE]));
+      expect(selectedProduct()).toBe('Nutrison Protein Plus Energy');
+      const eventsCaptor = new EventsCaptor(SelectedProductEvent, events);
+
+      events.publish(new SelectedPathologiesEvent([]));
+
+      eventsCaptor.expectEventsCount(0);
+      eventsCaptor.close();
+      expect(selectedProduct()).toBe('Nutrison Protein Plus Energy');
+    });
+  });
+
+  describe('when no restriction is lifted', () => {
+
+    it('should keep the product selected under a restriction that remains', () => {
+      events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
+      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OBESITE]));
+      const eventsCaptor = new EventsCaptor(SelectedProductEvent, events);
+
+      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OBESITE, Pathology.OH]));
+      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OBESITE]));
+
+      eventsCaptor.expectEventsCount(0);
+      eventsCaptor.close();
+      expect(selectedProduct()).toBe('SMOFKABIVEN PROTEINE N10 (Réa)');
+    });
+
+    it('should keep the manually selected product when no restriction existed', () => {
+      products.selectProduct('Peptamen HN');
+      const eventsCaptor = new EventsCaptor(SelectedProductEvent, events);
+
+      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.CIRRHOTIQUE]));
+      events.publish(new SelectedPathologiesEvent([Pathology.CIRRHOTIQUE]));
+      events.publish(new SelectedPathologiesEvent([]));
+
+      eventsCaptor.expectEventsCount(0);
+      eventsCaptor.close();
+      expect(selectedProduct()).toBe('Peptamen HN');
+    });
+
+    it('should still restore the last selected product of the nutrition type', () => {
+      products.selectProduct('Peptamen HN');
+      events.publish(new SelectedPathologiesEvent([Pathology.OH]));
+
+      events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
+      events.publish(new SelectedNutritionTypeEvent(NutritionType.ENTERALE));
+
+      expect(selectedProduct()).toBe('Peptamen HN');
+    });
+  });
+
   describe('with Pathologies', () => {
 
     let pathologies: Pathologies;
