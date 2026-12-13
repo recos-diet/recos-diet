@@ -20,8 +20,6 @@ import {MemoryProductsRepository} from './memory-products.repository';
 describe('MemoryProductsRepository', () => {
 
   const repository = new MemoryProductsRepository({
-    defaultEnteraleProduct: 'Peptamen HN',
-    defaultParenteraleProduct: 'Periolimel N4E',
     products: [{
       name: 'Peptamen HN',
       nutritionType: NutritionType.ENTERALE,

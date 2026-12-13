@@ -26,7 +26,8 @@ import {DomainEventBus} from '../domain.events';
 import {EventsCaptor} from '../shared.spec';
 import {InMemoryDomainEventBus} from '../in-memory-domain-event-bus';
 
-// Extract of products.json: no product is compatible with both anorexia and EER with obesity.
+// Extract of products.json: the first product of each type is its default product, and no product is compatible with
+// both anorexia and EER with obesity.
 const PRODUCTS: ProductInfo[] = [
   {name: 'Nutrison Protein Plus Energy', nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
   {name: 'Peptamen HN', nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
@@ -39,12 +40,15 @@ const PRODUCTS: ProductInfo[] = [
 
 class TestProductsRepository implements ProductsRepository, ProductNutritionRepository {
 
+  constructor(private products: ProductInfo[] = PRODUCTS) {
+  }
+
   read(): ProductInfo[] {
-    return PRODUCTS;
+    return this.products;
   }
 
   productInfo(name: string): ProductInfo {
-    const product = PRODUCTS.find(entity => entity.name === name);
+    const product = this.products.find(entity => entity.name === name);
     if (!product) {
       throw new Error(`Unknown product: ${name}`);
     }
@@ -57,14 +61,6 @@ class TestProductsRepository implements ProductsRepository, ProductNutritionRepo
 
   productNutritionInfo(): NutritionInfo {
     return {kcalPerLiter: 1000, proteinsGramsPerLiter: 50};
-  }
-
-  defaultEnteraleProduct(): string {
-    return 'Nutrison Protein Plus Energy';
-  }
-
-  defaultParenteraleProduct(): string {
-    return 'Réanutriflex Omega N8 (Réa)';
   }
 }
 
@@ -96,10 +92,32 @@ describe('Products', () => {
     expect(selectedProduct()).toBe('Réanutriflex Omega N8 (Réa)');
   });
 
-  it('should list the products of the nutrition type', () => {
+  it('should select the first product of the nutrition type by default', () => {
+    const repository = new TestProductsRepository([...PRODUCTS].reverse());
+    const reversedProducts = new Products(repository, repository, events);
+
+    events.publish(new SelectedNutritionTypeEvent(NutritionType.ENTERALE));
+    expect(reversedProducts.getSelectedProduct()?.name).toBe('Nutrison Protein intense');
+
+    events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
+    expect(reversedProducts.getSelectedProduct()?.name).toBe('SMOFKABIVEN PROTEINE N10 (Réa)');
+  });
+
+  it('should list the products of the nutrition type in the repository order', () => {
     expect(availableProducts()).toEqual([
       'Nutrison Protein Plus Energy', 'Peptamen HN', 'Sondalis Junior Standard', 'Nutrison Protein intense'
     ]);
+  });
+
+  it('should list all the products in the repository order', () => {
+    expect(products.listAllProducts().map(product => product.name)).toEqual(PRODUCTS.map(product => product.name));
+  });
+
+  it('should select the first compatible product when the default product is not compatible', () => {
+    events.publish(new SelectedPathologiesEvent([Pathology.ANOREXIE_MENTALE]));
+    events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
+
+    expect(selectedProduct()).toBe('Periolimel N4E');
   });
 
   it('should restore the last selected product of the nutrition type', () => {

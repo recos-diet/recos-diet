@@ -51,15 +51,14 @@ export interface ProductDetail {
 
 export interface ProductsRead {
 
+  /**
+   * In display order: the first product of a nutrition type is its default product.
+   */
   read(): ProductInfo[]
 
   productInfo(name: string): ProductInfo
 
   productIndications(name: string): string
-
-  defaultEnteraleProduct(): string;
-
-  defaultParenteraleProduct(): string;
 }
 
 export type ProductsRepository =
@@ -111,13 +110,15 @@ export class Products {
   }
 
   /**
+   * The available products keep the repository order, so the first one is the default product of the nutrition type
+   * when it is compatible, and the first compatible product otherwise.
    * Keeps the selected product when no available product is compatible.
    */
   private updateSelectedProductIfNecessary() {
     const nutritionType = this.selectedNutritionType;
     let compatibleProduct: ProductInfo | undefined;
     if (this.selectedProductIsNotCompatibleWith(nutritionType)) {
-      const lastSelectedProduct = this.lastSelectedProducts.get(nutritionType) ?? this.defaultProductFor(nutritionType);
+      const lastSelectedProduct = this.lastSelectedProducts.get(nutritionType);
       compatibleProduct = this.availableProducts.find(p => p.name === lastSelectedProduct) ?? this.availableProducts[0];
     } else if (this.patientHasAnorexia && !this.selectedProduct?.compatibleWithAnorexia) {
       compatibleProduct = this.availableProducts.find(p => p.compatibleWithAnorexia);
@@ -127,12 +128,6 @@ export class Products {
     if (compatibleProduct) {
       this.updateSelectedProduct(compatibleProduct);
     }
-  }
-
-  private defaultProductFor(nutritionType: NutritionType): string {
-    return nutritionType == NutritionType.ENTERALE ?
-      this.repository.defaultEnteraleProduct() :
-      this.repository.defaultParenteraleProduct();
   }
 
   private selectedProductIsNotCompatibleWith(nutritionType: NutritionType) {
