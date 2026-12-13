@@ -1,0 +1,23 @@
+{
+  "intakes": [
+    {
+      "name": "Propofol",
+      "flowUnit": "mL/h",
+      "kcalPerLiter": 1100
+    },
+    {
+      "name": "Glucosé",
+      "flowUnit": "mL/j",
+      "variants": [
+        {"name": "2,5 %", "kcalPerLiter": 100},
+        {"name": "5 % / Polyionique", "kcalPerLiter": 200},
+        {"name": "10 %", "kcalPerLiter": 400},
+        {"name": "30 %", "kcalPerLiter": 1200}
+      ]
+    },
+    {
+      "name": "CVVH citrate",
+      "kcalPerDay": 200
+    }
+  ]
+}

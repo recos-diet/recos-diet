@@ -38,3 +38,5 @@ export * from './micronutriments/micronutriments';
 export * from './micronutriments/micronutriments.events';
 export * from './target-flows/daily-target-flows';
 export * from './target-flows/daily-target-flows.events';
+export * from './target-flows/non-nutritional-intakes';
+export * from './target-flows/non-nutritional-intakes.events';

@@ -1,0 +1,31 @@
+/*
+ * Copyright (c) 2026. Yann D'Isanto
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* The colors come from the card (target-flows.component.css); --pc and --pc-soft reach the steps. */
+.phase-1 { --pc: var(--phase-1); --pc-soft: var(--phase-1-soft); }
+.phase-2 { --pc: var(--phase-2); --pc-soft: var(--phase-2-soft); }
+.phase-3 { --pc: var(--phase-3); --pc-soft: var(--phase-3-soft); }
+.panel { display: grid; gap: 12px; }
+.info { color: #0c5460; background: #d1ecf1; border: 1px solid #bee5eb; border-radius: 4px; padding: 6px 12px; font-size: .9rem; }
+.phase-head { display: grid; gap: 4px; padding-top: 4px; }
+.phase-title { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 500; }
+.rank { width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; font-size: .85rem; color: var(--surface); background: var(--pc); }
+/* the value at text size, like the energy targets of the steps: enlarged, it outweighed the bounds of the strip */
+.prot { justify-self: start; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; border: 1px solid var(--pc); border-radius: 4px; padding: 6px 12px; margin-top: 4px; }
+.prot b { font-weight: 500; color: var(--pc); white-space: nowrap; }
+.special { justify-self: start; }
+.muted { color: var(--muted); }
+.steps { display: grid; }

@@ -1,0 +1,31 @@
+<!--
+  ~ Copyright (c) 2026. Yann D'Isanto
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<div class="strip" role="tablist" aria-label="Phase du patient">
+  @for (phase of phases(); track phase.rank) {
+    @let selected = phase.rank === selectedRank();
+    <button type="button" role="tab" class="chev phase-{{ phase.rank }}" id="phase-tab-{{ phase.rank }}"
+            aria-controls="phase-panel" [attr.data-rank]="phase.rank" [attr.aria-selected]="selected"
+            [tabIndex]="selected ? 0 : -1" (click)="selectPhase(phase.rank)" (keydown)="moveSelection($event)">
+      <span class="rank">{{ phase.rank }}</span>
+      <span class="chev-text">
+        <span class="chev-name">{{ phase.name }}</span>
+        <span class="chev-bound">Énergie <span class="nw">{{ phase.energyPerKg | frBounds }} kcal/kg/j</span></span>
+        <span class="chev-bound">Protéines <span class="nw">{{ phase.proteinsPerKg | frBounds: 1 }} g/kg/j</span></span>
+      </span>
+    </button>
+  }
+</div>

@@ -3,12 +3,11 @@
 Document de travail pour la refonte de la carte « Débits cibles » (issue
 [#42](https://github.com/recos-diet/recos-diet/issues/42), branche `feat/target_flows`).
 Il consigne le besoin exprimé par l'équipe diététique du CHU de Toulouse le temps de terminer la
-feature. L'équipe a validé la maquette version 12 le 2026-12-13. Une fois la feature livrée, les
-règles figées ici doivent vivre dans le code (spec `daily-target-flows.spec.ts`), dans les données
-(`assets/*.json`) et, dans la même pull request, dans
-[docs/regles-recommandations.md](https://github.com/recos-diet/recos-diet/blob/master/docs/regles-recommandations.md)
-(section 4), qui reflète les règles appliquées par le code ; ce document pourra alors être réduit à
-un historique de décision ou supprimé.
+feature. L'équipe a validé la maquette version 12 le 2026-12-13. Les règles figées ici vivent
+désormais dans le code (specs `daily-target-flows.spec.ts` et `non-nutritional-intakes.spec.ts`),
+dans les données (`assets/target-flow-phases.json`, `assets/non-nutritional-intakes.json`) et dans
+[docs/regles-recommandations.md](../regles-recommandations.md) (section 4), qui fait foi ; ce
+document garde l'historique des décisions.
 
 Fichiers associés :
 

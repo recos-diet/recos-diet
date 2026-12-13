@@ -14,28 +14,21 @@
  * limitations under the License.
  */
 
-import {Component, inject} from '@angular/core';
-import {TargetFlowsService} from './target-flows.service';
-import {Observable} from 'rxjs';
-import {DailyTargetFlow} from '@recos-diet/domain';
-import {AsyncPipe} from '@angular/common';
+import {Component} from '@angular/core';
+import {NonNutritionalIntakesComponent} from './non-nutritional-intakes/non-nutritional-intakes.component';
+import {PhaseStripComponent} from './phase-strip/phase-strip.component';
+import {PhaseDetailComponent} from './phase-detail/phase-detail.component';
 
+/**
+ * The « Débits cibles » card: the non-nutritional intakes, the strip that selects the phase of the patient, then the
+ * steps of the selected phase (rules DC-4 to DC-14 of docs/regles-recommandations.md), as in the validated mockup
+ * docs/debits-cibles/maquettes.html.
+ */
 @Component({
   selector: 'app-target-flows',
   templateUrl: './target-flows.component.html',
   styleUrls: ['./target-flows.component.css'],
-  imports: [AsyncPipe]
+  imports: [NonNutritionalIntakesComponent, PhaseStripComponent, PhaseDetailComponent]
 })
 export class TargetFlowsComponent {
-
-  readonly targetFlows$: Observable<DailyTargetFlow[]>;
-
-  readonly reg = /[.,]0+$/;
-
-  constructor() {
-    const targetFlowsService = inject(TargetFlowsService);
-
-    this.targetFlows$ = targetFlowsService.targetFlows$;
-  }
-
 }

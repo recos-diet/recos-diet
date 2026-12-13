@@ -14,10 +14,14 @@
  * limitations under the License.
  */
 
-import {DailyTargetFlow} from './daily-target-flows';
+import {TargetFlowPhase} from './daily-target-flows';
 
 export class DailyTargetFlowsUpdatedEvent {
 
-  constructor(public readonly dailyTargetFlows: DailyTargetFlow[]) {
+  /**
+   * @param phases the phases offered to the patient, in progression order
+   * @param selectedPhase the phase chosen by the physician, among them
+   */
+  constructor(public readonly phases: TargetFlowPhase[], public readonly selectedPhase: TargetFlowPhase) {
   }
 }

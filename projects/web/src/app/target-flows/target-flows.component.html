@@ -14,20 +14,6 @@
   ~ limitations under the License.
   -->
 
-@if (targetFlows$ | async; as targetFlows) {
-  <ul>
-
-    @for (targetFlow of targetFlows; track targetFlow) {
-      <li>
-        <p>
-          Pour un apport de <strong>{{ targetFlow.energyPerKg }}</strong> kcal/kg/jour
-          <!--      <biblio-links :sources="sources"></biblio-links>-->
-          soit {{ targetFlow.energy.toFixed(0) }} kcal et {{ targetFlow.proteins.toFixed(0) }} g de prot&eacute;ines
-          ({{ targetFlow.proteinsPerKg.toFixed(1).replace(reg, "") }} g/kg/jour)
-          <br/>
-          &rArr; d&eacute;bit cible=<strong>{{ targetFlow.hourFlowML.toFixed(0) }}</strong> ml/h
-        </p>
-      </li>
-    }
-  </ul>
-}
+<app-non-nutritional-intakes></app-non-nutritional-intakes>
+<app-phase-strip></app-phase-strip>
+<app-phase-detail></app-phase-detail>

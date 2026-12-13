@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022. Yann D'Isanto
+ * Copyright (c) 2026. Yann D'Isanto
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,26 +14,21 @@
  * limitations under the License.
  */
 
+import {TargetFlowPhaseDefinition, TargetFlowPhasesRead} from '@recos-diet/domain';
 
-div.strip {
-  padding-top: 0.5em;
-  padding-bottom: 0.5em;
-  display: flex;
-  flex-flow: row wrap;
+export class MemoryTargetFlowPhasesRepository implements TargetFlowPhasesRead {
+
+  constructor(private jsonPhases: JsonTargetFlowPhases) {
+  }
+
+  read(): TargetFlowPhaseDefinition[] {
+    return this.jsonPhases.phases;
+  }
 }
 
-div.strip span {
-  padding: 0.5em;
-}
-
-div.strip span.p-aigue {
-  background-color: #f8d7da;
-}
-
-div.strip span.p-gradient {
-  background: linear-gradient(to right, #f8d7da, #d4edda);
-}
-
-div.strip span.p-rehab {
-  background-color: #d4edda;
+export interface JsonTargetFlowPhases {
+  /**
+   * In progression order: the rank of a phase is its position, from 1.
+   */
+  phases: TargetFlowPhaseDefinition[]
 }

@@ -22,7 +22,6 @@ import {PathologiesComponent} from '../../pathologies/pathologies/pathologies.co
 import {MatCard, MatCardHeader, MatCardTitle, MatCardContent} from '@angular/material/card';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {MatDivider} from '@angular/material/list';
-import {FlowsStripComponent} from '../../flows-strip/flows-strip.component';
 import {TargetFlowsComponent} from '../../target-flows/target-flows.component';
 import {MicronutrimentsComponent} from '../../micronutriments/micronutriments.component';
 
@@ -40,7 +39,6 @@ import {MicronutrimentsComponent} from '../../micronutriments/micronutriments.co
     FaIconComponent,
     MatDivider,
     MatCardContent,
-    FlowsStripComponent,
     TargetFlowsComponent,
     MicronutrimentsComponent
   ]

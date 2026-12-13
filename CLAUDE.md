@@ -75,9 +75,13 @@ single quotes (`quote_type` of `.editorconfig`) and `{X}` without inner spaces. 
 restores it, for example after an `ng update` migration that rewrote code as `{ X }`.
 
 The production build enforces an `initial` bundle budget in `angular.json` (warning 1mb, error 1.5mb) and CI runs
-it, so exceeding the error fails the pipeline. Reference measure on 2026-10-27 (Angular 22.2, `application`
-builder, domain compiled from its sources, zoneless so no `polyfills` chunk): 918.86 kB initial (main 856.54 kB,
-styles 62.33 kB). A warning means the bundle drifted: find out why before raising the threshold.
+it, so exceeding the error fails the pipeline. Reference measure on 2026-12-14 (Angular 22.2, `application`
+builder, domain compiled from its sources, zoneless so no `polyfills` chunk): 975.57 kB initial (main 911.86 kB,
+styles 63.71 kB), after the target flows by phase (#42) added about 25 kB of their own components and domain; master
+was at 951.14 kB just before. A warning means the bundle drifted: find out why before raising the threshold.
+`ng build web --stats-json` writes the esbuild metafile (`dist/web/browser-stats.json`, delete it before deploying)
+that gives the bytes of each source in `main`. The `anyComponentStyle` budget (2 kB warning, 4 kB error) applies to
+the compiled styles of each component, emulated attributes included: split a component rather than raise it.
 
 The web app builds with `@angular/build` (esbuild, Vite dev server); `outputPath.browser` is `""` so the build
 lands directly in `dist/web`, which the deploy uploads as is (with `.htaccess` and `version.json` at its root).
@@ -107,9 +111,14 @@ other directly; they communicate exclusively via events.
   anorexia / EER compatibility and re-selects if needed) → `SelectedProductNutritionInfoEvent` →
   `DailyTargetFlows` → `DailyTargetFlowsUpdatedEvent`. `Micronutriments` and `Warnings` also listen to the
   pathology and nutrition-type events.
+- `DailyTargetFlows` computes the target flows by phase (section 4 of `docs/regles-recommandations.md`): every phase
+  offered to the patient (anorexia keeps phase 1 only), with the phase chosen by the physician and the special case
+  of phase 3, both held by the domain. `NonNutritionalIntakes` holds the non-nutritional intakes entered (propofol,
+  glucosé, CVVH citrate) and publishes their energy in `NonNutritionalIntakesUpdatedEvent`, which `DailyTargetFlows`
+  adds to the real energy of each step, never to its flow.
 - `Patient.newPatient()` (the « Nouveau patient » button, rule P-6) publishes `NewPatientEvent`: Patient, Pathologies,
-  Nutrition and Products each return to their opening state, in any order, and publish their usual events for the
-  views. A sub-domain that holds a new user input (the target-flows phase of #42, for example) subscribes to it too.
+  Nutrition, Products, DailyTargetFlows and NonNutritionalIntakes each return to their opening state, in any order, and
+  publish their usual events for the views. A sub-domain that holds a new user input subscribes to it too.
 - Anything the web app needs must be exported from `public-api.ts`; that file is what the `@recos-diet/domain`
   alias resolves to.
 
@@ -164,7 +173,8 @@ that hold subscriptions (`Warnings`, `Micronutriments`) expose `close()`; call i
 ## Clinical data is JSON, not code
 
 All recommendations live in `projects/web/src/assets/*.json`: `products.json`, `recos-enterale.json`,
-`recos-parenterale.json`, `recos-exclusions.json`, `warnings.json`, `bibliography.json`, `survey.json`. Most
+`recos-parenterale.json`, `recos-exclusions.json`, `warnings.json`, `target-flow-phases.json`,
+`non-nutritional-intakes.json`, `bibliography.json`, `survey.json`. Most
 `fix:`/`chore:` commits in history are edits to these files. Their shapes are the `Json*` / `*Entity` interfaces
 in the corresponding `infra/memory-*.repository.ts`.
 

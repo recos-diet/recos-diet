@@ -1,0 +1,65 @@
+<!--
+  ~ Copyright (c) 2026. Yann D'Isanto
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+@let current = step();
+<div class="rail" aria-hidden="true">
+  <div class="dot" [class.special]="current.specialCase">{{ current.targetEnergyPerKg }}</div>
+  <div class="line"></div>
+</div>
+<div class="step-body">
+  <div class="step-head">
+    <span>Cible énergétique <b>{{ current.targetEnergyPerKg }} kcal/kg/j</b></span>
+    <span class="muted">soit {{ current.targetEnergy | frNumber }} kcal/j</span>
+    @if (current.specialCase) {
+      <span class="tag">cas particulier</span>
+    }
+  </div>
+  <div class="grid">
+    <div>
+      <div class="eyebrow">Débit cible</div>
+      <div class="flow"><span class="v">{{ current.hourFlowMl }}</span> <span class="muted">mL/h</span></div>
+    </div>
+    <div class="vals">
+      <div>
+        <div class="lab">{{ withNonNutritionalIntakes() ? 'Énergie réelle totale' : 'Énergie réelle' }}</div>
+        <b>{{ current.energyPerKg | frNumber: 1 }} kcal/kg/j</b> <span class="muted">{{ current.energy | frNumber }} kcal/j</span>
+        @if (withNonNutritionalIntakes()) {
+          <div class="lab">dont {{ current.nonNutritionalEnergyPerKg | frNumber: 1 }} kcal/kg/j non nutritionnelles</div>
+        }
+      </div>
+      <div>
+        <div class="lab">Protéines réelles</div>
+        <b>{{ current.proteinsPerKg | frNumber: 2 }} g/kg/j</b> <span class="muted">{{ current.proteins | frNumber: 1 }} g/j</span>
+        <div>
+          <span class="pill" [class.warn]="!proteinsWithinTarget()">
+            <fa-icon [icon]="proteinsWithinTarget() ? faCheck : faTriangleExclamation" aria-hidden="true"></fa-icon>
+            {{ proteinStatus() }}
+          </span>
+        </div>
+      </div>
+    </div>
+    @if (current.excess; as excess) {
+      <div class="alert">
+        <fa-icon [icon]="faTriangleExclamation" aria-hidden="true"></fa-icon>
+        <span>
+          Au-delà de la cible énergétique maximale recommandée de {{ maxEnergyPerKg() }} kcal/kg/j :
+          <b>+{{ excess.energyPerKg | frNumber: 1 }} kcal/kg/j</b>
+          <span class="nw">(+{{ excess.energy | frNumber }} kcal/j)</span>
+        </span>
+      </div>
+    }
+  </div>
+</div>

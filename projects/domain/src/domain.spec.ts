@@ -30,6 +30,8 @@ import {SelectedPathologiesEvent} from './pathologies/pathologies.event';
 import {SelectedNutritionTypeEvent} from './nutrition/nutrition.events';
 import {SelectedProductEvent} from './nutrition/products.events';
 import {DailyTargetFlowsUpdatedEvent} from './target-flows/daily-target-flows.events';
+import {TargetFlowPhaseDefinition} from './target-flows/daily-target-flows';
+import {FlowUnit, NonNutritionalIntakeDefinition} from './target-flows/non-nutritional-intakes';
 import {EventsCaptor} from './shared.spec';
 
 // Extract of products.json: the first product of each type is its default product.
@@ -42,6 +44,18 @@ const PRODUCTS: ProductInfo[] = [
   {name: 'Olimel N9', indications: ['sans électrolyte'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEer: false},
   {name: 'Periolimel N4E', indications: ['VVP', 'Midline'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: true, compatibleWithEer: false},
   {name: 'SMOFKABIVEN PROTEINE N10', indications: ['Réa', 'CVVH'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEer: true},
+];
+
+const PHASES: TargetFlowPhaseDefinition[] = [
+  {name: 'Défaillance(s) stabilisée(s)', energyStepsPerKg: [6], maxEnergyPerKg: 10, proteinsPerKg: {max: 0.4}, offeredWithAnorexia: true},
+  {name: 'Phase aiguë tardive', energyStepsPerKg: [10, 15, 20], maxEnergyPerKg: 20, proteinsPerKg: {max: 0.9}},
+  {name: 'Réhabilitation', energyStepsPerKg: [20, 25], maxEnergyPerKg: 25, proteinsPerKg: {min: 1.2, max: 1.5}, specialCaseEnergyPerKg: 30},
+];
+
+const INTAKES: NonNutritionalIntakeDefinition[] = [
+  {name: 'Propofol', flowUnit: FlowUnit.ML_PER_HOUR, kcalPerLiter: 1100},
+  {name: 'Glucosé', flowUnit: FlowUnit.ML_PER_DAY, variants: [{name: '2,5 %', kcalPerLiter: 100}, {name: '30 %', kcalPerLiter: 1200}]},
+  {name: 'CVVH citrate', kcalPerDay: 200},
 ];
 
 class TestRepository implements ProductsRepository, ProductNutritionRepository, WarningsRead,
@@ -101,7 +115,7 @@ describe('Domain', () => {
     events = new InMemoryDomainEventBus();
     const repository = new TestRepository();
     domain = new Domain(events, repository, repository, {read: () => []},
-      repository, repository, repository, repository);
+      repository, repository, repository, repository, {read: () => PHASES}, {read: () => INTAKES});
   });
 
   afterEach(() => {
@@ -118,7 +132,9 @@ describe('Domain', () => {
       nutritionType: domain.nutrition.getSelectedNutritionType(),
       product: domain.products.getSelectedProduct()?.name,
       availableProducts: domain.products.listAvailableProducts().map(product => product.name),
-      targetFlows: domain.targetFlows.getTargetFlows(),
+      targetFlowPhases: domain.targetFlows.getPhases(),
+      selectedPhase: domain.targetFlows.getSelectedPhase()?.rank,
+      nonNutritionalIntakes: domain.nonNutritionalIntakes.getIntakes(),
     };
   }
 
@@ -172,6 +188,27 @@ describe('Domain', () => {
       expect(domain.pathologies.isPathologySelectable(Pathology.ANOREXIE_MENTALE)).toBe(false);
     });
 
+    it('should open the target flows on phase 1, without special case nor non-nutritional intake', () => {
+      expect(openingState().selectedPhase).toBe(1);
+      expect(domain.nonNutritionalIntakes.getIntakes().filter(intake => intake.selected)).toEqual([]);
+      expect(domain.targetFlows.getPhases().map(phase => phase.rank)).toEqual([1, 2, 3]);
+      expect(domain.targetFlows.getPhases()[2].specialCase?.selected).toBe(false);
+    });
+
+    it('should return the target flows to their opening state', () => {
+      const opening = openingState();
+      domain.targetFlows.selectPhase(3);
+      domain.targetFlows.selectSpecialCase(true);
+      domain.nonNutritionalIntakes.select('Propofol', true);
+      domain.nonNutritionalIntakes.updateFlow('Propofol', 10);
+      domain.nonNutritionalIntakes.selectVariant('Glucosé', '30 %');
+      domain.nonNutritionalIntakes.select('CVVH citrate', true);
+
+      domain.patient.newPatient();
+
+      expect(openingState()).toEqual(opening);
+    });
+
     it('should forget the last selected product of each nutrition type', () => {
       domain.products.selectProduct('Peptamen HN');
       domain.nutrition.selectNutritionType(NutritionType.PARENTERALE);
@@ -198,7 +235,7 @@ describe('Domain', () => {
       expect(pathologiesCaptor.raisedEvents.at(-1)?.pathologies).toEqual([]);
       expect(nutritionTypeCaptor.raisedEvents.at(-1)?.selectedNutritionType).toBe(NutritionType.ENTERALE);
       expect(productCaptor.raisedEvents.at(-1)?.selectedProduct).toBe('Nutrison Protein Plus Energy');
-      expect(targetFlowsCaptor.raisedEvents.at(-1)?.dailyTargetFlows).toEqual(domain.targetFlows.getTargetFlows());
+      expect(targetFlowsCaptor.raisedEvents.at(-1)?.phases).toEqual(domain.targetFlows.getPhases());
       [pathologiesCaptor, nutritionTypeCaptor, productCaptor, targetFlowsCaptor].forEach(captor => captor.close());
     });
 
