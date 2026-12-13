@@ -17,7 +17,7 @@
 import {Pathologies} from './pathologies';
 import {Pathology} from './pathologies.data';
 import {SelectablePathologiesUpdatedEvent, SelectedPathologiesEvent} from './pathologies.event';
-import {PatientInfoUpdatedEvent} from '../patient/patient.events';
+import {NewPatientEvent, PatientInfoUpdatedEvent} from '../patient/patient.events';
 import {DomainEventBus} from '../domain.events';
 import {EventsCaptor} from '../shared.spec';
 import {InMemoryDomainEventBus} from '../in-memory-domain-event-bus';
@@ -234,6 +234,47 @@ describe('Pathologies', () => {
 
       expect(pathologies.selectedPathologies).toEqual([]);
       expect(pathologies.selectablePathologies).toEqual(ALL_BUT_OBESITY);
+    });
+  });
+
+  describe('new patient', () => {
+
+    it('should unselect every pathology', () => {
+      givenSelectedPathologies([Pathology.CIRRHOTIQUE, Pathology.OH]);
+
+      events.publish(new NewPatientEvent());
+
+      eventsCaptor.expectEventsCount(1);
+      expect(eventsCaptor.mapSingleEvent(evt => evt.pathologies)).toEqual([]);
+    });
+
+    it('should make the other pathologies selectable again when anorexia was selected', () => {
+      givenBmi(15);
+      givenSelectedPathologies([Pathology.ANOREXIE_MENTALE]);
+
+      events.publish(new NewPatientEvent());
+
+      expect(pathologies.selectedPathologies).toEqual([]);
+      expect(pathologies.selectablePathologies).toEqual(ALL_BUT_OBESITY);
+    });
+
+    it('should keep obesity while the bmi calls for it', () => {
+      givenBmi(34.6);
+      givenSelectedPathologies([Pathology.CVVHDF, Pathology.OBESITE]);
+
+      events.publish(new NewPatientEvent());
+
+      eventsCaptor.expectEventsCount(1);
+      expect(eventsCaptor.mapSingleEvent(evt => evt.pathologies)).toEqual([Pathology.OBESITE]);
+    });
+
+    it('should not publish when no pathology is selected', () => {
+      givenSelectedPathologies([]);
+
+      events.publish(new NewPatientEvent());
+
+      eventsCaptor.expectEventsCount(0);
+      selectableEventsCaptor.expectEventsCount(0);
     });
   });
 

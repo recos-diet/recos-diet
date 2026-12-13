@@ -19,6 +19,7 @@ import {DomainEventBus} from '../domain.events';
 import {AvailableProductsEvent, SelectedProductNutritionInfoEvent, SelectedProductEvent} from './products.events';
 import {SelectedNutritionTypeEvent} from './nutrition.events';
 import {SelectedPathologiesEvent} from '../pathologies/pathologies.event';
+import {NewPatientEvent} from '../patient/patient.events';
 
 
 export interface NutritionInfo {
@@ -112,6 +113,7 @@ export class Products {
       evt => this.nutritionTypeChanged(evt.selectedNutritionType));
     this.events.subscribe(SelectedPathologiesEvent,
       evt => this.updatePatientPathologiesStatus(evt));
+    this.events.subscribe(NewPatientEvent, () => this.selectDefaultProduct());
   }
 
   private nutritionTypeChanged(nutritionType: NutritionType) {
@@ -169,6 +171,8 @@ export class Products {
   /**
    * Rule PR-5: once a restriction is lifted, no other remains (PA-3) and every nutrition type starts again from its
    * default product, the first available one, so the last selected products are forgotten.
+   * A new patient (P-6) starts from the same state. The nutrition type and the pathologies return to theirs through
+   * their own events, which select the default product of the default nutrition type.
    */
   private selectDefaultProduct() {
     this.lastSelectedProducts.clear();

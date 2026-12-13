@@ -1,0 +1,206 @@
+/*
+ * Copyright (c) 2026. Yann D'Isanto
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import {Domain} from './domain';
+import {InMemoryDomainEventBus} from './in-memory-domain-event-bus';
+import {NutritionInfo, ProductInfo, ProductNutritionRepository, ProductsRepository} from './nutrition/products';
+import {NutritionType} from './nutrition/nutrition';
+import {Pathology} from './pathologies/pathologies.data';
+import {WarningsRead} from './pathologies/warnings';
+import {Warning, WarningLevel} from './warnings.data';
+import {
+  MicronutrimentExclusionsRead,
+  MicronutrimentRecommendation,
+  MicronutrimentRecommendationsRead
+} from './micronutriments/micronutriments';
+import {SelectedPathologiesEvent} from './pathologies/pathologies.event';
+import {SelectedNutritionTypeEvent} from './nutrition/nutrition.events';
+import {SelectedProductEvent} from './nutrition/products.events';
+import {DailyTargetFlowsUpdatedEvent} from './target-flows/daily-target-flows.events';
+import {EventsCaptor} from './shared.spec';
+
+// Extract of products.json: the first product of each type is its default product.
+const PRODUCTS: ProductInfo[] = [
+  {name: 'Nutrison Protein Plus Energy', nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
+  {name: 'Peptamen HN', nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
+  {name: 'Sondalis Junior Standard', nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: true, compatibleWithEerObesity: false},
+  {name: 'Nutrison Protein intense', nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: true},
+  {name: 'Réanutriflex Omega N8 (Réa)', nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
+  {name: 'Olimel N9', nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
+  {name: 'Periolimel N4E', nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: true, compatibleWithEerObesity: false},
+  {name: 'SMOFKABIVEN PROTEINE N10 (Réa)', nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: true},
+];
+
+class TestRepository implements ProductsRepository, ProductNutritionRepository, WarningsRead,
+  MicronutrimentRecommendationsRead, MicronutrimentExclusionsRead {
+
+  read(): ProductInfo[] {
+    return PRODUCTS;
+  }
+
+  productInfo(name: string): ProductInfo {
+    const product = PRODUCTS.find(entity => entity.name === name);
+    if (!product) {
+      throw new Error(`Unknown product: ${name}`);
+    }
+    return product;
+  }
+
+  productIndications(): string {
+    return '';
+  }
+
+  productNutritionInfo(): NutritionInfo {
+    return {kcalPerLiter: 1000, proteinsGramsPerLiter: 50};
+  }
+
+  nutritionistOpinionRequirement(): WarningLevel {
+    return WarningLevel.NONE;
+  }
+
+  pathologyWarnings(): Warning[] {
+    return [];
+  }
+
+  productWarnings(): Warning[] {
+    return [];
+  }
+
+  sharedRecommendations(): MicronutrimentRecommendation[] {
+    return [];
+  }
+
+  pathologyRecommendations(): MicronutrimentRecommendation[] {
+    return [];
+  }
+
+  pathologyNutrimentExclusions(): string[] {
+    return [];
+  }
+}
+
+describe('Domain', () => {
+
+  let events: InMemoryDomainEventBus;
+  let domain: Domain;
+
+  beforeEach(() => {
+    events = new InMemoryDomainEventBus();
+    const repository = new TestRepository();
+    domain = new Domain(events, repository, repository, {read: () => []},
+      repository, repository, repository, repository);
+  });
+
+  afterEach(() => {
+    domain.micronutriments.close();
+    domain.warnings.close();
+  });
+
+  function openingState() {
+    return {
+      heightCm: domain.patient.heightCm,
+      weightKg: domain.patient.weightKg,
+      pathologies: domain.pathologies.selectedPathologies,
+      selectablePathologies: domain.pathologies.selectablePathologies,
+      nutritionType: domain.nutrition.getSelectedNutritionType(),
+      product: domain.products.getSelectedProduct()?.name,
+      availableProducts: domain.products.listAvailableProducts().map(product => product.name),
+      targetFlows: domain.targetFlows.getTargetFlows(),
+    };
+  }
+
+  describe('new patient', () => {
+
+    it('should open on the default patient, without pathology, with the default product', () => {
+      expect(openingState()).toEqual(expect.objectContaining({
+        heightCm: 170,
+        weightKg: 70,
+        pathologies: [],
+        nutritionType: NutritionType.ENTERALE,
+        product: 'Nutrison Protein Plus Energy',
+      }));
+    });
+
+    it('should return to the opening state from an obese patient with EER in parenteral nutrition', () => {
+      const opening = openingState();
+      domain.patient.updateSize({heightCm: 160, weightKg: 110});
+      domain.pathologies.addPathologyToSelection(Pathology.CVVHDF);
+      domain.nutrition.selectNutritionType(NutritionType.PARENTERALE);
+      expect(domain.pathologies.selectedPathologies).toEqual([Pathology.OBESITE, Pathology.CVVHDF]);
+      expect(domain.products.getSelectedProduct()?.name).toBe('SMOFKABIVEN PROTEINE N10 (Réa)');
+
+      domain.patient.newPatient();
+
+      expect(openingState()).toEqual(opening);
+    });
+
+    it('should return to the opening state from an anorexic patient', () => {
+      const opening = openingState();
+      domain.patient.updateSize({weightKg: 45});
+      domain.pathologies.addPathologyToSelection(Pathology.ANOREXIE_MENTALE);
+      domain.nutrition.selectNutritionType(NutritionType.PARENTERALE);
+      expect(domain.products.getSelectedProduct()?.name).toBe('Periolimel N4E');
+
+      domain.patient.newPatient();
+
+      expect(openingState()).toEqual(opening);
+      expect(domain.pathologies.isPathologySelectable(Pathology.ANOREXIE_MENTALE)).toBe(false);
+    });
+
+    it('should forget the last selected product of each nutrition type', () => {
+      domain.products.selectProduct('Peptamen HN');
+      domain.nutrition.selectNutritionType(NutritionType.PARENTERALE);
+      domain.products.selectProduct('Olimel N9');
+
+      domain.patient.newPatient();
+      expect(domain.products.getSelectedProduct()?.name).toBe('Nutrison Protein Plus Energy');
+
+      domain.nutrition.selectNutritionType(NutritionType.PARENTERALE);
+      expect(domain.products.getSelectedProduct()?.name).toBe('Réanutriflex Omega N8 (Réa)');
+    });
+
+    it('should end with the events of the opening state, for the views', () => {
+      domain.pathologies.addPathologyToSelection(Pathology.OH);
+      domain.nutrition.selectNutritionType(NutritionType.PARENTERALE);
+      domain.products.selectProduct('Olimel N9');
+      const pathologiesCaptor = new EventsCaptor(SelectedPathologiesEvent, events);
+      const nutritionTypeCaptor = new EventsCaptor(SelectedNutritionTypeEvent, events);
+      const productCaptor = new EventsCaptor(SelectedProductEvent, events);
+      const targetFlowsCaptor = new EventsCaptor(DailyTargetFlowsUpdatedEvent, events);
+
+      domain.patient.newPatient();
+
+      expect(pathologiesCaptor.raisedEvents.at(-1)?.pathologies).toEqual([]);
+      expect(nutritionTypeCaptor.raisedEvents.at(-1)?.selectedNutritionType).toBe(NutritionType.ENTERALE);
+      expect(productCaptor.raisedEvents.at(-1)?.selectedProduct).toBe('Nutrison Protein Plus Energy');
+      expect(targetFlowsCaptor.raisedEvents.at(-1)?.dailyTargetFlows).toEqual(domain.targetFlows.getTargetFlows());
+      [pathologiesCaptor, nutritionTypeCaptor, productCaptor, targetFlowsCaptor].forEach(captor => captor.close());
+    });
+
+    it('should publish nothing but the patient update when the site is in its opening state', () => {
+      const pathologiesCaptor = new EventsCaptor(SelectedPathologiesEvent, events);
+      const nutritionTypeCaptor = new EventsCaptor(SelectedNutritionTypeEvent, events);
+      const productCaptor = new EventsCaptor(SelectedProductEvent, events);
+
+      domain.patient.newPatient();
+
+      pathologiesCaptor.expectEventsCount(0);
+      nutritionTypeCaptor.expectEventsCount(0);
+      productCaptor.expectEventsCount(0);
+      [pathologiesCaptor, nutritionTypeCaptor, productCaptor].forEach(captor => captor.close());
+    });
+  });
+});

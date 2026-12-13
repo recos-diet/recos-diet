@@ -15,17 +15,19 @@
  */
 
 import {Component, inject} from '@angular/core';
-import {faUserInjured} from '@fortawesome/free-solid-svg-icons';
+import {faUserInjured, faUserPlus} from '@fortawesome/free-solid-svg-icons';
 import {Patient} from '@recos-diet/domain';
 import {DomainService} from '../../domain.service';
 import {
   MatExpansionPanel,
   MatExpansionPanelHeader,
   MatExpansionPanelTitle,
-  MatExpansionPanelDescription
+  MatExpansionPanelDescription,
+  MatExpansionPanelActionRow
 } from '@angular/material/expansion';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {FormsModule} from '@angular/forms';
+import {FormsModule, NgForm} from '@angular/forms';
+import {MatButton} from '@angular/material/button';
 import {MatFormField, MatLabel, MatError, MatHint} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {BiblioLinksComponent} from '../../bibliography/biblio-links/biblio-links.component';
@@ -46,7 +48,9 @@ import {BiblioLinksComponent} from '../../bibliography/biblio-links/biblio-links
     MatInput,
     MatError,
     MatHint,
-    BiblioLinksComponent
+    BiblioLinksComponent,
+    MatExpansionPanelActionRow,
+    MatButton
   ]
 })
 export class PatientFormComponent {
@@ -56,6 +60,8 @@ export class PatientFormComponent {
   patient;
 
   faUserInjured = faUserInjured;
+
+  faUserPlus = faUserPlus;
 
   readonly heightBounds = Patient.HEIGHT_CM;
   readonly weightBounds = Patient.WEIGHT_KG;
@@ -74,6 +80,15 @@ export class PatientFormComponent {
     this.patient.updateSize({
       weightKg: PatientFormComponent.numberValueFromInput(event)
     })
+  }
+
+  /**
+   * The whole site returns to its opening state. The form is reset too: an invalid entry, which the patient ignored,
+   * would otherwise stay in its field.
+   */
+  newPatient(patientForm: NgForm): void {
+    this.patient.newPatient();
+    patientForm.resetForm({height: this.patient.heightCm, weight: this.patient.weightKg});
   }
 
   shouldDisplayAdjustedWeight(): boolean {

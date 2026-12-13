@@ -21,7 +21,7 @@ import {AvailableProductsEvent, SelectedProductEvent} from './products.events';
 import {Pathologies} from '../pathologies/pathologies';
 import {Pathology} from '../pathologies/pathologies.data';
 import {SelectedPathologiesEvent} from '../pathologies/pathologies.event';
-import {PatientInfoUpdatedEvent} from '../patient/patient.events';
+import {NewPatientEvent, PatientInfoUpdatedEvent} from '../patient/patient.events';
 import {DomainEventBus} from '../domain.events';
 import {EventsCaptor} from '../shared.spec';
 import {InMemoryDomainEventBus} from '../in-memory-domain-event-bus';
@@ -314,6 +314,37 @@ describe('Products', () => {
       events.publish(new SelectedNutritionTypeEvent(NutritionType.ENTERALE));
 
       expect(selectedProduct()).toBe('Peptamen HN');
+    });
+  });
+
+  describe('new patient', () => {
+
+    it('should select the default product of the nutrition type', () => {
+      products.selectProduct('Peptamen HN');
+
+      events.publish(new NewPatientEvent());
+
+      expect(selectedProduct()).toBe('Nutrison Protein Plus Energy');
+    });
+
+    it('should forget the last selected product of the other nutrition type', () => {
+      events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
+      products.selectProduct('Periolimel N4E');
+      events.publish(new SelectedNutritionTypeEvent(NutritionType.ENTERALE));
+
+      events.publish(new NewPatientEvent());
+      events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
+
+      expect(selectedProduct()).toBe('Réanutriflex Omega N8 (Réa)');
+    });
+
+    it('should not publish when the default product is already selected', () => {
+      const eventsCaptor = new EventsCaptor(SelectedProductEvent, events);
+
+      events.publish(new NewPatientEvent());
+
+      eventsCaptor.expectEventsCount(0);
+      eventsCaptor.close();
     });
   });
 
