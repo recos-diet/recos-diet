@@ -16,6 +16,8 @@
 
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MATERIAL_ANIMATIONS} from '@angular/material/core';
+import {MatTooltip} from '@angular/material/tooltip';
+import {By} from '@angular/platform-browser';
 import {Bibliography, InMemoryDomainEventBus, Patient} from '@recos-diet/domain';
 import {DomainService} from '../../domain.service';
 import {PatientFormComponent} from './patient-form.component';
@@ -102,6 +104,12 @@ describe('PatientFormComponent', () => {
       expect(inputValue('height')).toBe('170');
       expect(inputValue('weight')).toBe('70');
       expect(fixture.nativeElement.querySelector('mat-panel-description').textContent).toContain('170cm/70kg');
+    });
+
+    it('should explain what the button does in a tooltip', () => {
+      const tooltip = fixture.debugElement.query(By.directive(MatTooltip)).injector.get(MatTooltip);
+
+      expect(tooltip.message).toContain('Efface les saisies du patient courant');
     });
 
     it('should clear an invalid entry and its error', async () => {

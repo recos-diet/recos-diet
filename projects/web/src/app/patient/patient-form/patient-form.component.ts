@@ -28,6 +28,7 @@ import {
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {FormsModule, NgForm} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
+import {MatTooltip} from '@angular/material/tooltip';
 import {MatFormField, MatLabel, MatError, MatHint} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {BiblioLinksComponent} from '../../bibliography/biblio-links/biblio-links.component';
@@ -50,7 +51,8 @@ import {BiblioLinksComponent} from '../../bibliography/biblio-links/biblio-links
     MatHint,
     BiblioLinksComponent,
     MatExpansionPanelActionRow,
-    MatButton
+    MatButton,
+    MatTooltip
   ]
 })
 export class PatientFormComponent {
