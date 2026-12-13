@@ -15,7 +15,7 @@
  */
 
 import {Component, inject} from '@angular/core';
-import {faUserInjured, faUserPlus} from '@fortawesome/free-solid-svg-icons';
+import {faEraser, faUserInjured} from '@fortawesome/free-solid-svg-icons';
 import {Patient} from '@recos-diet/domain';
 import {DomainService} from '../../domain.service';
 import {
@@ -61,7 +61,7 @@ export class PatientFormComponent {
 
   faUserInjured = faUserInjured;
 
-  faUserPlus = faUserPlus;
+  faEraser = faEraser;
 
   readonly heightBounds = Patient.HEIGHT_CM;
   readonly weightBounds = Patient.WEIGHT_KG;
