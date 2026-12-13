@@ -41,8 +41,8 @@ export class MemoryProductsRepository implements ProductsRepository, ProductNutr
     return this.productEntity(name);
   }
 
-  productIndications(name: string): string {
-    return this.productEntity(name).indications;
+  productDescription(name: string): string {
+    return this.productEntity(name).description;
   }
 
   productNutritionInfo(productName: string): NutritionInfo {
@@ -52,7 +52,10 @@ export class MemoryProductsRepository implements ProductsRepository, ProductNutr
 }
 
 export interface ProductInfoEntity extends ProductInfo, NutritionInfo {
-  indications: string
+  /**
+   * The long text of the Produits page, in HTML.
+   */
+  description: string
 }
 
 export interface JsonProducts {

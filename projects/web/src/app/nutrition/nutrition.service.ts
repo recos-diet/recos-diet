@@ -21,7 +21,8 @@ import {
   NutritionType,
   AvailableProductsEvent,
   SelectedProductEvent,
-  DEFAULT_NUTRITION_TYPE
+  DEFAULT_NUTRITION_TYPE,
+  ProductInfo
 } from '@recos-diet/domain';
 import {DomainService} from '../domain.service';
 
@@ -38,7 +39,7 @@ export class NutritionService {
 
   readonly nutritionType$ = this.nutritionType.asObservable();
 
-  private readonly availableProducts = new BehaviorSubject<string[]>([]);
+  private readonly availableProducts = new BehaviorSubject<ProductInfo[]>([]);
 
   readonly availableProducts$ = this.availableProducts.asObservable();
 
@@ -53,7 +54,7 @@ export class NutritionService {
     this.nutrition = domainService.nutrition;
     this.nutritionType.next(this.nutrition.getSelectedNutritionType());
     this.selectedProduct.next(this.products.getSelectedProduct()?.name);
-    this.availableProducts.next(this.products.listAvailableProducts().map(p => p.name));
+    this.availableProducts.next(this.products.listAvailableProducts());
 
     domainService.EventBus().subscribe(SelectedNutritionTypeEvent,
       evt => this.nutritionType.next(evt.selectedNutritionType));

@@ -17,7 +17,7 @@
 import {NutritionInfo, ProductInfo, ProductNutritionRepository, Products, ProductsRepository} from './products';
 import {NutritionType} from './nutrition';
 import {SelectedNutritionTypeEvent} from './nutrition.events';
-import {SelectedProductEvent} from './products.events';
+import {AvailableProductsEvent, SelectedProductEvent} from './products.events';
 import {Pathologies} from '../pathologies/pathologies';
 import {Pathology} from '../pathologies/pathologies.data';
 import {SelectedPathologiesEvent} from '../pathologies/pathologies.event';
@@ -28,13 +28,13 @@ import {InMemoryDomainEventBus} from '../in-memory-domain-event-bus';
 
 // Extract of products.json: the first product of each type is its default product.
 const PRODUCTS: ProductInfo[] = [
-  {name: 'Nutrison Protein Plus Energy', nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
-  {name: 'Peptamen HN', nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
-  {name: 'Sondalis Junior Standard', nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: true, compatibleWithEerObesity: false},
-  {name: 'Nutrison Protein intense', nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: true},
-  {name: 'Réanutriflex Omega N8 (Réa)', nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
-  {name: 'Periolimel N4E', nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: true, compatibleWithEerObesity: false},
-  {name: 'SMOFKABIVEN PROTEINE N10 (Réa)', nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: true},
+  {name: 'Nutrison Protein Plus Energy', indications: [], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
+  {name: 'Peptamen HN', indications: ['malabsorption'], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
+  {name: 'Sondalis Junior Standard', indications: ['anorexie mentale'], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: true, compatibleWithEerObesity: false},
+  {name: 'Nutrison Protein intense', indications: [], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: true},
+  {name: 'Réanutriflex Omega N8', indications: ['Réa', 'sans électrolyte'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
+  {name: 'Periolimel N4E', indications: ['VVP', 'Midline'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: true, compatibleWithEerObesity: false},
+  {name: 'SMOFKABIVEN PROTEINE N10', indications: ['Réa', 'CVVH'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: true},
 ];
 
 const PRODUCTS_WITHOUT_EER_OBESITY = PRODUCTS.filter(product => !product.compatibleWithEerObesity);
@@ -56,8 +56,8 @@ class TestProductsRepository implements ProductsRepository, ProductNutritionRepo
     return product;
   }
 
-  productIndications(): string {
-    return '';
+  productDescription(name: string): string {
+    return `Description de ${name}`;
   }
 
   productNutritionInfo(): NutritionInfo {
@@ -94,7 +94,7 @@ describe('Products', () => {
 
     events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
 
-    expect(selectedProduct()).toBe('Réanutriflex Omega N8 (Réa)');
+    expect(selectedProduct()).toBe('Réanutriflex Omega N8');
   });
 
   it('should select the first product of the nutrition type by default', () => {
@@ -105,7 +105,7 @@ describe('Products', () => {
     expect(reversedProducts.getSelectedProduct()?.name).toBe('Nutrison Protein intense');
 
     events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
-    expect(reversedProducts.getSelectedProduct()?.name).toBe('SMOFKABIVEN PROTEINE N10 (Réa)');
+    expect(reversedProducts.getSelectedProduct()?.name).toBe('SMOFKABIVEN PROTEINE N10');
   });
 
   it('should list the products of the nutrition type in the repository order', () => {
@@ -116,6 +116,26 @@ describe('Products', () => {
 
   it('should list all the products in the repository order', () => {
     expect(products.listAllProducts().map(product => product.name)).toEqual(PRODUCTS.map(product => product.name));
+  });
+
+  it('should detail the indications and the description of each product', () => {
+    const detail = products.listAllProducts().find(product => product.name === 'Réanutriflex Omega N8');
+
+    expect(detail?.indications).toEqual(['Réa', 'sans électrolyte']);
+    expect(detail?.description).toBe('Description de Réanutriflex Omega N8');
+  });
+
+  it('should publish the indications of the available products', () => {
+    const eventsCaptor = new EventsCaptor(AvailableProductsEvent, events);
+
+    events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
+
+    eventsCaptor.expectEventsCount(1);
+    const availableProducts = eventsCaptor.mapSingleEvent(evt => evt.availableProducts);
+    eventsCaptor.close();
+    expect(availableProducts.map(product => product.indications)).toEqual([
+      ['Réa', 'sans électrolyte'], ['VVP', 'Midline'], ['Réa', 'CVVH']
+    ]);
   });
 
   it('should select the first compatible product when the default product is not compatible', () => {
@@ -203,7 +223,7 @@ describe('Products', () => {
 
       events.publish(new SelectedPathologiesEvent([]));
 
-      expect(selectedProduct()).toBe('Réanutriflex Omega N8 (Réa)');
+      expect(selectedProduct()).toBe('Réanutriflex Omega N8');
     });
 
     it('should select the default product when obesity is no longer checked with EER', () => {
@@ -270,7 +290,7 @@ describe('Products', () => {
 
       eventsCaptor.expectEventsCount(0);
       eventsCaptor.close();
-      expect(selectedProduct()).toBe('SMOFKABIVEN PROTEINE N10 (Réa)');
+      expect(selectedProduct()).toBe('SMOFKABIVEN PROTEINE N10');
     });
 
     it('should keep the manually selected product when no restriction existed', () => {

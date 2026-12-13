@@ -35,9 +35,17 @@
     <p>
       <mat-form-field>
         <mat-label>Produit</mat-label>
-        <mat-select [value]="selectedProduct$ | async" (selectionChange)="selectProduct($event.value)">
-          @for (product of availableProduct$ | async; track product) {
-            <mat-option [value]="product">{{product}}</mat-option>
+        <mat-select [value]="selectedProduct$ | async" (selectionChange)="selectProduct($event.value)"
+                    [panelWidth]="null">
+          <mat-select-trigger>
+            {{selectedProductInfo()?.name}}
+            <app-product-indications [indications]="selectedProductInfo()?.indications ?? []"></app-product-indications>
+          </mat-select-trigger>
+          @for (product of availableProduct$ | async; track product.name) {
+            <mat-option [value]="product.name">
+              {{product.name}}
+              <app-product-indications [indications]="product.indications"></app-product-indications>
+            </mat-option>
           }
         </mat-select>
       </mat-form-field>

@@ -22,7 +22,7 @@ import {DomainService} from '../../domain.service';
 import {AppService} from '../../app.service';
 
 function product(name: string, nutritionType: NutritionType): ProductDetail {
-  return {name, nutritionType, indications: '', nutritionInfo: {kcalPerLiter: 1000, proteinsGramsPerLiter: 50}};
+  return {name, indications: [], nutritionType, description: '', nutritionInfo: {kcalPerLiter: 1000, proteinsGramsPerLiter: 50}};
 }
 
 describe('PageProductsComponent', () => {

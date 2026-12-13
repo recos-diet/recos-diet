@@ -26,9 +26,13 @@ import {
 } from '@angular/material/expansion';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatSelect, MatOption} from '@angular/material/select';
+import {MatSelect, MatOption, MatSelectTrigger} from '@angular/material/select';
 import {ProductWarningsComponent} from './warnings/product-warnings.component';
 import {AsyncPipe} from '@angular/common';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {combineLatest} from 'rxjs';
+import {map} from 'rxjs/operators';
+import {ProductIndicationsComponent} from '../product-indications/product-indications.component';
 
 
 @Component({
@@ -45,6 +49,8 @@ import {AsyncPipe} from '@angular/common';
     MatLabel,
     MatSelect,
     MatOption,
+    MatSelectTrigger,
+    ProductIndicationsComponent,
     ProductWarningsComponent,
     AsyncPipe
   ]
@@ -61,10 +67,18 @@ export class NutritionFormComponent {
   availableProduct$;
   selectedProduct$;
 
+  /**
+   * The selected product among the available ones, so that the closed list shows its indications too.
+   */
+  readonly selectedProductInfo;
+
   constructor() {
     this.availableProduct$ = this.nutritionService.availableProducts$;
     this.selectedNutritionType$ = this.nutritionService.nutritionType$;
     this.selectedProduct$ = this.nutritionService.selectedProduct$;
+    this.selectedProductInfo = toSignal(combineLatest([this.availableProduct$, this.selectedProduct$]).pipe(
+      map(([products, selectedProduct]) => products.find(product => product.name === selectedProduct))
+    ));
   }
 
   selectNutritionType(value: NutritionType) {

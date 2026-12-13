@@ -27,6 +27,22 @@ describe('products data', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
+  // D-4 of docs/regles-recommandations.md: the name is the trade name alone, the indications have their own field.
+  jsonProducts.products.forEach(product => {
+    it(`should keep the indications of ${product.name} out of its name`, () => {
+      expect(product.name).not.toMatch(/[()]/);
+      expect(product.name).toBe(product.name.trim());
+    });
+
+    it(`should list the indications of ${product.name}`, () => {
+      expect(Array.isArray(product.indications)).toBe(true);
+      product.indications.forEach(indication => {
+        expect(indication).not.toBe('');
+        expect(indication).toBe(indication.trim());
+      });
+    });
+  });
+
   // PR-4 of docs/regles-recommandations.md: the default product is the first one of its type in products.json.
   [
     {nutritionType: NutritionType.ENTERALE, expected: 'Nutrison Protein Plus Energy'},
@@ -39,8 +55,7 @@ describe('products data', () => {
 
       events.publish(new SelectedNutritionTypeEvent(nutritionType));
 
-      // The name may end with an indication in parentheses, such as « (Réa) ».
-      expect(products.getSelectedProduct()?.name).toMatch(new RegExp(`^${expected}( \\(.+\\))?$`));
+      expect(products.getSelectedProduct()?.name).toBe(expected);
     });
   });
 
