@@ -104,7 +104,7 @@ other directly; they communicate exclusively via events.
 - The reactive chain that drives most of the app:
   `Patient.updateSize` → `PatientInfoUpdatedEvent` → `Pathologies` (auto-adds `OBESITE` at BMI ≥ 30 and removes
   anorexia) → `SelectedPathologiesEvent` → `Products` (filters available products by nutrition type /
-  anorexia / EER+obesity compatibility and re-selects if needed) → `SelectedProductNutritionInfoEvent` →
+  anorexia / EER compatibility and re-selects if needed) → `SelectedProductNutritionInfoEvent` →
   `DailyTargetFlows` → `DailyTargetFlowsUpdatedEvent`. `Micronutriments` and `Warnings` also listen to the
   pathology and nutrition-type events.
 - `Patient.newPatient()` (the « Nouveau patient » button, rule P-6) publishes `NewPatientEvent`: Patient, Pathologies,

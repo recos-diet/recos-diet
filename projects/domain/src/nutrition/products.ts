@@ -47,7 +47,7 @@ export interface ProductInfo {
   indications: string[]
   nutritionType: NutritionType
   compatibleWithAnorexia: boolean
-  compatibleWithEerObesity: boolean
+  compatibleWithEer: boolean
 }
 
 export interface ProductDetail {
@@ -82,7 +82,7 @@ interface ProductRestriction {
 }
 
 /**
- * Rules PR-2 (anorexia) and PR-3 (EER with obesity). They never apply together: anorexia excludes the other
+ * Rules PR-2 (anorexia) and PR-3 (EER, whatever the BMI). They never apply together: anorexia excludes the other
  * pathologies (PA-3).
  */
 const PRODUCT_RESTRICTIONS: ProductRestriction[] = [
@@ -91,8 +91,8 @@ const PRODUCT_RESTRICTIONS: ProductRestriction[] = [
     allows: product => product.compatibleWithAnorexia
   },
   {
-    appliesTo: pathologies => pathologies.hasEerObesity(),
-    allows: product => product.compatibleWithEerObesity
+    appliesTo: pathologies => pathologies.hasEer(),
+    allows: product => product.compatibleWithEer
   },
 ];
 

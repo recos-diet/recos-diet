@@ -6,7 +6,7 @@
       "nutritionType": "Entérale",
       "description": "Produit hypercalorique hyperprotidique destiné aux patients dénutris ou à risque de dénutrition ayant des besoins Kcal et protéines majorées.",
       "compatibleWithAnorexia": false,
-      "compatibleWithEerObesity": false,
+      "compatibleWithEer": false,
       "kcalPerLiter": 1500,
       "proteinsGramsPerLiter": 75
     },
@@ -16,7 +16,7 @@
       "nutritionType": "Entérale",
       "description": "Produit hypercalorique hyperprotidique avec fibres solubles et insolubles destiné aux patients dénutris ou à risque de dénutrition ayant des besoins Kcal et protéines majorées.",
       "compatibleWithAnorexia": false,
-      "compatibleWithEerObesity": false,
+      "compatibleWithEer": false,
       "kcalPerLiter": 1530,
       "proteinsGramsPerLiter": 75
     },
@@ -26,7 +26,7 @@
       "nutritionType": "Entérale",
       "description": "Produit hypercalorique normoprotidique destiné aux patients dénutris ou à risque de dénutrition ayant des besoins Kcal et protéines majorées.",
       "compatibleWithAnorexia": false,
-      "compatibleWithEerObesity": false,
+      "compatibleWithEer": false,
       "kcalPerLiter": 1570,
       "proteinsGramsPerLiter": 61
     },
@@ -36,7 +36,7 @@
       "nutritionType": "Entérale",
       "description": "Produit hypercalorique normoprotidique avec fibres solubles et insolubles destiné aux patients dénutris ou à risque de dénutrition ayant des besoins Kcal et protéines majorées.",
       "compatibleWithAnorexia": false,
-      "compatibleWithEerObesity": false,
+      "compatibleWithEer": false,
       "kcalPerLiter": 1600,
       "proteinsGramsPerLiter": 61
     },
@@ -46,7 +46,7 @@
       "nutritionType": "Entérale",
       "description": "Produit hypercalorique et hyperprotéiné indiqué en cas de dénutrition ou risque de dénutrition des patients adultes avec des besoins énergétiques et protéiques élevés ou nécessitant une restriction des apports hydriques.",
       "compatibleWithAnorexia": false,
-      "compatibleWithEerObesity": false,
+      "compatibleWithEer": false,
       "kcalPerLiter": 2000,
       "proteinsGramsPerLiter": 100
     },
@@ -56,7 +56,7 @@
       "nutritionType": "Entérale",
       "description": "Produit hypercalorique et hyperprotéiné avec fibres indiqué en cas de dénutrition ou risque de dénutrition des patients adultes avec des besoins énergétiques et protéiques élevés ou nécessitant une restriction des apports hydriques.",
       "compatibleWithAnorexia": false,
-      "compatibleWithEerObesity": false,
+      "compatibleWithEer": false,
       "kcalPerLiter": 2000,
       "proteinsGramsPerLiter": 100
     },
@@ -66,7 +66,7 @@
       "nutritionType": "Entérale",
       "description": "Produit hyperprotidique destiné à la prise en charge nutritionnelle des patients dénutris en soins intensifs.",
       "compatibleWithAnorexia": false,
-      "compatibleWithEerObesity": true,
+      "compatibleWithEer": true,
       "kcalPerLiter": 1260,
       "proteinsGramsPerLiter": 100
     },
@@ -76,7 +76,7 @@
       "nutritionType": "Entérale",
       "description": "Produit hypercalorique normoprotidique destiné aux patients souffrant de diarrhées non infectieuses (à base de gomme de guar partiellement hydrolysée).",
       "compatibleWithAnorexia": false,
-      "compatibleWithEerObesity": false,
+      "compatibleWithEer": false,
       "kcalPerLiter": 1550,
       "proteinsGramsPerLiter": 60
     },
@@ -86,7 +86,7 @@
       "nutritionType": "Entérale",
       "description": "Nutrition semi-élémentaire destinés aux patients avec une fonction digestive altérée (syndrome de malabsorption, grêle court).",
       "compatibleWithAnorexia": false,
-      "compatibleWithEerObesity": false,
+      "compatibleWithEer": false,
       "kcalPerLiter": 1330,
       "proteinsGramsPerLiter": 66
     },
@@ -96,7 +96,7 @@
       "nutritionType": "Entérale",
       "description": "Nutriton semi-élémentaire hypolipidique indiquée en cas de malaborption/maldigestion (chylothorax).",
       "compatibleWithAnorexia": false,
-      "compatibleWithEerObesity": false,
+      "compatibleWithEer": false,
       "kcalPerLiter": 1000,
       "proteinsGramsPerLiter": 40
     },
@@ -106,7 +106,7 @@
       "nutritionType": "Entérale",
       "description": "Produit normocalorique hypoprotidique indiqué pour les patients souffrant d'anorexie mentale.",
       "compatibleWithAnorexia": true,
-      "compatibleWithEerObesity": false,
+      "compatibleWithEer": false,
       "kcalPerLiter": 1000,
       "proteinsGramsPerLiter": 20
     },
@@ -116,7 +116,7 @@
       "nutritionType": "Parentérale",
       "description": "Produit hypercalorique hyperprotidique destiné aux patients dénutris ou à risque de dénutrition ayant des besoins Kcal et protéines majorées; Alimentation <strong><u>SANS</u></strong> électrolyte.",
       "compatibleWithAnorexia": false,
-      "compatibleWithEerObesity": false,
+      "compatibleWithEer": false,
       "kcalPerLiter": 1180,
       "proteinsGramsPerLiter": 56
     },
@@ -126,7 +126,7 @@
       "nutritionType": "Parentérale",
       "description": "Produit hyperprotidique destiné aux patients dénutris ou à risque de dénutrition ayant des besoins protéines majorées. Alimentation <strong><u>SANS</u></strong> électrolytes. Sur avis médical/diet (EER, patient obèse en phase aiguë).",
       "compatibleWithAnorexia": false,
-      "compatibleWithEerObesity": true,
+      "compatibleWithEer": true,
       "kcalPerLiter": 889,
       "proteinsGramsPerLiter": 65.5
     },
@@ -136,7 +136,7 @@
       "nutritionType": "Parentérale",
       "description": "Produit réservé aux patients de SMC et hospitalisation traditionnelle, Alimentation <strong><u>AVEC</u></strong> électrolytes. Sur avis médical/diet.",
       "compatibleWithAnorexia": true,
-      "compatibleWithEerObesity": false,
+      "compatibleWithEer": false,
       "kcalPerLiter": 1010,
       "proteinsGramsPerLiter": 38
     },
@@ -146,7 +146,7 @@
       "nutritionType": "Parentérale",
       "description": "Produit réservé aux patients de SMC et hospitalisation traditionnelle, Alimentation <strong><u>AVEC</u></strong> électrolytes. Sur avis médical/diet.",
       "compatibleWithAnorexia": false,
-      "compatibleWithEerObesity": false,
+      "compatibleWithEer": false,
       "kcalPerLiter": 1140,
       "proteinsGramsPerLiter": 44.3
     },
@@ -156,7 +156,7 @@
       "nutritionType": "Parentérale",
       "description": "Produit hypercalorique hyperprotidique destiné aux patients dénutris ou à risque de dénutrition ayant des besoins Kcal et protéines majorées; Alimentation <strong><u>SANS</u></strong> électrolyte. Sur avis médical/diet.",
       "compatibleWithAnorexia": false,
-      "compatibleWithEerObesity": false,
+      "compatibleWithEer": false,
       "kcalPerLiter": 1070,
       "proteinsGramsPerLiter": 56.9
     },
@@ -166,7 +166,7 @@
       "nutritionType": "Parentérale",
       "description": "Produit à utiliser sur <strong>VVP</strong>, réservé au patient n'ayant pas de <strong>VVC</strong>. Alimentation <strong><u>AVEC</u></strong> électrolytes. Sur avis médical/diet.",
       "compatibleWithAnorexia": true,
-      "compatibleWithEerObesity": false,
+      "compatibleWithEer": false,
       "kcalPerLiter": 700,
       "proteinsGramsPerLiter": 25
     }

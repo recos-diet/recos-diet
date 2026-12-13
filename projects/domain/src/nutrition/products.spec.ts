@@ -28,16 +28,16 @@ import {InMemoryDomainEventBus} from '../in-memory-domain-event-bus';
 
 // Extract of products.json: the first product of each type is its default product.
 const PRODUCTS: ProductInfo[] = [
-  {name: 'Nutrison Protein Plus Energy', indications: [], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
-  {name: 'Peptamen HN', indications: ['malabsorption'], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
-  {name: 'Sondalis Junior Standard', indications: ['anorexie mentale'], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: true, compatibleWithEerObesity: false},
-  {name: 'Nutrison Protein intense', indications: [], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: true},
-  {name: 'Réanutriflex Omega N8', indications: ['Réa', 'sans électrolyte'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
-  {name: 'Periolimel N4E', indications: ['VVP', 'Midline'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: true, compatibleWithEerObesity: false},
-  {name: 'SMOFKABIVEN PROTEINE N10', indications: ['Réa', 'CVVH'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: true},
+  {name: 'Nutrison Protein Plus Energy', indications: [], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEer: false},
+  {name: 'Peptamen HN', indications: ['malabsorption'], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEer: false},
+  {name: 'Sondalis Junior Standard', indications: ['anorexie mentale'], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: true, compatibleWithEer: false},
+  {name: 'Nutrison Protein intense', indications: [], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEer: true},
+  {name: 'Réanutriflex Omega N8', indications: ['Réa', 'sans électrolyte'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEer: false},
+  {name: 'Periolimel N4E', indications: ['VVP', 'Midline'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: true, compatibleWithEer: false},
+  {name: 'SMOFKABIVEN PROTEINE N10', indications: ['Réa', 'CVVH'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEer: true},
 ];
 
-const PRODUCTS_WITHOUT_EER_OBESITY = PRODUCTS.filter(product => !product.compatibleWithEerObesity);
+const PRODUCTS_WITHOUT_EER = PRODUCTS.filter(product => !product.compatibleWithEer);
 
 class TestProductsRepository implements ProductsRepository, ProductNutritionRepository {
 
@@ -170,25 +170,40 @@ describe('Products', () => {
     expect(selectedProduct()).toBe('Sondalis Junior Standard');
   });
 
-  it('should select a product compatible with EER and obesity', () => {
+  it('should only offer and select the enteral product compatible with EER', () => {
+    events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF]));
+
+    expect(availableProducts()).toEqual(['Nutrison Protein intense']);
+    expect(selectedProduct()).toBe('Nutrison Protein intense');
+  });
+
+  it('should only offer and select the parenteral product compatible with EER', () => {
+    events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
+    events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF]));
+
+    expect(availableProducts()).toEqual(['SMOFKABIVEN PROTEINE N10']);
+    expect(selectedProduct()).toBe('SMOFKABIVEN PROTEINE N10');
+  });
+
+  it('should only offer the product compatible with EER with obesity too', () => {
     events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OBESITE]));
 
     expect(availableProducts()).toEqual(['Nutrison Protein intense']);
     expect(selectedProduct()).toBe('Nutrison Protein intense');
   });
 
-  it('should not filter products on EER without obesity', () => {
-    events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF]));
+  it('should not filter products on obesity without EER', () => {
+    events.publish(new SelectedPathologiesEvent([Pathology.OBESITE]));
 
     expect(availableProducts()).toHaveLength(4);
     expect(selectedProduct()).toBe('Nutrison Protein Plus Energy');
   });
 
   it('should keep the selected product when no product is compatible', () => {
-    givenProducts(PRODUCTS_WITHOUT_EER_OBESITY);
+    givenProducts(PRODUCTS_WITHOUT_EER);
     products.selectProduct('Peptamen HN');
 
-    expect(() => events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OBESITE])))
+    expect(() => events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF])))
       .not.toThrow();
 
     expect(availableProducts()).toEqual([]);
@@ -196,8 +211,8 @@ describe('Products', () => {
   });
 
   it('should not fail on a nutrition type without compatible product', () => {
-    givenProducts(PRODUCTS_WITHOUT_EER_OBESITY);
-    events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OBESITE]));
+    givenProducts(PRODUCTS_WITHOUT_EER);
+    events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF]));
 
     expect(() => events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE))).not.toThrow();
 
@@ -226,16 +241,27 @@ describe('Products', () => {
       expect(selectedProduct()).toBe('Réanutriflex Omega N8');
     });
 
-    it('should select the default product when obesity is no longer checked with EER', () => {
-      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OBESITE]));
+    it('should select the default enteral product when EER is unchecked', () => {
+      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF]));
       expect(selectedProduct()).toBe('Nutrison Protein intense');
 
-      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF]));
+      events.publish(new SelectedPathologiesEvent([]));
 
+      expect(availableProducts()).toHaveLength(4);
       expect(selectedProduct()).toBe('Nutrison Protein Plus Energy');
     });
 
-    it('should select the default product when EER is no longer checked with obesity', () => {
+    it('should select the default parenteral product when EER is unchecked', () => {
+      events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
+      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF]));
+      expect(selectedProduct()).toBe('SMOFKABIVEN PROTEINE N10');
+
+      events.publish(new SelectedPathologiesEvent([]));
+
+      expect(selectedProduct()).toBe('Réanutriflex Omega N8');
+    });
+
+    it('should select the default product when EER is unchecked with obesity', () => {
       events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OBESITE]));
 
       events.publish(new SelectedPathologiesEvent([Pathology.OBESITE]));
@@ -265,12 +291,12 @@ describe('Products', () => {
     });
 
     it('should not publish when the default product is already selected', () => {
-      givenProducts(PRODUCTS_WITHOUT_EER_OBESITY);
-      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OBESITE]));
+      givenProducts(PRODUCTS_WITHOUT_EER);
+      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF]));
       expect(selectedProduct()).toBe('Nutrison Protein Plus Energy');
       const eventsCaptor = new EventsCaptor(SelectedProductEvent, events);
 
-      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF]));
+      events.publish(new SelectedPathologiesEvent([]));
 
       eventsCaptor.expectEventsCount(0);
       eventsCaptor.close();
@@ -282,11 +308,12 @@ describe('Products', () => {
 
     it('should keep the product selected under a restriction that remains', () => {
       events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
-      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OBESITE]));
+      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF]));
       const eventsCaptor = new EventsCaptor(SelectedProductEvent, events);
 
-      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OBESITE, Pathology.OH]));
+      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OH]));
       events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.OBESITE]));
+      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF]));
 
       eventsCaptor.expectEventsCount(0);
       eventsCaptor.close();
@@ -297,7 +324,7 @@ describe('Products', () => {
       products.selectProduct('Peptamen HN');
       const eventsCaptor = new EventsCaptor(SelectedProductEvent, events);
 
-      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF, Pathology.CIRRHOTIQUE]));
+      events.publish(new SelectedPathologiesEvent([Pathology.OH, Pathology.CIRRHOTIQUE]));
       events.publish(new SelectedPathologiesEvent([Pathology.CIRRHOTIQUE]));
       events.publish(new SelectedPathologiesEvent([]));
 
@@ -356,15 +383,51 @@ describe('Products', () => {
       pathologies = new Pathologies(events);
     });
 
-    it('should select the product compatible with EER and obesity when bmi reaches 30 with EER', () => {
-      pathologies.selectPathologies([Pathology.CVVHDF]);
-      expect(selectedProduct()).toBe('Nutrison Protein Plus Energy');
+    const PATIENT_UNDER_30 = new PatientInfoUpdatedEvent({heightCm: 170, weightKg: 70, bmi: 24.2, adjustedWeightKg: 66.2});
+    const OBESE_PATIENT = new PatientInfoUpdatedEvent({heightCm: 170, weightKg: 100, bmi: 34.6, adjustedWeightKg: 79.2});
 
-      events.publish(new PatientInfoUpdatedEvent({heightCm: 170, weightKg: 100, bmi: 34.6, adjustedWeightKg: 79.2}));
+    it('should select the product compatible with EER when EER is checked with a bmi under 30', () => {
+      events.publish(PATIENT_UNDER_30);
 
-      expect(pathologies.selectedPathologies).toEqual([Pathology.CVVHDF, Pathology.OBESITE]);
+      pathologies.addPathologyToSelection(Pathology.CVVHDF);
+
+      expect(pathologies.selectedPathologies).toEqual([Pathology.CVVHDF]);
       expect(availableProducts()).toEqual(['Nutrison Protein intense']);
       expect(selectedProduct()).toBe('Nutrison Protein intense');
+    });
+
+    it('should select the default product when EER is checked then unchecked', () => {
+      events.publish(PATIENT_UNDER_30);
+      pathologies.addPathologyToSelection(Pathology.CVVHDF);
+
+      pathologies.removePathologyFromSelection(Pathology.CVVHDF);
+
+      expect(availableProducts()).toHaveLength(4);
+      expect(selectedProduct()).toBe('Nutrison Protein Plus Energy');
+    });
+
+    it('should keep the product compatible with EER when bmi crosses 30 with EER', () => {
+      events.publish(PATIENT_UNDER_30);
+      pathologies.addPathologyToSelection(Pathology.CVVHDF);
+      const eventsCaptor = new EventsCaptor(SelectedProductEvent, events);
+
+      events.publish(OBESE_PATIENT);
+      expect(pathologies.selectedPathologies).toEqual([Pathology.CVVHDF, Pathology.OBESITE]);
+      events.publish(PATIENT_UNDER_30);
+      expect(pathologies.selectedPathologies).toEqual([Pathology.CVVHDF]);
+
+      eventsCaptor.expectEventsCount(0);
+      eventsCaptor.close();
+      expect(availableProducts()).toEqual(['Nutrison Protein intense']);
+      expect(selectedProduct()).toBe('Nutrison Protein intense');
+    });
+
+    it('should offer every product to an obese patient without EER', () => {
+      events.publish(OBESE_PATIENT);
+
+      expect(pathologies.selectedPathologies).toEqual([Pathology.OBESITE]);
+      expect(availableProducts()).toHaveLength(4);
+      expect(selectedProduct()).toBe('Nutrison Protein Plus Energy');
     });
   });
 
