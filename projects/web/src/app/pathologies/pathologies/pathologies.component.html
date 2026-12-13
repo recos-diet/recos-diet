@@ -45,14 +45,14 @@
             @let disabledReasonId = 'pathology-disabled-reason-' + index;
             <li>
               <!-- The tooltip sits on a container: the checkbox reports no event when disabled. A disabled checkbox
-                   with a reason stays focusable (disabledInteractive), and its focus shows the tooltip. -->
+                   stays focusable (disabledInteractive), and its focus shows the tooltip. -->
               <span #tooltip="matTooltip"
                     [matTooltip]="disabledReason ?? ''"
                     [matTooltipDisabled]="!disabledReason"
                     (focusin)="tooltip.show()"
                     (focusout)="tooltip.hide()">
                 <mat-checkbox [disabled]="disabled"
-                              [disabledInteractive]="!!disabledReason"
+                              disabledInteractive
                               [aria-describedby]="disabledReason ? disabledReasonId : ''"
                               [checked]="selectedPathologies.includes(pathology)"
                               (change)="pathologySelectionChange(pathology, $event.checked)"

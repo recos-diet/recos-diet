@@ -27,6 +27,7 @@ import {PathologiesComponent} from './pathologies.component';
 
 const OBESITY_REASON = 'Cochée automatiquement à partir d\'un IMC de 30.';
 const ANOREXIA_REASON = 'Ne peut être cochée que si l\'IMC est inférieur à 18.';
+const EXCLUDED_BY_ANOREXIA_REASON = 'Anorexie mentale exclut les autres pathologies : décochez-la pour cocher celle-ci.';
 
 describe('PathologiesComponent', () => {
   let fixture: ComponentFixture<PathologiesComponent>;
@@ -143,7 +144,7 @@ describe('PathologiesComponent', () => {
       });
     });
 
-    it('should be disabled without reason, and not focusable, when anorexia is checked', async () => {
+    it('should be disabled, focusable and explain why when anorexia is checked', async () => {
       await updateSize(170, 50);
       pathologies.addPathologyToSelection(Pathology.ANOREXIE_MENTALE);
       await render();
@@ -151,9 +152,35 @@ describe('PathologiesComponent', () => {
       others.forEach(pathology => {
         const {checkbox, input} = itemOf(pathology);
         expect(checkbox.disabled, pathology).toBe(true);
-        expect(input.disabled, pathology).toBe(true);
+        expect(input.getAttribute('aria-disabled'), pathology).toBe('true');
+        expect(input.tabIndex, pathology).toBe(0);
+        expect(disabledReasonOf(pathology), pathology).toBe(EXCLUDED_BY_ANOREXIA_REASON);
+      });
+    });
+
+    it('should be enabled again without reason once anorexia is unchecked', async () => {
+      await updateSize(170, 50);
+      pathologies.addPathologyToSelection(Pathology.ANOREXIE_MENTALE);
+      await render();
+      pathologies.removePathologyFromSelection(Pathology.ANOREXIE_MENTALE);
+      await render();
+
+      others.forEach(pathology => {
+        expect(itemOf(pathology).checkbox.disabled, pathology).toBe(false);
         expect(disabledReasonOf(pathology), pathology).toBeNull();
       });
+    });
+
+    it('should stay unchecked when a disabled checkbox is clicked', async () => {
+      await updateSize(170, 50);
+      pathologies.addPathologyToSelection(Pathology.ANOREXIE_MENTALE);
+      await render();
+
+      itemOf(Pathology.CIRRHOTIQUE).input.click();
+      await render();
+
+      expect(pathologies.selectedPathologies).toEqual([Pathology.ANOREXIE_MENTALE]);
+      expect(itemOf(Pathology.CIRRHOTIQUE).checkbox.checked).toBe(false);
     });
   });
 

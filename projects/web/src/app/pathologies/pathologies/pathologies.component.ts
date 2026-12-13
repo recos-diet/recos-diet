@@ -76,17 +76,17 @@ export class PathologiesComponent {
   }
 
   /**
-   * Why the checkbox of a pathology that cannot be checked or unchecked by hand is disabled, shown in its tooltip;
-   * null when no reason is shown (the pathologies that anorexia excludes, PA-3).
+   * Why the checkbox of a pathology that cannot be checked or unchecked by hand is disabled, shown in its tooltip:
+   * obesity follows the BMI (PA-1), anorexia needs a BMI below 18 (PA-2) and excludes the other pathologies (PA-3).
    */
-  disabledReasonOf(pathology: Pathology): string | null {
+  disabledReasonOf(pathology: Pathology): string {
     switch (pathology) {
       case Pathology.OBESITE:
         return `Cochée automatiquement à partir d'un IMC de ${Pathologies.OBESITY_BMI}.`;
       case Pathology.ANOREXIE_MENTALE:
         return `Ne peut être cochée que si l'IMC est inférieur à ${Pathologies.ANOREXIA_EXCLUDED_BMI}.`;
       default:
-        return null;
+        return `${Pathology.ANOREXIE_MENTALE} exclut les autres pathologies : décochez-la pour cocher celle-ci.`;
     }
   }
   isObesity(pathology: Pathology) {
