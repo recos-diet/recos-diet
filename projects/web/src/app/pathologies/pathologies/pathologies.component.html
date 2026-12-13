@@ -36,19 +36,38 @@
   </mat-expansion-panel-header>
 
   @if (selectedPathologies$ | async; as selectedPathologies) {
-    <form>
-      <ul>
-        @for (pathology of allPathologies; track pathology) {
-          <li>
-              <mat-checkbox [disabled]="(isPathologyDisabled(pathology) | async) || false"
-                            [checked]="selectedPathologies.includes(pathology)"
-                            (change)="pathologySelectionChange(pathology, $event.checked)"
-              >{{pathology}}</mat-checkbox>
-          </li>
-        }
+    @if (selectablePathologies$ | async; as selectablePathologies) {
+      <form>
+        <ul>
+          @for (pathology of allPathologies; track pathology; let index = $index) {
+            @let disabled = !selectablePathologies.includes(pathology);
+            @let disabledReason = disabled ? disabledReasonOf(pathology) : null;
+            @let disabledReasonId = 'pathology-disabled-reason-' + index;
+            <li>
+              <!-- The tooltip sits on a container: the checkbox reports no event when disabled. A disabled checkbox
+                   with a reason stays focusable (disabledInteractive), and its focus shows the tooltip. -->
+              <span #tooltip="matTooltip"
+                    [matTooltip]="disabledReason ?? ''"
+                    [matTooltipDisabled]="!disabledReason"
+                    (focusin)="tooltip.show()"
+                    (focusout)="tooltip.hide()">
+                <mat-checkbox [disabled]="disabled"
+                              [disabledInteractive]="!!disabledReason"
+                              [aria-describedby]="disabledReason ? disabledReasonId : ''"
+                              [checked]="selectedPathologies.includes(pathology)"
+                              (change)="pathologySelectionChange(pathology, $event.checked)"
+                >{{pathology}}</mat-checkbox>
+              </span>
+              @if (disabledReason) {
+                <!-- Read by screen readers through aria-describedby, which also reads hidden elements -->
+                <span hidden [id]="disabledReasonId">{{disabledReason}}</span>
+              }
+            </li>
+          }
 
-      </ul>
-    </form>
+        </ul>
+      </form>
+    }
   }
 
   <app-warnings></app-warnings>
