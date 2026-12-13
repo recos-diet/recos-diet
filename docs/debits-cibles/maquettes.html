@@ -173,7 +173,7 @@
 <div class="wrap">
 
   <header class="section-head">
-    <div class="eyebrow">Recos Diet · carte « Débits cibles » · maquette de travail, version 11</div>
+    <div class="eyebrow">Recos Diet · carte « Débits cibles » · maquette de travail, version 12</div>
     <h1>Débits cibles par phase</h1>
     <p class="lead">Le médecin choisit la phase courante du patient ; seuls les paliers et la cible protéique de cette phase s'affichent. Les apports énergétiques non nutritionnels (propofol, glucosé, citrate) saisis dans l'encart ne modifient pas le débit cible : ils s'ajoutent à l'énergie réelle de chaque palier, et une alerte signale tout palier dont l'énergie totale dépasse la cible maximale de la phase. Les valeurs sont recalculées à partir du poids et du produit ci-dessous, avec un débit arrondi à l'entier le plus proche et des apports réels dérivés de ce débit arrondi.</p>
   </header>
@@ -197,9 +197,11 @@
   </section>
 
   <section class="hyp">
-    <div class="eyebrow">Nouveauté de la version 11 (retour de l'équipe du 6 décembre)</div>
+    <div class="eyebrow">Nouveautés de la version 12 (retours de l'équipe du 13 décembre)</div>
     <ul>
-      <li>Cible protéique de la phase : la valeur (par exemple « ≤&nbsp;28&nbsp;g/j ») n'est plus agrandie. Elle a la taille du texte, comme la cible énergétique de chaque palier, et garde son gras, sa couleur et son encadré.</li>
+      <li>Glucosé 30&nbsp;% (1200&nbsp;kcal/L) ajouté à la liste des variantes.</li>
+      <li>Glucosé saisi en mL/j (le propofol reste en mL/h).</li>
+      <li>Décocher le propofol ou le glucosé vide son débit.</li>
     </ul>
   </section>
 
@@ -223,8 +225,9 @@
             <option value="2.5" selected>2,5 %</option>
             <option value="5">5 % / Polyionique</option>
             <option value="10">10 %</option>
+            <option value="30">30 %</option>
           </select>
-          <span class="flow-in" data-flow-for="glucose" hidden><input type="text" inputmode="decimal" autocomplete="off" aria-label="Débit de glucosé (mL/h)" required><span class="u">mL/h</span></span>
+          <span class="flow-in" data-flow-for="glucose" hidden><input type="text" inputmode="decimal" autocomplete="off" aria-label="Débit de glucosé (mL/j)" required><span class="u">mL/j</span></span>
           <span class="err" data-err-for="glucose" hidden></span>
           <span class="contrib num" data-contrib-for="glucose"></span>
         </div>
@@ -242,7 +245,7 @@
   <section class="hyp todo">
     <div class="eyebrow">Hypothèses de la maquette, à valider</div>
     <ol>
-      <li><strong>Calcul</strong> : énergie réelle totale = énergie du produit au débit arrondi + apports non nutritionnels (propofol : débit × 24 × 1,1 ; glucosé : débit × 24 ÷ 1000 × 100, 200 ou 400 ; citrate : 200 kcal/j).</li>
+      <li><strong>Calcul</strong> : énergie réelle totale = énergie du produit au débit arrondi + apports non nutritionnels (propofol : débit en mL/h × 24 × 1,1 ; glucosé : débit en mL/j ÷ 1000 × 100, 200, 400 ou 1200 ; citrate : 200 kcal/j).</li>
       <li><strong>Seuil de l'alerte</strong> : l'énergie totale affichée (au dixième) est comparée à la cible maximale de la phase ; l'alerte apparaît strictement au-dessus (exactement 10 en phase 1 : pas d'alerte). Excès = énergie totale affichée − cible maximale, en kcal/kg/j, et l'équivalent en kcal/j.</li>
       <li><strong>Sans apport non nutritionnel, pas d'alerte</strong>, même quand l'arrondi du débit fait passer un palier de quelques dixièmes au-dessus du seuil (70&nbsp;kg et Nutrison Protein Plus Energy : palier 20 à 20,1, palier 25 à 25,2). Sinon le débit proposé par l'application déclencherait lui-même l'alerte.</li>
       <li><strong>Libellé</strong> : « Au-delà de la cible énergétique maximale recommandée de 10&nbsp;kcal/kg/j : +3,7&nbsp;kcal/kg/j (+260&nbsp;kcal/j) ». « Énergétique » plutôt que « nutritionnelles », pour ne pas viser aussi les protéines, qui ont leur propre pastille.</li>
@@ -265,7 +268,7 @@
       <li>Phase 1 à l'ouverture, phase conservée quand le poids ou le produit changent, poids ajusté (égal au poids réel si IMC ≤ 25), débit sur 24 h/24.</li>
       <li>Protéines « dans la cible » si ≤ 0,4 (phase 1), ≤ 0,9 (phase 2), entre 1,2 et 1,5 g/kg/j (phase 3) : pas de borne basse en phases 1 et 2, pas de marge de tolérance.</li>
       <li>Anorexie mentale : seule la phase 1 est proposée, avec les mêmes chiffres que pour les autres patients ; la liste des produits est filtrée comme dans l'application.</li>
-      <li>Apports non nutritionnels : produits non cochés par défaut, plusieurs produits à la fois mais une seule variante de glucosé (2,5 % par défaut), débit obligatoire pour le propofol et le glucosé (entier ou une décimale). Les apports propres à chaque produit (kcal/mL, kcal/L, apport fixe du citrate) ne sont pas affichés : ils ne servent qu'au calcul.</li>
+      <li>Apports non nutritionnels : produits non cochés par défaut, plusieurs produits à la fois mais une seule variante de glucosé (2,5 %, 5 % / Polyionique, 10 % ou 30 % ; 2,5 % par défaut), débit obligatoire pour le propofol (mL/h) et le glucosé (mL/j), entier ou une décimale. Décocher un produit vide son débit. Les apports propres à chaque produit (kcal/mL, kcal/L, apport fixe du citrate) ne sont pas affichés : ils ne servent qu'au calcul.</li>
     </ul>
   </section>
 
@@ -304,7 +307,7 @@
   ];
 
   // Variantes de glucosé (kcal/L), indexées par la valeur de la liste déroulante.
-  var GLUCOSE_KCAL_PER_L = { "2.5": 100, "5": 200, "10": 400 };
+  var GLUCOSE_KCAL_PER_L = { "2.5": 100, "5": 200, "10": 400, "30": 1200 };
   var PROPOFOL_KCAL_PER_ML = 1.1;
   var CITRATE_KCAL_PER_DAY = 200;
   var FLOW_PATTERN = /^\d+([.,]\d)?$/; // entier ou une décimale, virgule ou point
@@ -428,7 +431,8 @@
     if (checkbox("glucose").checked) {
       result.selected = true;
       var glucoseFlow = readFlow("glucose");
-      result.lines.glucose = glucoseFlow.error ? { error: glucoseFlow.error } : { kcal: glucoseFlow.value * 24 / 1000 * GLUCOSE_KCAL_PER_L[glucoseVariantEl.value] };
+      // débit du glucosé saisi en mL/j, celui du propofol en mL/h
+      result.lines.glucose = glucoseFlow.error ? { error: glucoseFlow.error } : { kcal: glucoseFlow.value / 1000 * GLUCOSE_KCAL_PER_L[glucoseVariantEl.value] };
     }
     if (checkbox("citrate").checked) {
       result.selected = true;
@@ -550,9 +554,14 @@
         justChecked = true;
       }
     }
+    // décocher un produit vide son débit : le recocher repart d'un champ vide, sans erreur affichée
+    var hasFlowField = key === "propofol" || key === "glucose";
+    if (hasFlowField && !checkbox(key).checked) {
+      flowInput(key).value = "";
+      touched[key] = false;
+    }
     update();
     // le débit est la saisie attendue juste après avoir coché ou changé de variante
-    var hasFlowField = key === "propofol" || key === "glucose";
     if (hasFlowField && checkbox(key).checked && (justChecked || flowInput(key).value.trim() === "")) flowInput(key).focus();
   });
   nnRoot.addEventListener("input", function (e) { if (e.target.matches(".flow-in input")) update(); });

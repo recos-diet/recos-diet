@@ -29,6 +29,7 @@ Fichiers associés :
 | 2026-11-24 | Après l'analyse des recommandations SRLF 2025 et SFAR 2026 : débits toujours non corrigés. Alerte quand l'énergie réelle totale (apports non nutritionnels compris) dépasse la cible maximale de la phase, 10 kcal/kg/j en phase 1, 20 en phase 2, 25 en phase 3, avec la valeur de l'excès. Phase 3 : case « Cas particulier 30 kcal/kg (sur avis médical/diet) » qui ajoute le palier 30 et porte le seuil d'alerte à 30 ; elle remplace la future pathologie « patient chronique ». |
 | 2026-11-25 | Retours sur la maquette version 9 : phase 1 renommée « Défaillance(s) stabilisée(s) » ; nombres affichés sans zéro final après la virgule (9 et non 9,0) ; « dont x kcal/kg/j non nutritionnelles » (les kilocalories) ; débit théorique retiré de l'affichage, seul le débit cible reste. |
 | 2026-12-06 | Retour sur la maquette version 10 : la valeur de la cible protéique de la phase (« ≤ 28 g/j ») était trop grosse face aux cibles énergétiques et aux bornes de la frise. Elle passe à la taille du texte, en gras, à la couleur de la phase, dans son encadré. |
+| 2026-12-13 | Retours sur la maquette version 11 : variante Glucosé 30 % (1200 kcal/L) ajoutée ; débit du glucosé saisi en mL/j (celui du propofol reste en mL/h) ; décocher un produit non nutritionnel vide son débit. |
 
 ## 1. Objectif
 
@@ -156,13 +157,14 @@ particuliers, notamment quand `A` couvre la cible.
 | Produit | Apport | Saisie |
 |---|---|---|
 | Propofol | 1,1 kcal/mL | débit en mL/h |
-| Glucosé 2,5 % | 100 kcal/L | variante et débit en mL/h |
-| Glucosé 5 % / Polyionique | 200 kcal/L | variante et débit en mL/h |
-| Glucosé 10 % | 400 kcal/L | variante et débit en mL/h |
+| Glucosé 2,5 % | 100 kcal/L | variante et débit en mL/j |
+| Glucosé 5 % / Polyionique | 200 kcal/L | variante et débit en mL/j |
+| Glucosé 10 % | 400 kcal/L | variante et débit en mL/j |
+| Glucosé 30 % | 1200 kcal/L | variante et débit en mL/j |
 | CVVH citrate | 200 kcal/j, apport fixe | aucune |
 
-`A` (kcal/j) = débit propofol × 24 × 1,1 + débit glucosé × 24 / 1000 × apport de la variante
-+ 200 si CVVH citrate.
+`A` (kcal/j) = débit propofol (mL/h) × 24 × 1,1 + débit glucosé (mL/j) / 1000 × apport de la
+variante + 200 si CVVH citrate.
 
 Règles transmises par l'équipe diététique :
 
@@ -171,8 +173,10 @@ Règles transmises par l'équipe diététique :
   2,5 % par défaut).
 - Les apports propres à chaque produit (tableau ci-dessus) ne sont pas affichés : ils ne servent
   qu'au calcul et n'intéressent pas les utilisateurs.
-- Propofol et glucosé cochés : un champ de débit (mL/h) s'affiche, obligatoire, entier ou décimal à
-  un chiffre après la virgule.
+- Propofol et glucosé cochés : un champ de débit s'affiche, en mL/h pour le propofol, en mL/j pour
+  le glucosé (décision du 2026-12-13), obligatoire, entier ou décimal à un chiffre après la virgule.
+- Décocher le propofol ou le glucosé vide son débit (décision du 2026-12-13) : le recocher repart
+  d'un champ vide. La variante de glucosé choisie est gardée.
 - Dernière ligne, seulement si au moins un produit est coché : la somme des apports en kcal/kg/j,
   à 0,1 près.
 - Pour chaque débit, quand au moins un apport est saisi : énergie réelle totale, et alerte si elle
