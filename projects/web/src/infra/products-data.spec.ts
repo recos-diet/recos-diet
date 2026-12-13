@@ -14,7 +14,14 @@
  * limitations under the License.
  */
 
-import {InMemoryDomainEventBus, NutritionType, Products, SelectedNutritionTypeEvent} from '@recos-diet/domain';
+import {
+  InMemoryDomainEventBus,
+  NutritionType,
+  Pathology,
+  Products,
+  SelectedNutritionTypeEvent,
+  SelectedPathologiesEvent
+} from '@recos-diet/domain';
 import {JsonProducts, MemoryProductsRepository} from './memory-products.repository';
 import productsAsset from '../assets/products.json';
 
@@ -55,6 +62,24 @@ describe('products data', () => {
 
       events.publish(new SelectedNutritionTypeEvent(nutritionType));
 
+      expect(products.getSelectedProduct()?.name).toBe(expected);
+    });
+  });
+
+  // PR-3 of docs/regles-recommandations.md: with EER, a single product is offered and selected, whatever the BMI.
+  [
+    {nutritionType: NutritionType.ENTERALE, expected: 'Nutrison Protein intense'},
+    {nutritionType: NutritionType.PARENTERALE, expected: 'SMOFKABIVEN PROTEINE N10'},
+  ].forEach(({nutritionType, expected}) => {
+    it(`should only offer ${expected} with EER in ${nutritionType}`, () => {
+      const events = new InMemoryDomainEventBus();
+      const repository = new MemoryProductsRepository(jsonProducts);
+      const products = new Products(repository, repository, events);
+      events.publish(new SelectedNutritionTypeEvent(nutritionType));
+
+      events.publish(new SelectedPathologiesEvent([Pathology.CVVHDF]));
+
+      expect(products.listAvailableProducts().map(product => product.name)).toEqual([expected]);
       expect(products.getSelectedProduct()?.name).toBe(expected);
     });
   });

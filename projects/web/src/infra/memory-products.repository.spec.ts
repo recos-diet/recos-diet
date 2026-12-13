@@ -26,7 +26,7 @@ describe('MemoryProductsRepository', () => {
       nutritionType: NutritionType.ENTERALE,
       description: 'Nutrition semi-élémentaire',
       compatibleWithAnorexia: false,
-      compatibleWithEerObesity: false,
+      compatibleWithEer: false,
       kcalPerLiter: 1330,
       proteinsGramsPerLiter: 66
     }]
