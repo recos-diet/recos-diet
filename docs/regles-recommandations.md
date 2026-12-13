@@ -39,9 +39,9 @@ dans les JSON, écrits à l'identique.
 
 | # | Règle | Statut |
 |---|---|---|
-| PA-1 | Obésité est cochée automatiquement dès que l'IMC atteint 30, et décochée en dessous. Elle ne se coche pas à la main. | À valider |
-| PA-2 | Dès que l'IMC atteint 18, Anorexie mentale est décochée si elle l'était, et ne peut plus être cochée. Elle redevient cochable sous 18, sans se recocher. Le seuil de 18 précède celui d'Obésité (30) : les deux ne coexistent jamais. | Validée |
-| PA-3 | Anorexie mentale exclut toutes les autres pathologies : la cocher décoche les autres, qui ne peuvent plus être cochées tant qu'elle reste cochée. La décocher ne recoche rien. | Validée |
+| PA-1 | Obésité est cochée automatiquement dès que l'IMC atteint 30, et décochée en dessous. Elle ne se coche pas à la main : sa case, toujours désactivée, porte l'infobulle « Cochée automatiquement à partir d'un IMC de 30. » | À valider |
+| PA-2 | Dès que l'IMC atteint 18, Anorexie mentale est décochée si elle l'était, et ne peut plus être cochée. Elle redevient cochable sous 18, sans se recocher. Tant qu'elle est désactivée, sa case porte l'infobulle « Ne peut être cochée que si l'IMC est inférieur à 18. » Le seuil de 18 précède celui d'Obésité (30) : les deux ne coexistent jamais. | Validée |
+| PA-3 | Anorexie mentale exclut toutes les autres pathologies : la cocher décoche les autres, qui ne peuvent plus être cochées tant qu'elle reste cochée. Leurs cases, désactivées, portent alors l'infobulle « L'anorexie mentale exclut les autres pathologies. » (Obésité garde la sienne, PA-1). La décocher ne recoche rien. | Validée |
 | PA-4 | Les pathologies autres qu'Anorexie mentale se combinent librement. | À valider |
 
 ## 3. Produits

@@ -16,7 +16,7 @@
 
 import {Component, inject} from '@angular/core';
 import {faDisease, faExclamationCircle} from '@fortawesome/free-solid-svg-icons';
-import {Pathology} from '@recos-diet/domain';
+import {Pathologies, Pathology} from '@recos-diet/domain';
 import {Observable} from 'rxjs';
 import {PathologiesService} from '../pathologies.service';
 import {map} from 'rxjs/operators';
@@ -31,6 +31,7 @@ import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {MatCheckbox} from '@angular/material/checkbox';
 import {PathologiesWarningsComponent} from '../warnings/pathologies-warnings.component';
 import {AsyncPipe} from '@angular/common';
+import {MatTooltip} from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-pathologies',
@@ -44,7 +45,8 @@ import {AsyncPipe} from '@angular/common';
     MatExpansionPanelDescription,
     MatCheckbox,
     PathologiesWarningsComponent,
-    AsyncPipe
+    AsyncPipe,
+    MatTooltip
   ]
 })
 export class PathologiesComponent {
@@ -56,6 +58,7 @@ export class PathologiesComponent {
 
   allPathologies: Pathology[];
   selectedPathologies$: Observable<Pathology[]>;
+  readonly selectablePathologies$: Observable<Pathology[]>;
   patientHasObesity$: Observable<boolean>;
 
   readonly hasWarnings$: Observable<boolean>;
@@ -64,6 +67,7 @@ export class PathologiesComponent {
     const warningsService = inject(PathologiesWarningsService);
 
     this.selectedPathologies$ = this.pathologyService.selectedPathologies$;
+    this.selectablePathologies$ = this.pathologyService.selectablePathologies$;
     this.patientHasObesity$ = this.selectedPathologies$.pipe(map(selectedPathologies => selectedPathologies.includes(Pathology.OBESITE)));
     this.hasWarnings$ = warningsService.warnings$.pipe(
       map(warnings => warnings.length > 0)
@@ -71,10 +75,19 @@ export class PathologiesComponent {
     this.allPathologies = Object.values(Pathology);
   }
 
-  isPathologyDisabled(pathology: Pathology): Observable<boolean> {
-    return this.pathologyService.selectablePathologies$.pipe(
-      map(selectablePathologies => !selectablePathologies.includes(pathology))
-    );
+  /**
+   * Why the checkbox of a pathology that cannot be checked or unchecked by hand is disabled, shown in its tooltip:
+   * obesity follows the BMI (PA-1), anorexia needs a BMI below 18 (PA-2) and excludes the other pathologies (PA-3).
+   */
+  disabledReasonOf(pathology: Pathology): string {
+    switch (pathology) {
+      case Pathology.OBESITE:
+        return `Cochée automatiquement à partir d'un IMC de ${Pathologies.OBESITY_BMI}.`;
+      case Pathology.ANOREXIE_MENTALE:
+        return `Ne peut être cochée que si l'IMC est inférieur à ${Pathologies.ANOREXIA_EXCLUDED_BMI}.`;
+      default:
+        return 'L\'anorexie mentale exclut les autres pathologies.';
+    }
   }
   isObesity(pathology: Pathology) {
     return pathology === Pathology.OBESITE
