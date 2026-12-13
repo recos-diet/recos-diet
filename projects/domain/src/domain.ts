@@ -17,7 +17,8 @@
 import {Products, ProductsRepository, ProductNutritionRepository} from './nutrition/products';
 import {Nutrition} from './nutrition/nutrition';
 import {Bibliography, BibliographyRepository} from './bibliography/bibliography';
-import {DailyTargetFlows} from './target-flows/daily-target-flows';
+import {DailyTargetFlows, TargetFlowPhasesRead} from './target-flows/daily-target-flows';
+import {NonNutritionalIntakes, NonNutritionalIntakesRead} from './target-flows/non-nutritional-intakes';
 import {Pathologies} from './pathologies/pathologies';
 import {Patient} from './patient/patient';
 import {MicronutrimentExclusionsRead, Micronutriments, MicronutrimentRecommendationsRead} from './micronutriments/micronutriments';
@@ -31,6 +32,7 @@ export class Domain {
   public readonly bibliography: Bibliography;
   public readonly micronutriments: Micronutriments;
   public readonly targetFlows: DailyTargetFlows;
+  public readonly nonNutritionalIntakes: NonNutritionalIntakes;
   public readonly products: Products;
   public readonly nutrition: Nutrition;
   public readonly pathologies: Pathologies;
@@ -46,12 +48,16 @@ export class Domain {
     enteraleRecommendationsRead: MicronutrimentRecommendationsRead,
     parenteraleRecommendationsRead: MicronutrimentRecommendationsRead,
     exclusionsRead: MicronutrimentExclusionsRead,
-    warningsRead: WarningsRead) {
+    warningsRead: WarningsRead,
+    targetFlowPhasesRead: TargetFlowPhasesRead,
+    nonNutritionalIntakesRead: NonNutritionalIntakesRead) {
 
     this.eventBus = eventBus;
     this.warnings = new Warnings(warningsRead, this.eventBus);
     this.bibliography = new Bibliography(bibliographyRepository);
-    this.targetFlows = new DailyTargetFlows(this.eventBus);
+    // before the sub-domains whose opening events they compute from
+    this.targetFlows = new DailyTargetFlows(targetFlowPhasesRead, this.eventBus);
+    this.nonNutritionalIntakes = new NonNutritionalIntakes(nonNutritionalIntakesRead, this.eventBus);
     this.products = new Products(productsRepository, nutritionRepository, this.eventBus);
     this.nutrition = new Nutrition(this.eventBus);
     this.pathologies = new Pathologies(this.eventBus);

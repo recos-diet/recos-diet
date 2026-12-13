@@ -23,8 +23,12 @@ import {
   InMemoryDomainEventBus,
   MicronutrimentExclusionsRead,
   MicronutrimentRecommendationsRead,
+  NonNutritionalIntakesRead,
+  TargetFlowPhasesRead,
   WarningsRead
 } from '@recos-diet/domain';
+import {JsonTargetFlowPhases, MemoryTargetFlowPhasesRepository} from './memory-target-flow-phases.repository';
+import {JsonNonNutritionalIntakes, MemoryNonNutritionalIntakesRepository} from './memory-non-nutritional-intakes.repository';
 import {JsonProducts, MemoryProductsRepository} from './memory-products.repository';
 import {MemoryBibliographyRepository} from './memory-bibliography.repository';
 import {
@@ -62,7 +66,9 @@ export class DomainLoaderService {
       this.loadEnteraleRecosRead(),
       this.loadParenteraleRecosRead(),
       this.loadRecoExclusionsRead(),
-      this.loadWarningsRead()
+      this.loadWarningsRead(),
+      this.loadTargetFlowPhasesRead(),
+      this.loadNonNutritionalIntakesRead(),
     ]).then(
       ([
          productsRepository,
@@ -71,6 +77,8 @@ export class DomainLoaderService {
          parenteraleRecommendationsRead,
          recommendationExclusionsRead,
          warningsRead,
+         targetFlowPhasesRead,
+         nonNutritionalIntakesRead,
        ]) =>
         this.domain = new Domain(
           new InMemoryDomainEventBus(),
@@ -80,9 +88,21 @@ export class DomainLoaderService {
           enteraleRecommendationsRead,
           parenteraleRecommendationsRead,
           recommendationExclusionsRead,
-          warningsRead
+          warningsRead,
+          targetFlowPhasesRead,
+          nonNutritionalIntakesRead
         )
     );
+  }
+
+  private loadTargetFlowPhasesRead(): Promise<TargetFlowPhasesRead> {
+    return this.jsonAssets.load<JsonTargetFlowPhases>('target-flow-phases')
+      .then(phases => new MemoryTargetFlowPhasesRepository(phases))
+  }
+
+  private loadNonNutritionalIntakesRead(): Promise<NonNutritionalIntakesRead> {
+    return this.jsonAssets.load<JsonNonNutritionalIntakes>('non-nutritional-intakes')
+      .then(intakes => new MemoryNonNutritionalIntakesRepository(intakes))
   }
 
   private loadProductsRepository(): Promise<MemoryProductsRepository> {

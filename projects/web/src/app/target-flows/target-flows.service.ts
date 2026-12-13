@@ -17,22 +17,64 @@
 import {Injectable, inject} from '@angular/core';
 import {DomainService} from '../domain.service';
 import {BehaviorSubject} from 'rxjs';
-import {DailyTargetFlow, DailyTargetFlowsUpdatedEvent} from '@recos-diet/domain';
+import {
+  DailyTargetFlowsUpdatedEvent,
+  NonNutritionalIntake,
+  NonNutritionalIntakesUpdatedEvent,
+  TargetFlowPhase
+} from '@recos-diet/domain';
+
+export interface TargetFlowsState {
+  /**
+   * The phases offered to the patient, in progression order.
+   */
+  readonly phases: TargetFlowPhase[]
+  readonly selectedPhase?: TargetFlowPhase
+}
+
+export interface NonNutritionalIntakesState {
+  readonly intakes: NonNutritionalIntake[]
+  /**
+   * In kcal/day.
+   */
+  readonly energy: number
+  /**
+   * In kcal/kg/day, undefined while the patient is unknown.
+   */
+  readonly energyPerKg?: number
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class TargetFlowsService {
 
-  private readonly targetFlows = new BehaviorSubject<DailyTargetFlow[]>([])
+  private readonly targetFlows: BehaviorSubject<TargetFlowsState>;
+  readonly targetFlows$;
 
-  readonly targetFlows$ = this.targetFlows.asObservable();
+  private readonly nonNutritionalIntakes: BehaviorSubject<NonNutritionalIntakesState>;
+  readonly nonNutritionalIntakes$;
 
   constructor() {
     const domainService = inject(DomainService);
+    const targetFlows = domainService.targetFlows;
+    const nonNutritionalIntakes = domainService.nonNutritionalIntakes;
 
-    this.targetFlows.next(domainService.targetFlows.getTargetFlows());
+    this.targetFlows = new BehaviorSubject<TargetFlowsState>({
+      phases: targetFlows.getPhases(),
+      selectedPhase: targetFlows.getSelectedPhase(),
+    });
+    this.targetFlows$ = this.targetFlows.asObservable();
+    this.nonNutritionalIntakes = new BehaviorSubject<NonNutritionalIntakesState>({
+      intakes: nonNutritionalIntakes.getIntakes(),
+      energy: nonNutritionalIntakes.getEnergy(),
+      energyPerKg: nonNutritionalIntakes.getEnergyPerKg(),
+    });
+    this.nonNutritionalIntakes$ = this.nonNutritionalIntakes.asObservable();
+
     domainService.EventBus().subscribe(DailyTargetFlowsUpdatedEvent,
-      evt => this.targetFlows.next(evt.dailyTargetFlows));
+      evt => this.targetFlows.next({phases: evt.phases, selectedPhase: evt.selectedPhase}));
+    domainService.EventBus().subscribe(NonNutritionalIntakesUpdatedEvent,
+      evt => this.nonNutritionalIntakes.next({intakes: evt.intakes, energy: evt.energy, energyPerKg: evt.energyPerKg}));
   }
 }

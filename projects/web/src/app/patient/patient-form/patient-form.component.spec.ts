@@ -110,6 +110,7 @@ describe('PatientFormComponent', () => {
       const tooltip = fixture.debugElement.query(By.directive(MatTooltip)).injector.get(MatTooltip);
 
       expect(tooltip.message).toContain('Efface les saisies du patient courant');
+      expect(tooltip.message).toContain('débits cibles en phase 1, sans cas particulier ni apport non nutritionnel');
     });
 
     it('should clear an invalid entry and its error', async () => {

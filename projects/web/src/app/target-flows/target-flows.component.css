@@ -14,3 +14,19 @@
  * limitations under the License.
  */
 
+/* The colors of the card, inherited by its parts. Those of the phases come from the former strip and from styles.css:
+   pink for phase 1, yellow (level_medium) for phase 2, green for phase 3. */
+:host {
+  --phase-1: #721c24; --phase-1-soft: #f8d7da;
+  --phase-2: #856404; --phase-2-soft: #fff3cd;
+  --phase-3: #155724; --phase-3-soft: #d4edda;
+  --muted: rgba(0, 0, 0, .6);
+  --line: rgba(0, 0, 0, .12);
+  --surface: #ffffff;
+  --accent: #673ab7;
+  --error: #b00020;
+  --ok: #155724;
+  --warn: #856404;
+  display: grid;
+  gap: 16px;
+}

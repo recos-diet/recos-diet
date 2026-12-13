@@ -30,7 +30,7 @@ Les numéros entre crochets sont ceux de la page Bibliographie de l'application 
 | P-3 | IMC = poids (kg) / taille (m)². | À valider |
 | P-4 | Poids ajusté : si l'IMC dépasse 25, poids idéal + 0,25 × (poids − poids idéal), avec poids idéal = 25 × taille (m)² ; sinon, poids réel. Il ne s'affiche que s'il est inférieur au poids réel, les deux arrondis au dixième. Il cite aujourd'hui [2] et [23] ; source à citer : [#136](https://github.com/recos-diet/recos-diet/issues/136). | Validée |
 | P-5 | Les cibles par kilo (kcal/kg/j, g/kg/j) se calculent sur le poids ajusté. | Validée |
-| P-6 | Le bouton « Nouveau patient » du panneau Patient remet le site dans son état d'ouverture : la taille et le poids de P-2, aucune pathologie (Obésité suit l'IMC, PA-1), la nutrition entérale (PR-1) et son produit par défaut (PR-4). Le dernier produit choisi pour chaque type est oublié, comme en PR-5 ([#171](https://github.com/recos-diet/recos-diet/issues/171)). | Validée |
+| P-6 | Le bouton « Nouveau patient » du panneau Patient remet le site dans son état d'ouverture : la taille et le poids de P-2, aucune pathologie (Obésité suit l'IMC, PA-1), la nutrition entérale (PR-1) et son produit par défaut (PR-4), les débits cibles en phase 1 (DC-4) sans cas particulier (DC-11) ni apport non nutritionnel (DC-12). Le dernier produit choisi pour chaque type est oublié, comme en PR-5 ([#171](https://github.com/recos-diet/recos-diet/issues/171)). | Validée |
 
 ## 2. Sélection des pathologies
 
@@ -83,29 +83,79 @@ Indications (PR-6) ; les produits absents n'en ont pas :
 
 ## 4. Débits cibles
 
-Le code applique encore les paliers DC-1 à DC-3. L'équipe a validé entre le 2026-10-04 et le 2026-10-13 une refonte par
-phases (DC-4 à DC-8), en cours de développement ([#42](https://github.com/recos-diet/recos-diet/issues/42)). Le détail de
-la refonte (affichage, apports non nutritionnels, exemple de référence chiffré, questions ouvertes) est dans sa
-[spécification](https://github.com/recos-diet/recos-diet/blob/feat/target_flows/docs/debits-cibles/README.md), sur la
-branche `feat/target_flows`.
+Les débits cibles se calculent par phase de la stratégie nutritionnelle ([#42](https://github.com/recos-diet/recos-diet/issues/42)),
+comme dans la maquette validée par l'équipe le 2026-12-13
+([maquettes.html](debits-cibles/maquettes.html), [historique des décisions](debits-cibles/README.md)). Les phases et
+les apports non nutritionnels sont décrits dans `target-flow-phases.json` et `non-nutritional-intakes.json`. Les
+anciennes règles DC-1 (paliers selon les pathologies), DC-2 (débit arrondi à l'affichage seulement) et DC-9 (frise
+fixe) ont disparu avec cette refonte.
+
+Notations : `P` poids ajusté (P-4, en kg), `E` palier (kcal/kg/j), `K` densité énergétique du produit (kcal/L), `G` teneur
+protéique du produit (g/L), `A` apports énergétiques non nutritionnels (kcal/j, DC-12), `C` cible maximale de la phase
+(kcal/kg/j).
 
 | # | Règle | Statut |
 |---|---|---|
-| DC-1 | Paliers proposés (kcal/kg/j) : 10 avec Anorexie mentale ou Dénutrition-SRI ; 15 avec Dénutrition-SRI sans anorexie ; 20 et 25 sans anorexie ; 30 sans anorexie ni obésité. Par exemple : aucune pathologie, 20, 25 et 30 ; Dénutrition-SRI, 10 à 30 ; Anorexie mentale, 10 ; Obésité, 20 et 25. | Remplacée |
-| DC-2 | Pour chaque palier : débit (mL/h) = poids ajusté × palier / densité du produit (kcal/L) × 1000 / 24 ; énergie (kcal/j) = palier × poids ajusté ; protéines (g/j) = teneur du produit (g/L) × volume (L/j), et par kilo sur le poids ajusté. L'affichage arrondit le débit, les kcal et les g à l'unité, les g/kg/j au dixième. | Remplacée |
 | DC-3 | Aucun débit ne s'affiche tant que le patient et le produit ne sont pas connus. | À valider |
-| DC-4 | Trois phases ; le médecin en choisit une, la phase 1 par défaut, et seule celle-ci s'affiche (tableau ci-dessous). | À appliquer |
-| DC-5 | Anorexie mentale : seule la phase 1 est proposée, avec les mêmes chiffres. Les autres pathologies n'ont aucun effet sur les phases, les paliers ni la cible protéique. | À appliquer |
-| DC-6 | Débit calculé sur 24 h et arrondi à l'entier le plus proche ; l'énergie et les protéines réelles se calculent sur le débit arrondi. | À appliquer |
-| DC-7 | Statut protéique de chaque palier, sans marge de tolérance : dans la cible, au-dessus ou en dessous, avec l'écart en g/j. Phases 1 et 2 : borne haute seule. | À appliquer |
-| DC-8 | Les apports énergétiques non nutritionnels (propofol, glucosés, CVVH citrate) sont déduits de la cible, sauf en phase 1 ; le débit est alors libellé « Débit cible corrigé ». | À appliquer |
-| DC-9 | Au-dessus des débits, une frise affiche « 20 kcal » phase aiguë » 25 kcal » phase de réhabilitation » 30 kcal », sans le 30 avec Obésité ; elle ne tient compte d'aucune autre pathologie (avec Anorexie mentale, DC-1 ne propose pourtant que 10). | Remplacée : la frise doit suivre la phase choisie (#42) |
+| DC-4 | Trois phases (tableau ci-dessous) ; le médecin en choisit une dans la frise (DC-10), la phase 1 par défaut, et seule celle-ci s'affiche. En phases 2 et 3, la réalimentation est progressive : tous les paliers de la phase s'affichent, dans l'ordre de progression. | Validée |
+| DC-5 | Anorexie mentale : seule la phase 1 est proposée, avec les mêmes chiffres. Les autres pathologies n'ont aucun effet sur les phases, les paliers, la cible protéique ni le cas particulier 30 (DC-11). | Validée |
+| DC-6 | Débit cible `D = P × E / K × 1000 / 24` (mL/h), sur 24 h, arrondi à l'entier le plus proche ; le débit avant arrondi ne s'affiche pas. L'énergie réelle (`V × K + A`, avec `V = D × 24 / 1000` L/j) et les protéines réelles (`V × G`) se calculent sur le débit arrondi, par jour et par kilo de poids ajusté. | Validée |
+| DC-7 | Statut protéique de chaque palier, sans marge de tolérance : dans la cible, au-dessus ou en dessous, avec l'écart en g/j. Phases 1 et 2 : borne haute seule. | Validée |
+| DC-8 | Les apports énergétiques non nutritionnels (DC-12) ne modifient jamais le débit cible : ils s'ajoutent à l'énergie réelle de chaque palier, qui devient « Énergie réelle totale », suivie de « dont x kcal/kg/j non nutritionnelles ». Leur déduction de la cible, validée le 2026-10-13, a été abandonnée le 2026-10-26. | Validée |
+| DC-10 | La frise est le sélecteur de phase : chaque chevron porte le nom de la phase et les bornes des recommandations, énergie en kcal/kg/j et protéines en g/kg/j ; l'en-tête de la phase choisie donne la cible protéique en g/j. La phase choisie reste la même quand le poids, le produit ou les pathologies changent, sauf si elle n'est plus proposée : retour en phase 1. | Validée |
+| DC-11 | Cas particulier 30 : en phase 3, une case « Cas particulier 30 kcal/kg/j (sur avis médical ou diététique) », décochée par défaut, ajoute le palier 30 et porte la cible maximale de la phase à 30. Elle ne dépend d'aucune pathologie et reste cochée quand la phase, le poids ou le produit changent. | Validée |
+| DC-12 | Apports non nutritionnels (tableau ci-dessous) : aucun produit coché par défaut, plusieurs à la fois, une seule variante de glucosé (2,5 % par défaut ; en choisir une coche le glucosé). Débit obligatoire pour le propofol et le glucosé, entier ou à une décimale ; un débit absent ou mal formé n'est pas compté et son champ est signalé. Décocher un produit vide son débit. `A` = débit propofol (mL/h) × 24 × 1,1 + débit glucosé (mL/j) / 1000 × apport de la variante + 200 si CVVH citrate. Chaque produit coché affiche son apport en kcal/j, puis le total s'affiche en kcal/kg/j et en kcal/j ; l'apport propre à chaque produit (kcal/mL, kcal/L) ne s'affiche pas. | Validée |
+| DC-13 | Alerte de dépassement, par palier, seulement si `A > 0` : énergie totale `T = (V × K + A) / P`, arrondie au dixième ; si `T` dépasse strictement `C`, « Au-delà de la cible énergétique maximale recommandée de `C` kcal/kg/j : +`(T − C)` kcal/kg/j (+`(V × K + A − C × P)` kcal/j) ». | Validée |
+| DC-14 | Les nombres s'affichent sans zéro final après la virgule (9 et non 9,0), avec au plus une décimale pour les kcal/kg/j et deux pour les g/kg/j. | Validée |
 
-| Phase | Paliers énergétiques (kcal/kg/j) | Protéines (g/kg/j) |
+| Phase | Paliers énergétiques (kcal/kg/j) | Cible maximale `C` (kcal/kg/j) | Protéines (g/kg/j) |
+|---|---|---|---|
+| 1. Défaillance(s) stabilisée(s) | 6 | 10 | ≤ 0,4 |
+| 2. Phase aiguë tardive | 10, 15, 20 | 20 | ≤ 0,9 |
+| 3. Réhabilitation | 20, 25 ; 30 en cas particulier (DC-11) | 25 ; 30 en cas particulier | 1,2 à 1,5 |
+
+| Apport non nutritionnel | Apport | Saisie |
 |---|---|---|
-| 1. Défaillance stabilisée | 6 | ≤ 0,4 |
-| 2. Phase aiguë tardive | 10, 15, 20 | ≤ 0,9 |
-| 3. Réhabilitation (libellé à confirmer) | 20, 25 (30 plus tard, pour une future pathologie « patient chronique ») | 1,2 à 1,5 |
+| Propofol | 1,1 kcal/mL | débit en mL/h |
+| Glucosé 2,5 % | 100 kcal/L | variante et débit en mL/j |
+| Glucosé 5 % / Polyionique | 200 kcal/L | variante et débit en mL/j |
+| Glucosé 10 % | 400 kcal/L | variante et débit en mL/j |
+| Glucosé 30 % | 1200 kcal/L | variante et débit en mL/j |
+| CVVH citrate | 200 kcal/j, apport fixe | aucune |
+
+### Résultats attendus
+
+Patient de 70 kg (poids ajusté), Nutrison Protein Plus Energy (1500 kcal/L, 75 g/L), sans apport non nutritionnel :
+
+| Phase | Palier | Débit (mL/h) | Énergie réelle | Protéines réelles | Statut protéique |
+|---|---|---|---|---|---|
+| 1 | 6 | 12 | 6,2 kcal/kg/j, 432 kcal/j | 0,31 g/kg/j, 21,6 g/j | dans la cible (≤ 28 g/j) |
+| 2 | 10 | 19 | 9,8 kcal/kg/j, 684 kcal/j | 0,49 g/kg/j, 34,2 g/j | dans la cible (≤ 63 g/j) |
+| 2 | 15 | 29 | 14,9 kcal/kg/j, 1044 kcal/j | 0,75 g/kg/j, 52,2 g/j | dans la cible (≤ 63 g/j) |
+| 2 | 20 | 39 | 20,1 kcal/kg/j, 1404 kcal/j | 1 g/kg/j, 70,2 g/j | au-dessus de la cible (+7,2 g/j) |
+| 3 | 20 | 39 | 20,1 kcal/kg/j, 1404 kcal/j | 1 g/kg/j, 70,2 g/j | sous la cible (−13,8 g/j ; 84 à 105 g/j) |
+| 3 | 25 | 49 | 25,2 kcal/kg/j, 1764 kcal/j | 1,26 g/kg/j, 88,2 g/j | dans la cible (84 à 105 g/j) |
+| 3, cas particulier | 30 | 58 | 29,8 kcal/kg/j, 2088 kcal/j | 1,49 g/kg/j, 104,4 g/j | dans la cible (84 à 105 g/j) |
+
+Sans apport non nutritionnel, aucune alerte, bien que les paliers 20 (20,1) et 25 (25,2) dépassent de quelques dixièmes
+leur cible maximale à cause de l'arrondi du débit (DC-13).
+
+Même patient avec du propofol à 10 mL/h (`A` = 264 kcal/j, soit 3,8 kcal/kg/j) : débits et protéines inchangés. Seuls ces
+paliers déclenchent l'alerte :
+
+| Phase | Palier | Énergie réelle totale | Alerte |
+|---|---|---|---|
+| 2 | 20 | 23,8 kcal/kg/j, 1668 kcal/j | +3,8 kcal/kg/j (+268 kcal/j) |
+| 3 | 25 | 29 kcal/kg/j, 2028 kcal/j | +4 kcal/kg/j (+278 kcal/j) |
+| 3, cas particulier | 30 | 33,6 kcal/kg/j, 2352 kcal/j | +3,6 kcal/kg/j (+252 kcal/j) |
+
+Autres cas :
+
+- Phase 3 avec le cas particulier coché, propofol à 10 mL/h : le palier 25 (29 kcal/kg/j) reste sous la cible maximale de
+  30, pas d'alerte.
+- Phase 1, propofol à 20 mL/h (`A` = 528 kcal/j) : énergie réelle totale 13,7 kcal/kg/j (960 kcal/j), alerte
+  +3,7 kcal/kg/j (+260 kcal/j). À 268 kcal/j d'apports (700 kcal/j au total, exactement 10 kcal/kg/j), pas d'alerte.
+- Glucosé 30 % à 500 mL/j : `A` = 600 kcal/j.
 
 ## 5. Alertes et avis diététique
 
@@ -217,22 +267,23 @@ clinique.
    (B1-4). Avec Dénutrition-SRI + OH (B1-7), la case réponse porte « ~~OK~~ non », et la question sur 1 g/jour « non,
    à confirmer ».
 3. **AL-4 :** un « non » isolé figure près de la question sur la compatibilité des mentions, alors que le cas est validé.
-4. **Références manquantes** (Vit. B1, B6 et C sous EER continue, Vit. K sous anorexie) : traitées par la refonte des
-   références que mène l'équipe.
-5. **Règles « À valider »** des sections 1 à 5, et questions ouvertes de la refonte des débits cibles (section 7 de sa
-   spécification).
+4. **Références manquantes** (Vit. B1, B6 et C sous EER continue, Vit. K sous anorexie, règles DC-4 à DC-14 tirées des
+   recommandations SRLF 2025 et SFAR 2026) : traitées par la refonte des références que mène l'équipe.
+5. **Règles « À valider »** des sections 1 à 5.
 
 ## 9. Historique des validations
 
 | Date | Source | Règles |
 |---|---|---|
 | 2026-10-04 au 2026-10-13 | Retours de l'équipe sur la refonte des débits cibles ([#42](https://github.com/recos-diet/recos-diet/issues/42)) | P-4, P-5, DC-4 à DC-8 |
+| 2026-10-26 au 2026-12-13 | Retours de l'équipe sur les maquettes des débits cibles, après l'analyse des recommandations SRLF 2025 et SFAR 2026 ; maquette version 12 validée le 2026-12-13 ([#42](https://github.com/recos-diet/recos-diet/issues/42), [#170](https://github.com/recos-diet/recos-diet/issues/170)) | DC-4 à DC-8 révisées (DC-8 : apports non nutritionnels informatifs), DC-10 à DC-14 ; DC-1, DC-2 et DC-9 retirées |
 | 2026-10-28 | Questionnaire sur les micronutriments du 2026-10-27, rempli à la main par l'équipe | PA-2, PA-3, section 6 |
 | 2026-12-13 | Demande de l'équipe relayée par [#167](https://github.com/recos-diet/recos-diet/issues/167) : retour au produit par défaut quand une restriction disparaît | PR-5 |
 | 2026-12-13 | Demande de l'équipe relayée par [#168](https://github.com/recos-diet/recos-diet/issues/168) : l'anorexie mentale exclut les autres pathologies | PA-2, PA-3 ; retrait des cas de micronutriments associant l'anorexie à une autre pathologie |
 | 2026-12-13 | Demande de l'équipe relayée par [#166](https://github.com/recos-diet/recos-diet/issues/166) : indications des produits | PR-6 |
 | 2026-12-13 | Demande de l'équipe relayée par [#171](https://github.com/recos-diet/recos-diet/issues/171) : bouton « Nouveau patient » | P-6 |
 | 2026-12-13 | Demande de l'équipe relayée par [#169](https://github.com/recos-diet/recos-diet/issues/169) : produit unique avec EER continue, quel que soit l'IMC | PR-3, PR-5 |
+| 2026-12-14 | Implémentation de la refonte des débits cibles ([#42](https://github.com/recos-diet/recos-diet/issues/42)) : le bouton « Nouveau patient » remet aussi la carte des débits cibles dans son état d'ouverture, choix validé par le mainteneur | P-6 |
 
 ## Annexe : références citées
 

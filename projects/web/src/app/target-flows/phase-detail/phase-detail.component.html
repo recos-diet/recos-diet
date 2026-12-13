@@ -1,0 +1,46 @@
+<!--
+  ~ Copyright (c) 2026. Yann D'Isanto
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+@if (selectedPhase(); as phase) {
+  <div class="panel phase-{{ phase.rank }}" role="tabpanel" id="phase-panel" [attr.aria-labelledby]="'phase-tab-' + phase.rank">
+
+    @if (patientHasAnorexia()) {
+      <div class="info">Anorexie mentale : phase 1 uniquement.</div>
+    }
+
+    <div class="phase-head">
+      <div class="phase-title"><span class="rank">{{ phase.rank }}</span> {{ phase.name }}</div>
+      @if (phase.steps.length > 1) {
+        <div>Réalimentation progressive</div>
+      }
+      <div class="prot">
+        <span>Cible protéique de la phase</span>
+        <b>{{ phase.proteins | frBounds }} g/j</b>
+      </div>
+      @if (phase.specialCase; as specialCase) {
+        <mat-checkbox class="special" [checked]="specialCase.selected" (change)="selectSpecialCase($event.checked)">
+          Cas particulier {{ specialCase.energyPerKg }} kcal/kg/j <span class="muted">(sur avis médical ou diététique)</span>
+        </mat-checkbox>
+      }
+    </div>
+
+    <div class="steps">
+      @for (step of phase.steps; track step.targetEnergyPerKg) {
+        <app-target-flow-step [step]="step" [maxEnergyPerKg]="phase.maxEnergyPerKg"></app-target-flow-step>
+      }
+    </div>
+  </div>
+}

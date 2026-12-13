@@ -33,6 +33,8 @@ export class DomainService {
 
   readonly targetFlows;
 
+  readonly nonNutritionalIntakes;
+
   readonly nutrition;
 
   readonly products;
@@ -49,6 +51,7 @@ export class DomainService {
     this.micronutriments = domain.micronutriments;
     this.bibliography = domain.bibliography;
     this.targetFlows = domain.targetFlows;
+    this.nonNutritionalIntakes = domain.nonNutritionalIntakes;
     this.products = domain.products;
     this.nutrition = domain.nutrition;
     this.pathologies = domain.pathologies;
