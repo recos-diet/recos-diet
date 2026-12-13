@@ -54,8 +54,8 @@ export class PageProductsComponent {
     const appService = inject(AppService);
 
     this.notHandset$ = appService.isHandset$.pipe(map(negate));
+    // The products keep the order of products.json, the same as the product selection list.
     const groupedProducts: ProductDetail[][] = domainService.products.listAllProducts()
-      .sort(byProductName)
       .reduce(byNutritionType, [[], []]);
     this.productsEnterale = groupedProducts[GROUPED_ENTERALE_INDEX];
     this.productsParenterale = groupedProducts[GROUPED_PARENTERALE_INDEX];
@@ -83,7 +83,3 @@ const byNutritionType = function (acc: ProductDetail[][], product: ProductDetail
   }
   return acc;
 };
-
-const byProductName = function (p1: ProductDetail, p2: ProductDetail): number {
-  return p1.name.localeCompare(p2.name);
-}

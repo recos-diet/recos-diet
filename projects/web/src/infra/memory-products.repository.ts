@@ -49,14 +49,6 @@ export class MemoryProductsRepository implements ProductsRepository, ProductNutr
     return this.productEntity(productName);
   }
 
-  defaultEnteraleProduct(): string {
-    return this.jsonProducts.defaultEnteraleProduct;
-  }
-
-  defaultParenteraleProduct(): string {
-    return this.jsonProducts.defaultParenteraleProduct;
-  }
-
 }
 
 export interface ProductInfoEntity extends ProductInfo, NutritionInfo {
@@ -64,7 +56,8 @@ export interface ProductInfoEntity extends ProductInfo, NutritionInfo {
 }
 
 export interface JsonProducts {
-  defaultEnteraleProduct: string
-  defaultParenteraleProduct: string
+  /**
+   * In display order: the first product of a nutrition type is its default product.
+   */
   products: ProductInfoEntity[]
 }
