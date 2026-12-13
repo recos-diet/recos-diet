@@ -19,7 +19,7 @@ import {JsonAssetLoaderService} from '../../infra/json-asset-loader.service';
 import {environment} from '../../environments/environment';
 
 // each theme is a style bundle named theme-<name> in angular.json, built but not injected into index.html
-const themes = ['april-fools', 'christmas', 'halloween'];
+const themes = ['april-fools', 'christmas', 'halloween', 'summer'];
 const monthDay = /^\d{2}-\d{2}$/;
 
 @Injectable({

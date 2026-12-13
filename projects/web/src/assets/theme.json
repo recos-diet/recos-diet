@@ -2,6 +2,7 @@
   "theme": "auto",
   "seasons": [
     {"theme": "april-fools", "from": "04-01", "to": "04-01"},
+    {"theme": "summer", "from": "06-21", "to": "08-31"},
     {"theme": "halloween", "from": "10-20", "to": "11-01"},
     {"theme": "christmas", "from": "12-01", "to": "12-31"}
   ]
