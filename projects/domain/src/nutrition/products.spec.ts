@@ -335,7 +335,7 @@ describe('Products', () => {
       events.publish(new NewPatientEvent());
       events.publish(new SelectedNutritionTypeEvent(NutritionType.PARENTERALE));
 
-      expect(selectedProduct()).toBe('Réanutriflex Omega N8 (Réa)');
+      expect(selectedProduct()).toBe('Réanutriflex Omega N8');
     });
 
     it('should not publish when the default product is already selected', () => {

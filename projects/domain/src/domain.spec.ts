@@ -34,14 +34,14 @@ import {EventsCaptor} from './shared.spec';
 
 // Extract of products.json: the first product of each type is its default product.
 const PRODUCTS: ProductInfo[] = [
-  {name: 'Nutrison Protein Plus Energy', nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
-  {name: 'Peptamen HN', nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
-  {name: 'Sondalis Junior Standard', nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: true, compatibleWithEerObesity: false},
-  {name: 'Nutrison Protein intense', nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: true},
-  {name: 'Réanutriflex Omega N8 (Réa)', nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
-  {name: 'Olimel N9', nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
-  {name: 'Periolimel N4E', nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: true, compatibleWithEerObesity: false},
-  {name: 'SMOFKABIVEN PROTEINE N10 (Réa)', nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: true},
+  {name: 'Nutrison Protein Plus Energy', indications: [], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
+  {name: 'Peptamen HN', indications: ['malabsorption'], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
+  {name: 'Sondalis Junior Standard', indications: ['anorexie mentale'], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: true, compatibleWithEerObesity: false},
+  {name: 'Nutrison Protein intense', indications: [], nutritionType: NutritionType.ENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: true},
+  {name: 'Réanutriflex Omega N8', indications: ['Réa', 'sans électrolyte'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
+  {name: 'Olimel N9', indications: ['sans électrolyte'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: false},
+  {name: 'Periolimel N4E', indications: ['VVP', 'Midline'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: true, compatibleWithEerObesity: false},
+  {name: 'SMOFKABIVEN PROTEINE N10', indications: ['Réa', 'CVVH'], nutritionType: NutritionType.PARENTERALE, compatibleWithAnorexia: false, compatibleWithEerObesity: true},
 ];
 
 class TestRepository implements ProductsRepository, ProductNutritionRepository, WarningsRead,
@@ -59,7 +59,7 @@ class TestRepository implements ProductsRepository, ProductNutritionRepository, 
     return product;
   }
 
-  productIndications(): string {
+  productDescription(): string {
     return '';
   }
 
@@ -140,7 +140,7 @@ describe('Domain', () => {
       domain.pathologies.addPathologyToSelection(Pathology.CVVHDF);
       domain.nutrition.selectNutritionType(NutritionType.PARENTERALE);
       expect(domain.pathologies.selectedPathologies).toEqual([Pathology.OBESITE, Pathology.CVVHDF]);
-      expect(domain.products.getSelectedProduct()?.name).toBe('SMOFKABIVEN PROTEINE N10 (Réa)');
+      expect(domain.products.getSelectedProduct()?.name).toBe('SMOFKABIVEN PROTEINE N10');
 
       domain.patient.newPatient();
 
@@ -169,7 +169,7 @@ describe('Domain', () => {
       expect(domain.products.getSelectedProduct()?.name).toBe('Nutrison Protein Plus Energy');
 
       domain.nutrition.selectNutritionType(NutritionType.PARENTERALE);
-      expect(domain.products.getSelectedProduct()?.name).toBe('Réanutriflex Omega N8 (Réa)');
+      expect(domain.products.getSelectedProduct()?.name).toBe('Réanutriflex Omega N8');
     });
 
     it('should end with the events of the opening state, for the views', () => {
