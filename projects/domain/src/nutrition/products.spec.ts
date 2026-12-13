@@ -307,9 +307,9 @@ describe('Products', () => {
       pathologies = new Pathologies(events);
     });
 
-    it('should select the product compatible with EER and obesity when bmi reaches 30 with anorexia and EER', () => {
-      pathologies.selectPathologies([Pathology.ANOREXIE_MENTALE, Pathology.CVVHDF]);
-      expect(selectedProduct()).toBe('Sondalis Junior Standard');
+    it('should select the product compatible with EER and obesity when bmi reaches 30 with EER', () => {
+      pathologies.selectPathologies([Pathology.CVVHDF]);
+      expect(selectedProduct()).toBe('Nutrison Protein Plus Energy');
 
       events.publish(new PatientInfoUpdatedEvent({heightCm: 170, weightKg: 100, bmi: 34.6, adjustedWeightKg: 79.2}));
 

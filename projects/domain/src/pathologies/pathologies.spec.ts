@@ -16,7 +16,7 @@
 
 import {Pathologies} from './pathologies';
 import {Pathology} from './pathologies.data';
-import {SelectedPathologiesEvent} from './pathologies.event';
+import {SelectablePathologiesUpdatedEvent, SelectedPathologiesEvent} from './pathologies.event';
 import {PatientInfoUpdatedEvent} from '../patient/patient.events';
 import {DomainEventBus} from '../domain.events';
 import {EventsCaptor} from '../shared.spec';
@@ -26,10 +26,21 @@ function patientInfoUpdatedEvent(bmi: number): PatientInfoUpdatedEvent {
   return new PatientInfoUpdatedEvent({heightCm: 170, weightKg: 70, bmi: bmi, adjustedWeightKg: 70});
 }
 
+const ALL_BUT_OBESITY = [
+  Pathology.ANOREXIE_MENTALE,
+  Pathology.CIRRHOTIQUE,
+  Pathology.CVVHDF,
+  Pathology.DENUTRITION_SRI,
+  Pathology.OH,
+];
+
+const ALL_BUT_OBESITY_AND_ANOREXIA = ALL_BUT_OBESITY.filter(pathology => pathology !== Pathology.ANOREXIE_MENTALE);
+
 describe('Pathologies', () => {
 
   let events: DomainEventBus;
   let eventsCaptor: EventsCaptor<SelectedPathologiesEvent>;
+  let selectableEventsCaptor: EventsCaptor<SelectablePathologiesUpdatedEvent>;
   let pathologies: Pathologies;
 
   beforeEach(() => {
@@ -39,55 +50,191 @@ describe('Pathologies', () => {
 
   afterEach(() => {
     eventsCaptor.close();
+    selectableEventsCaptor.close();
   });
+
+  function givenBmi(bmi: number) {
+    events.publish(patientInfoUpdatedEvent(bmi));
+  }
 
   function givenSelectedPathologies(selectedPathologies: Pathology[]) {
     pathologies.selectPathologies(selectedPathologies);
     eventsCaptor = new EventsCaptor(SelectedPathologiesEvent, events);
+    selectableEventsCaptor = new EventsCaptor(SelectablePathologiesUpdatedEvent, events);
   }
 
-  it('should select obesity when bmi reaches 30', () => {
-    givenSelectedPathologies([Pathology.CIRRHOTIQUE]);
+  describe('obesity', () => {
 
-    events.publish(patientInfoUpdatedEvent(30));
+    it('should select obesity when bmi reaches 30', () => {
+      givenSelectedPathologies([Pathology.CIRRHOTIQUE]);
 
-    eventsCaptor.expectEventsCount(1);
-    expect(eventsCaptor.mapSingleEvent(evt => evt.pathologies)).toEqual([Pathology.CIRRHOTIQUE, Pathology.OBESITE]);
+      events.publish(patientInfoUpdatedEvent(30));
+
+      eventsCaptor.expectEventsCount(1);
+      expect(eventsCaptor.mapSingleEvent(evt => evt.pathologies)).toEqual([Pathology.CIRRHOTIQUE, Pathology.OBESITE]);
+    });
+
+    it('should unselect obesity when bmi falls below 30', () => {
+      givenSelectedPathologies([Pathology.CVVHDF, Pathology.OBESITE]);
+
+      events.publish(patientInfoUpdatedEvent(29.9));
+
+      eventsCaptor.expectEventsCount(1);
+      expect(eventsCaptor.mapSingleEvent(evt => evt.pathologies)).toEqual([Pathology.CVVHDF]);
+    });
+
+    it('should not publish when obesity stays selected', () => {
+      givenSelectedPathologies([Pathology.OBESITE]);
+
+      events.publish(patientInfoUpdatedEvent(35));
+
+      eventsCaptor.expectEventsCount(0);
+    });
+
+    it('should not publish when bmi stays below 30', () => {
+      givenSelectedPathologies([Pathology.CVVHDF]);
+
+      events.publish(patientInfoUpdatedEvent(24));
+
+      eventsCaptor.expectEventsCount(0);
+    });
+
+    it('should not be selectable by hand', () => {
+      givenSelectedPathologies([]);
+
+      pathologies.addPathologyToSelection(Pathology.OBESITE);
+
+      eventsCaptor.expectEventsCount(0);
+      expect(pathologies.isPathologySelectable(Pathology.OBESITE)).toBe(false);
+    });
+
+    it('should replace anorexia with obesity in a single event', () => {
+      givenBmi(15);
+      givenSelectedPathologies([Pathology.ANOREXIE_MENTALE]);
+
+      events.publish(patientInfoUpdatedEvent(34.6));
+
+      eventsCaptor.expectEventsCount(1);
+      expect(eventsCaptor.mapSingleEvent(evt => evt.pathologies)).toEqual([Pathology.OBESITE]);
+      expect(pathologies.selectedPathologies).toEqual([Pathology.OBESITE]);
+      expect(pathologies.selectablePathologies).toEqual(ALL_BUT_OBESITY_AND_ANOREXIA);
+    });
   });
 
-  it('should replace anorexia with obesity in a single event', () => {
-    givenSelectedPathologies([Pathology.ANOREXIE_MENTALE, Pathology.CVVHDF]);
+  describe('anorexia exclusivity', () => {
 
-    events.publish(patientInfoUpdatedEvent(34.6));
+    it('should unselect the other pathologies when anorexia is selected', () => {
+      givenSelectedPathologies([Pathology.CVVHDF, Pathology.OH]);
 
-    eventsCaptor.expectEventsCount(1);
-    expect(eventsCaptor.mapSingleEvent(evt => evt.pathologies)).toEqual([Pathology.CVVHDF, Pathology.OBESITE]);
-    expect(pathologies.selectedPathologies).toEqual([Pathology.CVVHDF, Pathology.OBESITE]);
+      pathologies.addPathologyToSelection(Pathology.ANOREXIE_MENTALE);
+
+      eventsCaptor.expectEventsCount(1);
+      expect(eventsCaptor.mapSingleEvent(evt => evt.pathologies)).toEqual([Pathology.ANOREXIE_MENTALE]);
+      expect(pathologies.selectedPathologies).toEqual([Pathology.ANOREXIE_MENTALE]);
+    });
+
+    it('should keep anorexia alone when selected with other pathologies', () => {
+      givenSelectedPathologies([]);
+
+      pathologies.selectPathologies([Pathology.DENUTRITION_SRI, Pathology.ANOREXIE_MENTALE, Pathology.CIRRHOTIQUE]);
+
+      expect(eventsCaptor.mapSingleEvent(evt => evt.pathologies)).toEqual([Pathology.ANOREXIE_MENTALE]);
+    });
+
+    it('should not select another pathology while anorexia is selected', () => {
+      givenSelectedPathologies([Pathology.ANOREXIE_MENTALE]);
+
+      pathologies.addPathologyToSelection(Pathology.DENUTRITION_SRI);
+
+      eventsCaptor.expectEventsCount(0);
+      expect(pathologies.selectedPathologies).toEqual([Pathology.ANOREXIE_MENTALE]);
+    });
+
+    it('should only let anorexia be unselected while it is selected', () => {
+      givenSelectedPathologies([Pathology.CVVHDF]);
+
+      pathologies.addPathologyToSelection(Pathology.ANOREXIE_MENTALE);
+
+      expect(pathologies.selectablePathologies).toEqual([Pathology.ANOREXIE_MENTALE]);
+      selectableEventsCaptor.expectEventsCount(1);
+      expect(selectableEventsCaptor.mapSingleEvent(evt => evt.pathologies)).toEqual([Pathology.ANOREXIE_MENTALE]);
+    });
+
+    it('should restore no pathology when anorexia is unselected', () => {
+      givenSelectedPathologies([Pathology.CVVHDF, Pathology.OH]);
+      pathologies.addPathologyToSelection(Pathology.ANOREXIE_MENTALE);
+
+      pathologies.removePathologyFromSelection(Pathology.ANOREXIE_MENTALE);
+
+      expect(pathologies.selectedPathologies).toEqual([]);
+      expect(pathologies.selectablePathologies).toEqual(ALL_BUT_OBESITY);
+    });
   });
 
-  it('should unselect obesity when bmi falls below 30', () => {
-    givenSelectedPathologies([Pathology.CVVHDF, Pathology.OBESITE]);
+  describe('anorexia and bmi', () => {
 
-    events.publish(patientInfoUpdatedEvent(29.9));
+    it('should let anorexia be selected below a bmi of 18', () => {
+      givenSelectedPathologies([]);
 
-    eventsCaptor.expectEventsCount(1);
-    expect(eventsCaptor.mapSingleEvent(evt => evt.pathologies)).toEqual([Pathology.CVVHDF]);
-  });
+      events.publish(patientInfoUpdatedEvent(17.9));
+      pathologies.addPathologyToSelection(Pathology.ANOREXIE_MENTALE);
 
-  it('should not publish when obesity stays selected', () => {
-    givenSelectedPathologies([Pathology.OBESITE]);
+      expect(pathologies.selectedPathologies).toEqual([Pathology.ANOREXIE_MENTALE]);
+    });
 
-    events.publish(patientInfoUpdatedEvent(35));
+    it('should keep anorexia selected below a bmi of 18', () => {
+      givenBmi(15);
+      givenSelectedPathologies([Pathology.ANOREXIE_MENTALE]);
 
-    eventsCaptor.expectEventsCount(0);
-  });
+      events.publish(patientInfoUpdatedEvent(17.9));
 
-  it('should not publish when bmi stays below 30', () => {
-    givenSelectedPathologies([Pathology.CVVHDF]);
+      eventsCaptor.expectEventsCount(0);
+      selectableEventsCaptor.expectEventsCount(0);
+      expect(pathologies.isPathologySelectable(Pathology.ANOREXIE_MENTALE)).toBe(true);
+    });
 
-    events.publish(patientInfoUpdatedEvent(24));
+    it('should unselect anorexia when bmi reaches 18', () => {
+      givenBmi(15);
+      givenSelectedPathologies([Pathology.ANOREXIE_MENTALE]);
 
-    eventsCaptor.expectEventsCount(0);
+      events.publish(patientInfoUpdatedEvent(18));
+
+      eventsCaptor.expectEventsCount(1);
+      expect(eventsCaptor.mapSingleEvent(evt => evt.pathologies)).toEqual([]);
+      expect(pathologies.selectablePathologies).toEqual(ALL_BUT_OBESITY_AND_ANOREXIA);
+    });
+
+    it('should make anorexia unselectable when bmi reaches 18', () => {
+      givenSelectedPathologies([Pathology.CVVHDF]);
+
+      events.publish(patientInfoUpdatedEvent(18));
+      pathologies.addPathologyToSelection(Pathology.ANOREXIE_MENTALE);
+
+      eventsCaptor.expectEventsCount(0);
+      selectableEventsCaptor.expectEventsCount(1);
+      expect(selectableEventsCaptor.mapSingleEvent(evt => evt.pathologies)).toEqual(ALL_BUT_OBESITY_AND_ANOREXIA);
+      expect(pathologies.selectedPathologies).toEqual([Pathology.CVVHDF]);
+    });
+
+    it('should drop anorexia from a selection when bmi is 18 or more', () => {
+      givenBmi(24);
+      givenSelectedPathologies([]);
+
+      pathologies.selectPathologies([Pathology.ANOREXIE_MENTALE, Pathology.OH]);
+
+      expect(eventsCaptor.mapSingleEvent(evt => evt.pathologies)).toEqual([Pathology.OH]);
+    });
+
+    it('should make anorexia selectable again when bmi falls below 18, without selecting it', () => {
+      givenBmi(15);
+      givenSelectedPathologies([Pathology.ANOREXIE_MENTALE]);
+      events.publish(patientInfoUpdatedEvent(20));
+
+      events.publish(patientInfoUpdatedEvent(17));
+
+      expect(pathologies.selectedPathologies).toEqual([]);
+      expect(pathologies.selectablePathologies).toEqual(ALL_BUT_OBESITY);
+    });
   });
 
   it('should not publish when adding a selected pathology', () => {

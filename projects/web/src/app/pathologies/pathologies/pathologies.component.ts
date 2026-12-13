@@ -72,11 +72,8 @@ export class PathologiesComponent {
   }
 
   isPathologyDisabled(pathology: Pathology): Observable<boolean> {
-    return this.selectedPathologies$.pipe(
-      map(selectedPathologies =>
-        pathology === Pathology.OBESITE ||
-        (pathology === Pathology.ANOREXIE_MENTALE && selectedPathologies.includes(Pathology.OBESITE))
-      )
+    return this.pathologyService.selectablePathologies$.pipe(
+      map(selectablePathologies => !selectablePathologies.includes(pathology))
     );
   }
   isObesity(pathology: Pathology) {
