@@ -15,7 +15,7 @@
  */
 
 import {Injectable, inject} from '@angular/core';
-import {Pathology, SelectedPathologiesEvent} from '@recos-diet/domain';
+import {Pathology, SelectablePathologiesUpdatedEvent, SelectedPathologiesEvent} from '@recos-diet/domain';
 import {BehaviorSubject} from 'rxjs';
 import {DomainService} from '../domain.service';
 
@@ -31,10 +31,17 @@ export class PathologiesService {
   private readonly selectedPathologies = new BehaviorSubject<Pathology[]>([]);
   readonly selectedPathologies$ = this.selectedPathologies.asObservable();
 
+  private readonly selectablePathologies: BehaviorSubject<Pathology[]>;
+  readonly selectablePathologies$;
+
   constructor() {
     this.pathologies = this.domainService.pathologies;
+    this.selectablePathologies = new BehaviorSubject(this.pathologies.selectablePathologies);
+    this.selectablePathologies$ = this.selectablePathologies.asObservable();
     this.domainService.EventBus().subscribe(SelectedPathologiesEvent,
       evt => this.selectedPathologies.next(evt.pathologies));
+    this.domainService.EventBus().subscribe(SelectablePathologiesUpdatedEvent,
+      evt => this.selectablePathologies.next(evt.pathologies));
   }
 
   selectPathology(pathology: Pathology) {

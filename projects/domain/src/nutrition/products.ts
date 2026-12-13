@@ -73,7 +73,8 @@ interface ProductRestriction {
 }
 
 /**
- * Rules PR-2 (anorexia) and PR-3 (EER with obesity).
+ * Rules PR-2 (anorexia) and PR-3 (EER with obesity). They never apply together: anorexia excludes the other
+ * pathologies (PA-3).
  */
 const PRODUCT_RESTRICTIONS: ProductRestriction[] = [
   {
@@ -94,7 +95,7 @@ export class Products {
 
   private lastSelectedProducts = new Map<NutritionType, string | undefined>();
 
-  private activeRestrictions: ProductRestriction[] = [];
+  private activeRestriction?: ProductRestriction;
 
   private availableProducts: ProductInfo[] = [];
 
@@ -112,12 +113,12 @@ export class Products {
   }
 
   private updatePatientPathologiesStatus(event: SelectedPathologiesEvent) {
-    const previousRestrictions = this.activeRestrictions;
-    const restrictions = PRODUCT_RESTRICTIONS.filter(restriction => restriction.appliesTo(event));
-    const aRestrictionIsLifted = previousRestrictions.some(restriction => !restrictions.includes(restriction));
-    this.activeRestrictions = restrictions;
+    const previousRestriction = this.activeRestriction;
+    const restriction = PRODUCT_RESTRICTIONS.find(candidate => candidate.appliesTo(event));
+    const restrictionIsLifted = previousRestriction !== undefined && previousRestriction !== restriction;
+    this.activeRestriction = restriction;
     this.updateAvailableProducts();
-    if (aRestrictionIsLifted) {
+    if (restrictionIsLifted) {
       this.selectDefaultProduct();
     } else {
       this.updateSelectedProductIfNecessary();
@@ -134,7 +135,7 @@ export class Products {
   }
 
   private isAllowed(product: ProductInfo): boolean {
-    return this.activeRestrictions.every(restriction => restriction.allows(product));
+    return this.activeRestriction?.allows(product) ?? true;
   }
 
   /**
@@ -158,10 +159,8 @@ export class Products {
   }
 
   /**
-   * Rule PR-5: once a restriction is lifted, every nutrition type starts again from its default product, so the last
-   * selected products are forgotten. The first available product is the default product of the nutrition type when the
-   * remaining restrictions allow it, and the first compatible product otherwise.
-   * Keeps the selected product when no available product is compatible.
+   * Rule PR-5: once a restriction is lifted, no other remains (PA-3) and every nutrition type starts again from its
+   * default product, the first available one, so the last selected products are forgotten.
    */
   private selectDefaultProduct() {
     this.lastSelectedProducts.clear();

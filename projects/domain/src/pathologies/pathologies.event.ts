@@ -36,3 +36,11 @@ export class SelectedPathologiesEvent {
     return this.hasEer() && this.hasObesity();
   }
 }
+
+/**
+ * The pathologies that can be checked or unchecked by hand changed.
+ */
+export class SelectablePathologiesUpdatedEvent {
+  constructor(public readonly pathologies: Pathology[]) {
+  }
+}

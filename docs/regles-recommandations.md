@@ -39,9 +39,9 @@ dans les JSON, écrits à l'identique.
 | # | Règle | Statut |
 |---|---|---|
 | PA-1 | Obésité est cochée automatiquement dès que l'IMC atteint 30, et décochée en dessous. Elle ne se coche pas à la main. | À valider |
-| PA-2 | Dès que l'IMC atteint 18, Anorexie mentale est décochée si elle l'était, et ne peut plus être cochée. Aujourd'hui, cela n'arrive qu'à partir de 30, quand Obésité se coche. | À appliquer |
-| PA-3 | Anorexie mentale et Dénutrition-SRI s'excluent : l'anorexie est un cas particulier de dénutrition, on coche l'une ou l'autre. | À appliquer |
-| PA-4 | Les autres pathologies se combinent librement. | À valider |
+| PA-2 | Dès que l'IMC atteint 18, Anorexie mentale est décochée si elle l'était, et ne peut plus être cochée. Elle redevient cochable sous 18, sans se recocher. Le seuil de 18 précède celui d'Obésité (30) : les deux ne coexistent jamais. | Validée |
+| PA-3 | Anorexie mentale exclut toutes les autres pathologies : la cocher décoche les autres, qui ne peuvent plus être cochées tant qu'elle reste cochée. La décocher ne recoche rien. | Validée |
+| PA-4 | Les pathologies autres qu'Anorexie mentale se combinent librement. | À valider |
 
 ## 3. Produits
 
@@ -51,7 +51,7 @@ dans les JSON, écrits à l'identique.
 | PR-2 | Avec Anorexie mentale, seuls les produits compatibles avec l'anorexie sont proposés. | À valider |
 | PR-3 | Avec EER continue et Obésité ensemble, seuls les produits compatibles avec cette association sont proposés. | À valider |
 | PR-4 | Les produits sont présentés dans un ordre fixé par l'équipe, le même dans la liste déroulante et sur la page Produits. Entérale : Nutrison Protein Plus Energy, Nutrison Protein Plus Energy Multi Fibre, Sondalis Energy, Sondalis Energy Fibre, Sondalis HP 2kcal, Sondalis HP 2kcal Fibre, Nutrison Protein intense, Sondalis T Energy, Peptamen HN, Peptisorb, Sondalis Junior Standard. Parentérale : Réanutriflex Omega N8, SMOFKABIVEN E ([#163](https://github.com/recos-diet/recos-diet/issues/163), à ajouter), SMOFKABIVEN PROTEINE N10, Mednutriflex Omega N5E, Olimel N7E, Olimel N9, Periolimel N4E. C'est l'ordre de `products.json`. Le premier de chaque type est le produit par défaut : Nutrison Protein Plus Energy en entérale, Réanutriflex Omega N8 en parentérale. | Validée |
-| PR-5 | Quand une restriction de produits disparaît (Anorexie mentale décochée, EER continue et Obésité qui ne sont plus cochées ensemble), le produit par défaut du type de nutrition est choisi, ou le premier produit compatible si une autre restriction reste ; le dernier produit choisi pour chaque type est oublié, et chaque type repart de son produit par défaut ([#167](https://github.com/recos-diet/recos-diet/issues/167)). Sinon, quand le produit choisi n'est plus proposé : après un changement de type de nutrition, le dernier produit choisi pour ce type, sinon le premier produit proposé (le produit par défaut s'il est compatible) ; quand l'anorexie ou EER continue + Obésité apparaît, le premier produit compatible. Si aucun produit n'est compatible, le produit choisi reste. | Validée |
+| PR-5 | Quand une restriction de produits disparaît (Anorexie mentale décochée, EER continue et Obésité qui ne sont plus cochées ensemble), le produit par défaut du type de nutrition est choisi : aucune autre restriction ne reste, l'anorexie excluant les autres pathologies (PA-3) ; le dernier produit choisi pour chaque type est oublié, et chaque type repart de son produit par défaut ([#167](https://github.com/recos-diet/recos-diet/issues/167)). Sinon, quand le produit choisi n'est plus proposé : après un changement de type de nutrition, le dernier produit choisi pour ce type, sinon le premier produit proposé (le produit par défaut s'il est compatible) ; quand l'anorexie ou EER continue + Obésité apparaît, le premier produit compatible. Si aucun produit n'est compatible, le produit choisi reste. | Validée |
 
 Produits compatibles aujourd'hui (`products.json`, qui porte aussi la densité énergétique, la teneur protéique et les
 indications de chaque produit) :
@@ -132,16 +132,10 @@ triées par numéro.
 | B1-2 | Anorexie mentale | 500 mg/jour | en IV | [24] [13] [21] | Validée |
 | B1-3 | Dénutrition-SRI | 500 mg/jour | pendant 10 jours minimum | [24] [14] | Validée ; « 500 mg/jour » à appliquer en parentérale (6.3) |
 | B1-4 | OH | 500 mg/jour | en IV ; majorer à 1g/jour pendant 10 jours en cas de dénutrition-SRI | [24] [15] | En attente : mention de l'OH à revoir |
-| B1-6 | Anorexie mentale + OH | 500 mg/jour | en IV ; majorer à 1g/jour pendant 10 jours en cas de dénutrition-SRI | [24] [13] [21] [15] | En attente : 1 g/jour ? |
 | B1-7 | Dénutrition-SRI + OH | 500 mg/jour (« 500 mg/j » en parentérale quand Dénutrition-SRI est cochée avant OH : à dose égale, la fusion garde le libellé de la première ; 6.3) | pendant 10 jours minimum ; en IV ; majorer à 1g/jour pendant 10 jours en cas de dénutrition-SRI | [24] [14] [15] | En attente : 1 g/jour ? |
 | B1-8 | EER continue | 250 mg/jour | 100 à 300 mg/jour les 3 à 4 premiers jours ; 100 mg/jour à partir du 5ème jour | [24] | À appliquer |
 | B1-9 | EER continue + Dénutrition-SRI | 500 mg/jour | Aucune aujourd'hui ; en attente | [24] [14] | À appliquer pour la dose et les références ; mentions en attente |
 | B1-10 | EER continue + OH | 500 mg/jour | Aucune aujourd'hui ; en attente | [24] [15] | À appliquer pour la dose et les références ; mentions en attente |
-| B1-11 | EER continue + Anorexie mentale | 500 mg/jour | Aucune aujourd'hui ; en attente | [24] [13] [21] | À appliquer pour la dose et les références ; mentions en attente |
-
-Le cas B1-5 (Anorexie mentale + Dénutrition-SRI) disparaîtra quand PA-3 sera appliquée. D'ici là, l'application permet
-de cocher les deux et cumule leurs doses, mentions et références (MN-1 à MN-3), pour la Vit. B1 comme pour la Vit. B9 et
-l'Alvityl.
 
 #### Alvityl et vitamine C (nutrition entérale)
 
@@ -151,20 +145,19 @@ l'Alvityl.
 | AL-2 | EER continue | Alvityl 2 comprimés/jour | si apports < 1500 kcal/j ; puis 1 comprimé/jour lorsque le besoin énergétique est atteint | [11] [5] | Validée |
 | AL-3 | Dénutrition-SRI | Alvityl 1 comprimé/jour | si apports < 1500 kcal/j ; pendant 10 jours minimum | [11] [14] | Validée |
 | AL-4 | EER continue + Dénutrition-SRI | Alvityl 2 comprimés/jour | si apports < 1500 kcal/j ; puis 1 comprimé/jour lorsque le besoin énergétique est atteint ; pendant 10 jours minimum | [11] [5] [14] | Validée ; une rature à confirmer (section 8) |
-| AL-5 | Anorexie mentale, seule ou associée | Pas d'Alvityl ; Nutryelt 1 ampoule 10ml/jour et Cernevit 1 ampoule 5ml/jour | en IV | [13] | Validée ; avec EER continue, nombre d'ampoules en attente |
-| C-1 | EER continue sans anorexie | Vit. C, sans dose | 250 mg/jour maximum ; incluse dans l'Alvityl | aucune | Validée |
-| C-2 | EER continue + Anorexie mentale | Vit. C, sans dose | 250 mg/jour maximum ; incluse dans le Cernevit | aucune | À appliquer |
+| AL-5 | Anorexie mentale | Pas d'Alvityl ; Nutryelt 1 ampoule 10ml/jour et Cernevit 1 ampoule 5ml/jour | en IV | [13] | Validée |
+| C-1 | EER continue | Vit. C, sans dose | 250 mg/jour maximum ; incluse dans l'Alvityl | aucune | Validée |
 
 #### Vitamine K, vitamine C, Nutryelt et Cernevit (nutrition parentérale)
 
 | # | Pathologies cochées | Affichage | Mentions | Références | Statut |
 |---|---|---|---|---|---|
 | K-1 | Toute sélection sans anorexie | Vit. K 10 mg par semaine | si pas de contre-indication médicale | [6] [7] [17] | Validée |
-| K-2 | Anorexie mentale, seule ou associée | Vit. K, sans dose | sur avis médical | [6] [7] [17] | Validée ; références à appliquer (MN-3), aucune aujourd'hui |
+| K-2 | Anorexie mentale | Vit. K, sans dose | sur avis médical | [6] [7] [17] | Validée ; références à appliquer (MN-3), aucune aujourd'hui |
 | NC-1 | Aucune, Cirrhose, Dénutrition-SRI ou OH | Nutryelt 1 ampoule 10ml/jour ; Cernevit 1 ampoule 5ml/jour | aucune | [10] | Validée |
 | NC-2 | Anorexie mentale | Nutryelt 1 ampoule 10ml/jour ; Cernevit 1 ampoule 5ml/jour | aucune | [10] [13] | Validée |
-| NC-3 | EER continue, avec ou sans anorexie | Nutryelt 2 ampoules 10ml/jour ; Cernevit 2 ampoules 5ml/jour | aucune | [10] [5], plus [13] avec l'anorexie | Validée ; libellé « /jour » à appliquer (6.3) |
-| C-3 | EER continue, avec ou sans anorexie | Vit. C, sans dose | 250 mg/jour maximum ; incluse dans le Cernevit | aucune | À valider |
+| NC-3 | EER continue | Nutryelt 2 ampoules 10ml/jour ; Cernevit 2 ampoules 5ml/jour | aucune | [10] [5] | Validée ; libellé « /jour » à appliquer (6.3) |
+| C-3 | EER continue | Vit. C, sans dose | 250 mg/jour maximum ; incluse dans le Cernevit | aucune | À valider |
 
 #### Vitamine B6, vitamine B9 et zinc
 
@@ -176,7 +169,6 @@ l'Alvityl.
 | B9-2 | Anorexie mentale | Vit. B9 25 mg/jour | en IV ; pendant les 3 premiers jours | [9] | Validée |
 | ZN-1 | Cirrhose | Zinc 15 mg/jour | en IV ; seulement si encéphalopathie hépatique, carence ou infection du liquide d'ascite | [18] [19] [20] | Validée |
 | ZN-2 | Anorexie mentale | Zinc 10 mg/jour | en IV | [12] [21] | Validée |
-| ZN-3 | Anorexie mentale + Cirrhose | Zinc 15 mg/jour | en IV | [12] [21] [18] [19] [20] | En attente : 10 mg/jour, et 15 mg/jour seulement sous condition ? |
 
 ### 6.3 Libellés
 
@@ -198,19 +190,15 @@ clinique.
 
 ## 8. En attente
 
-1. **B1-9 à B1-11 :** mentions affichées avec EER continue + Dénutrition-SRI, OH ou Anorexie mentale. Soit les mentions
-   de la pathologie associée, sans « 100 mg/jour à partir du 5ème jour », soit aucune mention.
+1. **B1-9 et B1-10 :** mentions affichées avec EER continue + Dénutrition-SRI ou OH. Soit les mentions de la pathologie
+   associée, sans « 100 mg/jour à partir du 5ème jour », soit aucune mention.
 2. **Vit. B1 sous OH :** la mention « majorer à 1g/jour pendant 10 jours en cas de dénutrition-SRI » est à revoir
    (B1-4). Avec Dénutrition-SRI + OH (B1-7), la case réponse porte « ~~OK~~ non », et la question sur 1 g/jour « non,
-   à confirmer ». Avec Anorexie mentale + OH (B1-6), « 1 g ? à rediscuter », et « ne pas cumuler » est accolé aux
-   mentions.
-3. **AL-5 :** avec EER continue et Anorexie mentale en entérale, faut-il 2 ampoules de Nutryelt et de Cernevit ?
-4. **AL-4 :** un « non » isolé figure près de la question sur la compatibilité des mentions, alors que le cas est validé.
-5. **ZN-3 :** le cas est validé dans le tableau, mais la question répond « non voulu, oui pour 10 et 15 » : 10 mg/jour,
-   et 15 mg/jour seulement en cas d'encéphalopathie hépatique, de carence ou d'infection du liquide d'ascite ?
-6. **Références manquantes** (Vit. B1, B6 et C sous EER continue, Vit. K sous anorexie) : traitées par la refonte des
+   à confirmer ».
+3. **AL-4 :** un « non » isolé figure près de la question sur la compatibilité des mentions, alors que le cas est validé.
+4. **Références manquantes** (Vit. B1, B6 et C sous EER continue, Vit. K sous anorexie) : traitées par la refonte des
    références que mène l'équipe.
-7. **Règles « À valider »** des sections 1 à 5, et questions ouvertes de la refonte des débits cibles (section 7 de sa
+5. **Règles « À valider »** des sections 1 à 5, et questions ouvertes de la refonte des débits cibles (section 7 de sa
    spécification).
 
 ## 9. Historique des validations
@@ -220,6 +208,7 @@ clinique.
 | 2026-10-04 au 2026-10-13 | Retours de l'équipe sur la refonte des débits cibles ([#42](https://github.com/recos-diet/recos-diet/issues/42)) | P-4, P-5, DC-4 à DC-8 |
 | 2026-10-28 | Questionnaire sur les micronutriments du 2026-10-27, rempli à la main par l'équipe | PA-2, PA-3, section 6 |
 | 2026-12-13 | Demande de l'équipe relayée par [#167](https://github.com/recos-diet/recos-diet/issues/167) : retour au produit par défaut quand une restriction disparaît | PR-5 |
+| 2026-12-13 | Demande de l'équipe relayée par [#168](https://github.com/recos-diet/recos-diet/issues/168) : l'anorexie mentale exclut les autres pathologies | PA-2, PA-3 ; retrait des cas de micronutriments associant l'anorexie à une autre pathologie |
 
 ## Annexe : références citées
 
