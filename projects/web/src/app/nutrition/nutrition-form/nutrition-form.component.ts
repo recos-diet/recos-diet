@@ -26,9 +26,10 @@ import {
 } from '@angular/material/expansion';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatSelect, MatOption} from '@angular/material/select';
+import {MatSelect, MatOption, MatSelectTrigger} from '@angular/material/select';
 import {ProductWarningsComponent} from './warnings/product-warnings.component';
 import {AsyncPipe} from '@angular/common';
+import {ProductIndicationsComponent} from '../product-indications/product-indications.component';
 
 
 @Component({
@@ -45,6 +46,8 @@ import {AsyncPipe} from '@angular/common';
     MatLabel,
     MatSelect,
     MatOption,
+    MatSelectTrigger,
+    ProductIndicationsComponent,
     ProductWarningsComponent,
     AsyncPipe
   ]

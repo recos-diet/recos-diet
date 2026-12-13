@@ -13,3 +13,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+/* Wide enough for the longest product name, Nutrison Protein Plus Energy Multi Fibre. */
+.nutrition-field {
+  width: 22em;
+}
+
+/* On a phone (Handset breakpoint of the CDK), the panel takes the width of its content: 22em would push it off the screen. */
+@media (max-width: 599.98px) {
+  .nutrition-field {
+    width: 100%;
+  }
+}

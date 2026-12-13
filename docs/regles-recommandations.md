@@ -52,14 +52,33 @@ dans les JSON, écrits à l'identique.
 | PR-3 | Avec EER continue et Obésité ensemble, seuls les produits compatibles avec cette association sont proposés. | À valider |
 | PR-4 | Les produits sont présentés dans un ordre fixé par l'équipe, le même dans la liste déroulante et sur la page Produits. Entérale : Nutrison Protein Plus Energy, Nutrison Protein Plus Energy Multi Fibre, Sondalis Energy, Sondalis Energy Fibre, Sondalis HP 2kcal, Sondalis HP 2kcal Fibre, Nutrison Protein intense, Sondalis T Energy, Peptamen HN, Peptisorb, Sondalis Junior Standard. Parentérale : Réanutriflex Omega N8, SMOFKABIVEN E ([#163](https://github.com/recos-diet/recos-diet/issues/163), à ajouter), SMOFKABIVEN PROTEINE N10, Mednutriflex Omega N5E, Olimel N7E, Olimel N9, Periolimel N4E. C'est l'ordre de `products.json`. Le premier de chaque type est le produit par défaut : Nutrison Protein Plus Energy en entérale, Réanutriflex Omega N8 en parentérale. | Validée |
 | PR-5 | Quand une restriction de produits disparaît (Anorexie mentale décochée, EER continue et Obésité qui ne sont plus cochées ensemble), le produit par défaut du type de nutrition est choisi : aucune autre restriction ne reste, l'anorexie excluant les autres pathologies (PA-3) ; le dernier produit choisi pour chaque type est oublié, et chaque type repart de son produit par défaut ([#167](https://github.com/recos-diet/recos-diet/issues/167)). Sinon, quand le produit choisi n'est plus proposé : après un changement de type de nutrition, le dernier produit choisi pour ce type, sinon le premier produit proposé (le produit par défaut s'il est compatible) ; quand l'anorexie ou EER continue + Obésité apparaît, le premier produit compatible. Si aucun produit n'est compatible, le produit choisi reste. | Validée |
+| PR-6 | Certains produits portent des indications, mentions courtes qui aident le médecin à choisir (tableau ci-dessous). Elles s'affichent à la suite du nom, plus petites, en italique et en bleu, dans la liste déroulante et sur la page Produits ([#166](https://github.com/recos-diet/recos-diet/issues/166)). Le nom du produit n'est que son nom commercial. | Validée |
 
-Produits compatibles aujourd'hui (`products.json`, qui porte aussi la densité énergétique, la teneur protéique et les
-indications de chaque produit) :
+Produits compatibles aujourd'hui (`products.json`, qui porte aussi la densité énergétique, la teneur protéique, les
+indications et la description de chaque produit) :
 
 | Nutrition | Compatibles avec l'anorexie | Compatibles avec EER continue + Obésité |
 |---|---|---|
 | Entérale | Sondalis Junior Standard | Nutrison Protein intense |
-| Parentérale | Mednutriflex Omega N5E (USC), Periolimel N4E | SMOFKABIVEN PROTEINE N10 (Réa) |
+| Parentérale | Mednutriflex Omega N5E, Periolimel N4E | SMOFKABIVEN PROTEINE N10 |
+
+Indications (PR-6) ; les produits absents n'en ont pas :
+
+| Nutrition | Produit | Indications |
+|---|---|---|
+| Entérale | Sondalis HP 2kcal | concentré |
+| Entérale | Sondalis HP 2kcal Fibre | concentré |
+| Entérale | Sondalis T Energy | diarrhées non infectieuses |
+| Entérale | Peptamen HN | malabsorption |
+| Entérale | Peptisorb | hypolipidique |
+| Entérale | Sondalis Junior Standard | anorexie mentale |
+| Parentérale | Réanutriflex Omega N8 | Réa, sans électrolyte |
+| Parentérale | SMOFKABIVEN E ([#163](https://github.com/recos-diet/recos-diet/issues/163), à ajouter) | sans électrolyte |
+| Parentérale | SMOFKABIVEN PROTEINE N10 | Réa, CVVH |
+| Parentérale | Mednutriflex Omega N5E | USC |
+| Parentérale | Olimel N7E | USC |
+| Parentérale | Olimel N9 | sans électrolyte |
+| Parentérale | Periolimel N4E | VVP, Midline |
 
 ## 4. Débits cibles
 
@@ -187,6 +206,7 @@ clinique.
 | D-1 | Les noms de pathologie et de type de nutrition s'écrivent dans les JSON exactement comme dans le domaine (`Pathology`, `NutritionType`). | Aucun |
 | D-2 | Un micronutriment porte le même nom dans toutes ses recommandations et dans les exclusions, sans espace en début ni en fin : la fusion compare les noms à l'identique ([#46](https://github.com/recos-diet/recos-diet/issues/46)). Aujourd'hui « Vit. B1 » et « Vit. K » s'écrivent avec une espace finale dans les recommandations qui remplacent la générale (MN-5). | À ajouter à `recos-data.spec.ts`, avec #46 |
 | D-3 | Une recommandation n'utilise que les clés connues, et ne retire que des mentions présentes dans le même fichier. | `recos-data.spec.ts` |
+| D-4 | Le nom d'un produit, qui l'identifie, n'est que son nom commercial, sans mention entre parenthèses : ses indications vont dans `indications` (PR-6), une liste éventuellement vide. | `products-data.spec.ts` |
 
 ## 8. En attente
 
@@ -209,6 +229,7 @@ clinique.
 | 2026-10-28 | Questionnaire sur les micronutriments du 2026-10-27, rempli à la main par l'équipe | PA-2, PA-3, section 6 |
 | 2026-12-13 | Demande de l'équipe relayée par [#167](https://github.com/recos-diet/recos-diet/issues/167) : retour au produit par défaut quand une restriction disparaît | PR-5 |
 | 2026-12-13 | Demande de l'équipe relayée par [#168](https://github.com/recos-diet/recos-diet/issues/168) : l'anorexie mentale exclut les autres pathologies | PA-2, PA-3 ; retrait des cas de micronutriments associant l'anorexie à une autre pathologie |
+| 2026-12-13 | Demande de l'équipe relayée par [#166](https://github.com/recos-diet/recos-diet/issues/166) : indications des produits | PR-6 |
 
 ## Annexe : références citées
 

@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
-import {NutritionInfo} from './products';
+import {NutritionInfo, ProductInfo} from './products';
 
 export class AvailableProductsEvent {
 
-  constructor(public readonly availableProducts: string[]) {
+  constructor(public readonly availableProducts: ProductInfo[]) {
   }
 
 }

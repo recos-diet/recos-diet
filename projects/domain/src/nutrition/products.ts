@@ -36,7 +36,14 @@ export type ProductNutritionRepository =
   | ProductNutritionRead
 
 export interface ProductInfo {
+  /**
+   * The trade name alone: it identifies the product.
+   */
   name: string
+  /**
+   * Short mentions shown after the name to help choose the product, such as « Réa » or « sans électrolyte ».
+   */
+  indications: string[]
   nutritionType: NutritionType
   compatibleWithAnorexia: boolean
   compatibleWithEerObesity: boolean
@@ -44,7 +51,8 @@ export interface ProductInfo {
 
 export interface ProductDetail {
   name: string
-  indications: string
+  indications: string[]
+  description: string
   nutritionType: NutritionType
   nutritionInfo: NutritionInfo
 }
@@ -58,7 +66,7 @@ export interface ProductsRead {
 
   productInfo(name: string): ProductInfo
 
-  productIndications(name: string): string
+  productDescription(name: string): string
 }
 
 export type ProductsRepository =
@@ -131,7 +139,7 @@ export class Products {
       .filter(product => product.nutritionType === nutritionType)
       .filter(product => this.isAllowed(product));
     this.availableProducts = products;
-    this.events.publish(new AvailableProductsEvent(products.map(product => product.name)));
+    this.events.publish(new AvailableProductsEvent(products));
   }
 
   private isAllowed(product: ProductInfo): boolean {
@@ -202,7 +210,8 @@ export class Products {
     return {
       name: product.name,
       nutritionType: product.nutritionType,
-      indications: this.repository.productIndications(product.name),
+      indications: product.indications,
+      description: this.repository.productDescription(product.name),
       nutritionInfo: this.productNutritionRepository.productNutritionInfo(product.name)
     };
   }

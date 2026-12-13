@@ -22,17 +22,23 @@ describe('MemoryProductsRepository', () => {
   const repository = new MemoryProductsRepository({
     products: [{
       name: 'Peptamen HN',
+      indications: ['malabsorption'],
       nutritionType: NutritionType.ENTERALE,
+      description: 'Nutrition semi-élémentaire',
       compatibleWithAnorexia: false,
       compatibleWithEerObesity: false,
       kcalPerLiter: 1330,
-      proteinsGramsPerLiter: 66,
-      indications: ''
+      proteinsGramsPerLiter: 66
     }]
   });
 
   it('should find a product by name', () => {
     expect(repository.productInfo('Peptamen HN').name).toBe('Peptamen HN');
+  });
+
+  it('should read the indications and the description of a product', () => {
+    expect(repository.productInfo('Peptamen HN').indications).toEqual(['malabsorption']);
+    expect(repository.productDescription('Peptamen HN')).toBe('Nutrition semi-élémentaire');
   });
 
   it('should reject an unknown product', () => {

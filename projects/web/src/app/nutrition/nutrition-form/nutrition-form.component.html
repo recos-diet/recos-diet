@@ -23,7 +23,7 @@
   </mat-expansion-panel-header>
   <form>
     <p>
-      <mat-form-field>
+      <mat-form-field class="nutrition-field">
         <mat-label>Type</mat-label>
         <mat-select [value]="selectedNutritionType$ | async" #nutritionSelect
                     (selectionChange)="selectNutritionType($event.value)">
@@ -33,11 +33,17 @@
       </mat-form-field>
     </p>
     <p>
-      <mat-form-field>
+      <mat-form-field class="nutrition-field">
         <mat-label>Produit</mat-label>
-        <mat-select [value]="selectedProduct$ | async" (selectionChange)="selectProduct($event.value)">
-          @for (product of availableProduct$ | async; track product) {
-            <mat-option [value]="product">{{product}}</mat-option>
+        <mat-select [value]="selectedProduct$ | async" (selectionChange)="selectProduct($event.value)"
+                    [panelWidth]="null">
+          <!-- The name alone once selected: the indications matter in the open list. -->
+          <mat-select-trigger>{{selectedProduct$ | async}}</mat-select-trigger>
+          @for (product of availableProduct$ | async; track product.name) {
+            <mat-option [value]="product.name">
+              {{product.name}}
+              <app-product-indications [indications]="product.indications"></app-product-indications>
+            </mat-option>
           }
         </mat-select>
       </mat-form-field>
