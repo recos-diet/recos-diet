@@ -16,7 +16,7 @@
 
 import {Patient} from './patient';
 import {DomainEventBus} from '../domain.events';
-import {PatientInfoUpdatedEvent} from './patient.events';
+import {NewPatientEvent, PatientInfoUpdatedEvent} from './patient.events';
 import {EventsCaptor} from '../shared.spec';
 import {InMemoryDomainEventBus} from '../in-memory-domain-event-bus';
 
@@ -130,6 +130,28 @@ describe('Patient', () => {
     expect(patientInfo.weightKg).toBe(96);
     expect(patientInfo.bmi).toBeCloseTo(39.96, 2);
     expect(patientInfo.adjustedWeightKg).toBeCloseTo(69.05, 2);
+  });
+
+  it('should return to the opening size for a new patient', () => {
+    patient.updateSize({heightCm: 155, weightKg: 96});
+
+    patient.newPatient();
+
+    expect(patient.heightCm).toBe(170);
+    expect(patient.weightKg).toBe(70);
+    expect(patient.bmi).toBeCloseTo(24.22, 2);
+    expect(patient.adjustedWeightKg).toBe(70);
+    eventsCaptor.expectEventsCount(2);
+    expect(eventsCaptor.raisedEvents[1].patient.weightKg).toBe(70);
+  });
+
+  it('should publish a new patient event', () => {
+    const newPatientCaptor = new EventsCaptor(NewPatientEvent, events);
+
+    patient.newPatient();
+
+    newPatientCaptor.expectEventsCount(1);
+    newPatientCaptor.close();
   });
 
   describe('invalid size', () => {

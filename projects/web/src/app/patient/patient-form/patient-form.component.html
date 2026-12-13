@@ -24,7 +24,7 @@
     </mat-panel-description>
   </mat-expansion-panel-header>
 
-  <form>
+  <form #patientForm="ngForm">
     <p>
       <mat-form-field>
         <mat-label>Taille (cm)</mat-label>
@@ -78,5 +78,13 @@
     </p>
 
   </form>
+
+  <mat-action-row>
+    <button matButton="outlined" type="button" (click)="newPatient(patientForm)"
+            matTooltip="Efface les saisies du patient courant : taille et poids par défaut, aucune pathologie, nutrition entérale et son produit par défaut">
+
+      <fa-icon [icon]="faEraser" aria-hidden="true"></fa-icon>&nbsp;Nouveau patient
+    </button>
+  </mat-action-row>
 
 </mat-expansion-panel>

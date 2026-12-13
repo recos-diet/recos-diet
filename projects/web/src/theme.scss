@@ -42,6 +42,7 @@ $theme: mat.m2-define-light-theme((
 @include mat.list-theme($theme);
 @include mat.select-theme($theme);
 @include mat.sidenav-theme($theme);
+@include mat.tooltip-theme($theme);
 
 // The side menu (app.component.html): its entries in the primary color, the open page as a solid block of it. Hover
 // tints an entry with 12 % of the primary color, keyboard focus adds an outline. The M2 list theme leaves the active

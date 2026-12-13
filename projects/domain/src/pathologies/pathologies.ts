@@ -17,7 +17,7 @@
 import {DomainEventBus} from '../domain.events';
 import {PatientInfo} from '../patient/patient';
 import {SelectablePathologiesUpdatedEvent, SelectedPathologiesEvent} from './pathologies.event';
-import {PatientInfoUpdatedEvent} from '../patient/patient.events';
+import {NewPatientEvent, PatientInfoUpdatedEvent} from '../patient/patient.events';
 import {Pathology} from './pathologies.data';
 
 /**
@@ -26,6 +26,7 @@ import {Pathology} from './pathologies.data';
  * - anorexia can only be selected below a BMI of 18, and is unselected when the BMI reaches it (PA-2);
  * - anorexia excludes every other pathology: selecting it unselects them, and they cannot be selected while it is
  *   (PA-3). Unselecting it restores nothing.
+ * A new patient (P-6) has no pathology but obesity, which still follows the BMI.
  */
 export class Pathologies {
 
@@ -41,10 +42,14 @@ export class Pathologies {
 
   private anorexiaAllowed = true;
 
+  private patientIsObese = false;
+
   constructor(private events: DomainEventBus) {
     this.selectablePathologies = this.computeSelectablePathologies();
     this.events.subscribe(PatientInfoUpdatedEvent,
       evt => this.updatePatientInfo(evt.patient));
+    this.events.subscribe(NewPatientEvent,
+      () => this.selectNewPatientPathologies());
   }
 
   /**
@@ -86,9 +91,22 @@ export class Pathologies {
    */
   private updatePatientInfo(patient: PatientInfo) {
     this.anorexiaAllowed = patient.bmi < Pathologies.ANOREXIA_EXCLUDED_BMI;
-    const pathologies = this.allowedSelection(Pathologies.hasObesity(patient) ?
+    this.patientIsObese = Pathologies.hasObesity(patient);
+    const pathologies = this.allowedSelection(this.patientIsObese ?
       this.selectionWithObesity() :
       this.selectedPathologies.filter(pathology => pathology !== Pathology.OBESITE));
+    this.updateSelection(pathologies);
+  }
+
+  /**
+   * Keeps obesity if the BMI known so far calls for it: the new patient may come before or after the patient
+   * update that goes with it.
+   */
+  private selectNewPatientPathologies() {
+    this.updateSelection(this.patientIsObese ? [Pathology.OBESITE] : []);
+  }
+
+  private updateSelection(pathologies: Pathology[]) {
     if (Pathologies.differ(pathologies, this.selectedPathologies)) {
       this.publishSelection(pathologies);
     }

@@ -107,6 +107,9 @@ other directly; they communicate exclusively via events.
   anorexia / EER+obesity compatibility and re-selects if needed) → `SelectedProductNutritionInfoEvent` →
   `DailyTargetFlows` → `DailyTargetFlowsUpdatedEvent`. `Micronutriments` and `Warnings` also listen to the
   pathology and nutrition-type events.
+- `Patient.newPatient()` (the « Nouveau patient » button, rule P-6) publishes `NewPatientEvent`: Patient, Pathologies,
+  Nutrition and Products each return to their opening state, in any order, and publish their usual events for the
+  views. A sub-domain that holds a new user input (the target-flows phase of #42, for example) subscribes to it too.
 - Anything the web app needs must be exported from `public-api.ts`; that file is what the `@recos-diet/domain`
   alias resolves to.
 

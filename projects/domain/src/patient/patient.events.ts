@@ -20,3 +20,9 @@ export class PatientInfoUpdatedEvent {
   constructor(public readonly patient: PatientInfo) {
   }
 }
+
+/**
+ * A new patient replaces the current one: every sub-domain returns to its opening state.
+ */
+export class NewPatientEvent {
+}

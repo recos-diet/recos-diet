@@ -16,7 +16,9 @@
 
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MATERIAL_ANIMATIONS} from '@angular/material/core';
-import {Bibliography, Patient} from '@recos-diet/domain';
+import {MatTooltip} from '@angular/material/tooltip';
+import {By} from '@angular/platform-browser';
+import {Bibliography, InMemoryDomainEventBus, Patient} from '@recos-diet/domain';
 import {DomainService} from '../../domain.service';
 import {PatientFormComponent} from './patient-form.component';
 
@@ -25,7 +27,7 @@ describe('PatientFormComponent', () => {
   let patient: Patient;
 
   beforeEach(async () => {
-    patient = new Patient({publish: () => undefined, subscribe: () => ({unsubscribe: () => undefined})});
+    patient = new Patient(new InMemoryDomainEventBus());
     await TestBed.configureTestingModule({
       imports: [PatientFormComponent],
       providers: [
@@ -74,6 +76,50 @@ describe('PatientFormComponent', () => {
       expect(patient.weightKg).toBe(70);
       expect(errors()).toEqual([param.message]);
       expect(fixture.nativeElement.querySelector('mat-panel-description').textContent).not.toContain('NaN');
+    });
+  });
+
+  describe('new patient', () => {
+
+    async function clickNewPatient(): Promise<void> {
+      const button: HTMLButtonElement = fixture.nativeElement.querySelector('mat-action-row button');
+      expect(button.textContent).toContain('Nouveau patient');
+      button.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+
+    const inputValue = (name: string) =>
+      (fixture.nativeElement.querySelector(`input[name=${name}]`) as HTMLInputElement).value;
+
+    it('should restore the opening size', async () => {
+      await type('height', '180');
+      await type('weight', '82.5');
+
+      await clickNewPatient();
+
+      expect(patient.heightCm).toBe(170);
+      expect(patient.weightKg).toBe(70);
+      expect(inputValue('height')).toBe('170');
+      expect(inputValue('weight')).toBe('70');
+      expect(fixture.nativeElement.querySelector('mat-panel-description').textContent).toContain('170cm/70kg');
+    });
+
+    it('should explain what the button does in a tooltip', () => {
+      const tooltip = fixture.debugElement.query(By.directive(MatTooltip)).injector.get(MatTooltip);
+
+      expect(tooltip.message).toContain('Efface les saisies du patient courant');
+    });
+
+    it('should clear an invalid entry and its error', async () => {
+      await type('height', '17');
+      expect(errors()).toEqual(['Taille attendue entre 100 et 300 cm']);
+
+      await clickNewPatient();
+
+      expect(inputValue('height')).toBe('170');
+      expect(errors()).toEqual([]);
     });
   });
 });

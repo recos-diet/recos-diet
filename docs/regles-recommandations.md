@@ -30,6 +30,7 @@ Les numéros entre crochets sont ceux de la page Bibliographie de l'application 
 | P-3 | IMC = poids (kg) / taille (m)². | À valider |
 | P-4 | Poids ajusté : si l'IMC dépasse 25, poids idéal + 0,25 × (poids − poids idéal), avec poids idéal = 25 × taille (m)² ; sinon, poids réel. Il ne s'affiche que s'il est inférieur au poids réel, les deux arrondis au dixième. Il cite aujourd'hui [2] et [23] ; source à citer : [#136](https://github.com/recos-diet/recos-diet/issues/136). | Validée |
 | P-5 | Les cibles par kilo (kcal/kg/j, g/kg/j) se calculent sur le poids ajusté. | Validée |
+| P-6 | Le bouton « Nouveau patient » du panneau Patient remet le site dans son état d'ouverture : la taille et le poids de P-2, aucune pathologie (Obésité suit l'IMC, PA-1), la nutrition entérale (PR-1) et son produit par défaut (PR-4). Le dernier produit choisi pour chaque type est oublié, comme en PR-5 ([#171](https://github.com/recos-diet/recos-diet/issues/171)). | Validée |
 
 ## 2. Sélection des pathologies
 
@@ -230,6 +231,7 @@ clinique.
 | 2026-12-13 | Demande de l'équipe relayée par [#167](https://github.com/recos-diet/recos-diet/issues/167) : retour au produit par défaut quand une restriction disparaît | PR-5 |
 | 2026-12-13 | Demande de l'équipe relayée par [#168](https://github.com/recos-diet/recos-diet/issues/168) : l'anorexie mentale exclut les autres pathologies | PA-2, PA-3 ; retrait des cas de micronutriments associant l'anorexie à une autre pathologie |
 | 2026-12-13 | Demande de l'équipe relayée par [#166](https://github.com/recos-diet/recos-diet/issues/166) : indications des produits | PR-6 |
+| 2026-12-13 | Demande de l'équipe relayée par [#171](https://github.com/recos-diet/recos-diet/issues/171) : bouton « Nouveau patient » | P-6 |
 
 ## Annexe : références citées
 

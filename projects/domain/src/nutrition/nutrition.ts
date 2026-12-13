@@ -16,6 +16,7 @@
 
 import {DomainEventBus} from '../domain.events';
 import {SelectedNutritionTypeEvent} from './nutrition.events';
+import {NewPatientEvent} from '../patient/patient.events';
 
 
 export enum NutritionType {
@@ -31,6 +32,7 @@ export class Nutrition {
 
   constructor(private events: DomainEventBus) {
     this.selectNutritionType(DEFAULT_NUTRITION_TYPE)
+    this.events.subscribe(NewPatientEvent, () => this.selectNutritionType(DEFAULT_NUTRITION_TYPE));
   }
 
   getSelectedNutritionType() {

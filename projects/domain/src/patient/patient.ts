@@ -15,7 +15,7 @@
  */
 
 import {DomainEventBus} from '../domain.events';
-import {PatientInfoUpdatedEvent} from './patient.events';
+import {NewPatientEvent, PatientInfoUpdatedEvent} from './patient.events';
 
 export interface PatientSize {
 
@@ -49,6 +49,15 @@ export class Patient implements PatientInfo {
 
   constructor(private events: DomainEventBus) {
     this.updateSize(defaultPatientSize);
+    this.events.subscribe(NewPatientEvent, () => this.updateSize(defaultPatientSize));
+  }
+
+  /**
+   * Replaces the current patient with a new one: the patient, the pathologies, the nutrition type and the product
+   * return to their opening state (rule P-6).
+   */
+  newPatient() {
+    this.events.publish(new NewPatientEvent());
   }
 
   /**
