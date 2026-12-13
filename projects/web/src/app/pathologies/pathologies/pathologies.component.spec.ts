@@ -27,7 +27,7 @@ import {PathologiesComponent} from './pathologies.component';
 
 const OBESITY_REASON = 'Cochée automatiquement à partir d\'un IMC de 30.';
 const ANOREXIA_REASON = 'Ne peut être cochée que si l\'IMC est inférieur à 18.';
-const EXCLUDED_BY_ANOREXIA_REASON = 'Anorexie mentale exclut les autres pathologies : décochez-la pour cocher celle-ci.';
+const EXCLUDED_BY_ANOREXIA_REASON = 'L\'anorexie mentale exclut les autres pathologies.';
 
 describe('PathologiesComponent', () => {
   let fixture: ComponentFixture<PathologiesComponent>;

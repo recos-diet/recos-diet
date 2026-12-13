@@ -86,7 +86,7 @@ export class PathologiesComponent {
       case Pathology.ANOREXIE_MENTALE:
         return `Ne peut être cochée que si l'IMC est inférieur à ${Pathologies.ANOREXIA_EXCLUDED_BMI}.`;
       default:
-        return `${Pathology.ANOREXIE_MENTALE} exclut les autres pathologies : décochez-la pour cocher celle-ci.`;
+        return 'L\'anorexie mentale exclut les autres pathologies.';
     }
   }
   isObesity(pathology: Pathology) {
