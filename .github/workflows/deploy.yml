@@ -1,9 +1,10 @@
 name: Deploy
 
 # Uploads a build artifact to an environment over SFTP, with an lftp mirror.
+# The SFTP user of each environment is confined to the root of its site: the mirror targets the directory it lands in
+# (`.`), and deletes there whatever the build no longer has.
 # Settings of each GitHub environment (staging, production):
 #   secrets   SFTP_HOST, SFTP_USERNAME, SFTP_PASSWORD
-#   variable  SFTP_DEST (remote directory)
 #   variable  SFTP_KNOWN_HOSTS, optional, may be set on the repository: `ssh-keyscan <host>` output, which pins the
 #             server key. Without it, the key is trusted on first use at every run.
 on:
@@ -37,14 +38,13 @@ jobs:
       SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
       # read by `open --env-password`: the password never appears on the lftp command line
       LFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
-      SFTP_DEST: ${{ vars.SFTP_DEST }}
       SFTP_KNOWN_HOSTS: ${{ vars.SFTP_KNOWN_HOSTS }}
       LFTP_SETTINGS: 'set net:timeout 5; set net:max-retries 2; set net:reconnect-interval-base 5;'
     steps:
       - name: Check the environment settings
         run: |
           missing=0
-          for name in SFTP_HOST SFTP_USERNAME LFTP_PASSWORD SFTP_DEST; do
+          for name in SFTP_HOST SFTP_USERNAME LFTP_PASSWORD; do
             if [ -z "${!name}" ]; then
               echo "::error::${name/LFTP_PASSWORD/SFTP_PASSWORD} is not set on the ${{ inputs.environment }} environment"
               missing=1
@@ -74,7 +74,7 @@ jobs:
 
       - name: Back up the deployed site
         if: inputs.backup
-        run: lftp -c "$LFTP_SETTINGS open --env-password -u \"$SFTP_USERNAME\" \"sftp://$SFTP_HOST\"; mirror -vp \"$SFTP_DEST\" backup; bye"
+        run: lftp -c "$LFTP_SETTINGS open --env-password -u \"$SFTP_USERNAME\" \"sftp://$SFTP_HOST\"; mirror -vp . backup; bye"
 
       - name: Keep the backup
         if: inputs.backup
@@ -87,6 +87,6 @@ jobs:
           retention-days: 30
 
       # -R upload, -e delete what the build no longer has, -n newer files only, -v verbose, -p keep the server
-      # permissions
+      # permissions. The `.` target is required: without a target, lftp would upload into a `web` subdirectory.
       - name: Deploy
-        run: lftp -c "$LFTP_SETTINGS open --env-password -u \"$SFTP_USERNAME\" \"sftp://$SFTP_HOST\"; mirror -Renvp dist/web/ \"$SFTP_DEST\"; bye"
+        run: lftp -c "$LFTP_SETTINGS open --env-password -u \"$SFTP_USERNAME\" \"sftp://$SFTP_HOST\"; mirror -Renvp dist/web/ .; bye"

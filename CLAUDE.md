@@ -206,9 +206,10 @@ Actions (`.github/workflows/`):
   The release-please README says no workflow runs on such pull requests: no longer true. Release-please needs the
   repository setting *Allow GitHub Actions to create and approve pull requests* (Settings → Actions → General).
 - `deploy.yml` (reusable): lftp mirror of the build over SFTP. The `staging` and `production` environments hold the
-  `SFTP_HOST`/`SFTP_USERNAME`/`SFTP_PASSWORD` secrets and the `SFTP_DEST` variable, and only accept deployments from
-  `master`; production is backed up as a run artifact (30 days) before each deploy. `.htaccess` in the build output
-  provides the SPA rewrite.
+  `SFTP_HOST`/`SFTP_USERNAME`/`SFTP_PASSWORD` secrets and only accept deployments from `master`. Each SFTP user is
+  confined to the root of its site and cannot reach the other one: the mirror targets the directory it lands in (`.`)
+  and deletes there whatever the build no longer has. Production is backed up as a run artifact (30 days) before each
+  deploy. `.htaccess` in the build output provides the SPA rewrite.
 - `lint-review.yml`: on pull requests only, `reviewdog/action-eslint` runs `eslint` (not `ng lint`) on
   `projects/*/src` and posts its findings on the lines the pull request adds or changes as review comments. Never
   blocking, the Lint job of `verify.yml` stays the gate. It is a separate workflow because it needs
