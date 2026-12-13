@@ -169,6 +169,12 @@ The domain enums are **serialized display strings** and are used verbatim as key
 (`Pathology.DENUTRITION_SRI = 'Dénutrition-SRI'`, `NutritionType.PARENTERALE = 'Parentérale'`). Renaming an enum
 value silently breaks data matching; change both sides together.
 
+`docs/regles-recommandations.md` is the reference for the rules (patient, pathologies, products, target flows,
+warnings, micronutriments), each with its status (validated, to apply, to validate, pending): a gap between it and
+the domain or the JSON is a bug. A rule change is validated by the dietetics team first, then lands in that file in
+the same pull request as the data, code and tests that apply it. Its expected micronutriment results are the cases
+the non-regression tests check.
+
 ## Versioning, release and deploy
 
 The repository is https://github.com/recos-diet/recos-diet (moved from GitLab on 2026-10-14). CI runs on GitHub
