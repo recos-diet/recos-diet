@@ -1,17 +1,22 @@
-# Débits cibles par phase — spécification métier (en cours)
+# Débits cibles par phase — spécification métier (validée le 2026-12-13)
 
-Document de travail pour la refonte de la carte « Débits cibles » (issue GitLab
-[#42](https://gitlab.com/ydisanto/recos-diet/-/issues/42), branche `feat/target_flows`).
+Document de travail pour la refonte de la carte « Débits cibles » (issue
+[#42](https://github.com/recos-diet/recos-diet/issues/42), branche `feat/target_flows`).
 Il consigne le besoin exprimé par l'équipe diététique du CHU de Toulouse le temps de terminer la
-feature. Une fois la feature livrée, les règles figées ici doivent vivre dans le code (spec
+feature. L'équipe a validé la maquette version 12 le 2026-12-13. Les règles qui en découlent sont
+inscrites dans [docs/regles-recommandations.md](https://github.com/recos-diet/recos-diet/blob/master/docs/regles-recommandations.md), section 4 : ce
+document fait foi. Une fois la feature livrée, les règles figées ici doivent vivre dans le code (spec
 `daily-target-flows.spec.ts`) et dans les données (`assets/*.json`) ; ce document pourra alors être
 réduit à un historique de décision ou supprimé.
 
 Fichiers associés :
 
-- [maquettes.html](maquettes.html) — maquette interactive à montrer à l'équipe (s'ouvre dans un
-  navigateur, sans serveur ni connexion). HTML, CSS et JavaScript natifs, sans dépendance : elle
-  n'a pas à suivre les versions d'Angular de l'application.
+- [maquettes.html](maquettes.html) — maquette interactive validée (s'ouvre dans un navigateur, sans
+  serveur ni connexion). HTML, CSS et JavaScript natifs, sans dépendance : elle n'a pas à suivre
+  les versions d'Angular de l'application.
+- [retours-2026-10-13.txt](retours-2026-10-13.txt) et
+  [transcript-vocal-2026-10-26.txt](transcript-vocal-2026-10-26.txt) — retours de l'équipe sur les
+  maquettes.
 - [Note d'audit ARCH-1](../pistes-amelioration-2026-10-03.md) — constat de départ (paliers 10/30
   modifiés sans trace, bandeau `flows-strip` désynchronisé, absence de spec).
 
@@ -30,6 +35,7 @@ Fichiers associés :
 | 2026-11-25 | Retours sur la maquette version 9 : phase 1 renommée « Défaillance(s) stabilisée(s) » ; nombres affichés sans zéro final après la virgule (9 et non 9,0) ; « dont x kcal/kg/j non nutritionnelles » (les kilocalories) ; débit théorique retiré de l'affichage, seul le débit cible reste. |
 | 2026-12-06 | Retour sur la maquette version 10 : la valeur de la cible protéique de la phase (« ≤ 28 g/j ») était trop grosse face aux cibles énergétiques et aux bornes de la frise. Elle passe à la taille du texte, en gras, à la couleur de la phase, dans son encadré. |
 | 2026-12-13 | Retours sur la maquette version 11 : variante Glucosé 30 % (1200 kcal/L) ajoutée ; débit du glucosé saisi en mL/j (celui du propofol reste en mL/h) ; décocher un produit non nutritionnel vide son débit. |
+| 2026-12-13 | Maquette version 12 validée. Ses hypothèses deviennent des règles (§ 7) : alerte seulement avec des apports non nutritionnels et strictement au-dessus de la cible maximale, libellé de l'alerte, cas particulier 30, total et alerte de chaque palier sans sélection d'un palier, saisie incomplète non comptée, libellé « Réhabilitation ». Seule la bibliographie reste ouverte. |
 
 ## 1. Objectif
 
@@ -76,8 +82,8 @@ Règles transmises par l'équipe diététique :
 
 ## 3. Calcul
 
-Notations : `P` poids ajusté du patient (kg) — dans l'application il est égal au poids réel
-si IMC ≤ 25 (seuil à rétablir, cf. décision du 2026-10-13) —, `E` cible énergétique du palier (kcal/kg/j),
+Notations : `P` poids ajusté du patient (kg) — égal au poids réel si IMC ≤ 25 (décision du
+2026-10-13, appliquée depuis la version 2.4.0) —, `E` cible énergétique du palier (kcal/kg/j),
 `K` densité énergétique du produit (kcal/L), `G` teneur protéique du produit (g/L), `A` apports
 énergétiques non nutritionnels (kcal/j, § 4), qui n'entrent pas dans le débit, `C` cible maximale de
 la phase (kcal/kg/j, § 2).
@@ -93,11 +99,11 @@ la phase (kcal/kg/j, § 2).
    - énergie réelle totale `= V × K + A` (kcal/j) ; énergie par kg `= (V × K + A) / P` (kcal/kg/j) ;
    - protéines totales `= V × G` (g/j) ; protéines par kg `= V × G / P` (g/kg/j). Les apports non
      nutritionnels n'apportent pas de protéines.
-6. Alerte de dépassement, seulement si `A > 0` (hypothèse de la maquette, § 7) : énergie totale
+6. Alerte de dépassement, seulement si `A > 0` (validé avec la maquette, § 7) : énergie totale
    affichée `T = arrondi((V × K + A) / P)` au dixième ; si `T > C`, excès `T − C` (kcal/kg/j) et
    `V × K + A − C × P` (kcal/j). À `T = C`, pas d'alerte. Sans apport non nutritionnel, l'arrondi du
    débit peut à lui seul faire passer un palier au-dessus de `C` (palier 20 à 20,1 ; palier 25 à
-   25,2 dans l'exemple ci-dessous) : la maquette n'alerte pas dans ce cas.
+   25,2 dans l'exemple ci-dessous) : pas d'alerte dans ce cas.
 7. Bornes protéiques de la phase en g/j : `borne (g/kg/j) × P`.
 8. Statut protéique de chaque palier : dans la cible si les protéines réelles respectent les bornes
    de la phase, **sans marge de tolérance**. Phases 1 et 2 : pas de borne basse, un apport très bas
@@ -183,11 +189,15 @@ Règles transmises par l'équipe diététique :
   dépasse la cible maximale de la phase, avec la valeur de l'excès (décision du 2026-11-24, qui
   remplace le surplus et le taux de surplus de la version 8).
 
-Propositions de la maquette (version 9), à valider : apport de chaque produit en kcal/j sur sa
-ligne et total aussi en kcal/j ; choisir une variante de glucosé coche le produit ; un produit
-dont le débit manque ou est mal formé n'est pas compté et son champ est signalé ; la part non
-nutritionnelle est rappelée sous l'énergie réelle totale ; sans apport saisi, affichage inchangé
-(énergie réelle seule, pas d'alerte).
+Validé avec la maquette (version 12, 2026-12-13) :
+
+- Apport de chaque produit en kcal/j sur sa ligne ; total aussi en kcal/j.
+- Choisir une variante de glucosé coche le produit.
+- Un produit dont le débit manque ou est mal formé n'est pas compté, et son champ est signalé en
+  rouge dès qu'on y a saisi quelque chose ou qu'on l'a quitté.
+- La part non nutritionnelle est rappelée sous l'énergie réelle totale.
+- Sans apport saisi, l'affichage ne change pas : énergie réelle seule, pas d'alerte.
+- Les saisies restent en place quand la phase, le poids ou le produit changent.
 
 ## 5. Affichage
 
@@ -210,12 +220,10 @@ Nombres affichés sans zéro final après la virgule : 9 et non 9,0, 0,4 et non 
 - Chaque chevron porte, sous le nom de la phase, les bornes des recommandations (le repère des
   médecins) : énergie en kcal/kg/j **et** protéines en g/kg/j (variante 1, retenue le 2026-10-13).
   L'en-tête de la phase ne reprend donc la cible protéique qu'en g/j (le repère des diététiciens).
-- Téléphone (proposition de la maquette version 7) : trois chevrons avec noms et bornes ne tiennent
-  pas sur 375 px ; les phases non choisies se réduisent à leur numéro, la phase choisie prend la
-  place restante.
-- Anorexie mentale : le sélecteur ne présente que la phase 1.
-- Cas particulier coché : le chevron de la phase 3 affiche « Énergie 20 à 30 kcal/kg/j »
-  (proposition de la maquette version 9).
+- Téléphone : trois chevrons avec noms et bornes ne tiennent pas sur 375 px ; les phases non
+  choisies se réduisent à leur numéro, la phase choisie prend la place restante.
+- Anorexie mentale : le sélecteur ne présente que la phase 1, et un message l'explique.
+- Cas particulier coché : le chevron de la phase 3 affiche « Énergie 20 à 30 kcal/kg/j ».
 
 ### Contenu d'une phase (visuel de la maquette B)
 
@@ -227,11 +235,11 @@ Nombres affichés sans zéro final après la virgule : 9 et non 9,0, 0,4 et non 
      texte non grisé, encadré à la couleur de la phase, valeur en gras à la couleur de la phase. La
      valeur a la taille du texte, comme la cible énergétique des paliers : agrandie jusqu'à la
      version 10, elle paraissait trop grosse (décision du 2026-12-06) ;
-   - phase 3 uniquement : case « Cas particulier 30 kcal/kg (sur avis médical/diet) » (libellé de
-     l'équipe ; la maquette écrit « Cas particulier 30 kcal/kg/j (sur avis médical ou
-     diététique) »). Décochée par défaut ; cochée, elle ajoute le palier 30, marqué « cas
+   - phase 3 uniquement : case « Cas particulier 30 kcal/kg/j (sur avis médical ou diététique) »
+     (libellé de la maquette, validé ; l'équipe avait écrit « Cas particulier 30 kcal/kg (sur avis
+     médical/diet) »). Décochée par défaut ; cochée, elle ajoute le palier 30, marqué « cas
      particulier » (cercle en pointillé sur le rail), et porte la cible maximale de la phase à 30.
-     La maquette conserve la case quand la phase, le poids ou le produit changent.
+     La case est conservée quand la phase, le poids ou le produit changent.
 2. Paliers énergétiques empilés verticalement sur un rail, dans l'ordre de progression. Pour chaque
    palier :
    - cible énergétique en kcal/kg/j **et** en kcal/j, libellée « Cible énergétique **10 kcal/kg/j**
@@ -256,41 +264,43 @@ Nombres affichés sans zéro final après la virgule : 9 et non 9,0, 0,4 et non 
 - Les phases ne sont pas identifiées par leur libellé mais par leur cible énergétique (10, 20, 25…).
 - L'affichage n'est pas intuitif : le bandeau `flows-strip` représente les phases horizontalement,
   alors que les valeurs sont listées verticalement en dessous, sans correspondance visuelle.
-- Le palier 30 kcal a été « masqué » dans le domaine (`target30.isRelevant` renvoie `false`) car il
-  concerne le cas particulier « patient chronique », que la case « cas particulier » de la phase 3
-  traite désormais ; mais le bandeau l'affiche encore hors obésité.
+- Le domaine propose le palier 30 hors anorexie et hors obésité (`target30.isRelevant`, rétabli par
+  c49aa9d), pour le cas particulier « patient chronique », que la case « cas particulier » de la
+  phase 3 traite désormais.
 
-## 7. Questions ouvertes pour l'équipe diététique
-
-À trancher avant d'implémenter ; la maquette fait des hypothèses explicitement marquées.
+## 7. Questions tranchées
 
 Tranchées le 2026-11-24 : l'avertissement (alerte au-delà de la cible maximale de la phase), le
 total en phase 1 (comparé à 10), le taux de surplus (retiré, comme le surplus par rapport au palier).
 
+Tranchées le 2026-12-13, en validant la maquette version 12, qui les présentait comme hypothèses :
+
 1. **Alerte sans apport non nutritionnel** : l'arrondi du débit fait passer certains paliers de
    quelques dixièmes au-dessus de la cible maximale (70 kg, Nutrison Protein Plus Energy : palier 20
-   à 20,1, palier 25 à 25,2). La maquette n'alerte que si des apports non nutritionnels sont saisis,
-   sinon le débit proposé par l'application déclencherait lui-même l'alerte. À confirmer.
-2. **Seuil** : la maquette compare l'énergie totale affichée (au dixième) à la cible maximale, et
-   n'alerte que strictement au-dessus (exactement 10 en phase 1 : pas d'alerte). À confirmer.
+   à 20,1, palier 25 à 25,2). Pas d'alerte sans apport non nutritionnel saisi, sinon le débit
+   proposé par l'application déclencherait lui-même l'alerte.
+2. **Seuil** : l'énergie totale affichée (au dixième) est comparée à la cible maximale ; l'alerte
+   n'apparaît que strictement au-dessus (exactement 10 en phase 1 : pas d'alerte).
 3. **Libellé et unités de l'alerte** : « Au-delà de la cible énergétique maximale recommandée de
    10 kcal/kg/j : +3,7 kcal/kg/j (+260 kcal/j) ». « Énergétique » au lieu de « nutritionnelles »,
-   excès en kcal/kg/j suivi de l'équivalent en kcal/j. À confirmer.
+   excès en kcal/kg/j suivi de l'équivalent en kcal/j.
 4. **Cas particulier 30** : case dans l'en-tête de la phase 3, conservée quand la phase, le poids ou
    le produit changent ; chevron « 20 à 30 » quand elle est cochée ; libellé écrit « kcal/kg/j » et
    « médical ou diététique ». Elle reste proposée avec l'obésité, que l'ancienne règle (DC-1)
-   excluait du palier 30. À confirmer.
-5. **Choix d'un palier** : la note vocale du 2026-10-26 évoque de cocher le palier visé (10, 15 ou
-   20) pour en afficher le total. La maquette affiche le total et l'éventuelle alerte de chaque
-   palier sans sélection : suffisant ?
+   excluait du palier 30.
+5. **Choix d'un palier** : la note vocale du 2026-10-26 évoquait de cocher le palier visé (10, 15
+   ou 20) pour en afficher le total. Le total et l'éventuelle alerte de chaque palier s'affichent
+   sans sélection.
 6. **Saisie incomplète** : un produit coché sans débit valide n'est pas compté et son champ est
    signalé.
-7. **Libellé de la phase 3** : les retours écrivent « Réabilitation » ; la maquette garde
-   « Réhabilitation ». À confirmer.
-8. **Bibliographie** : en cours de préparation par l'équipe diététique, à intégrer dans
-   `assets/bibliography.json`.
+7. **Libellé de la phase 3** : « Réhabilitation » (les retours écrivaient « Réabilitation »).
 
-## 8. Pistes techniques (pour mémoire, à affiner après validation)
+Reste ouvert :
+
+8. **Bibliographie** : en cours de préparation par l'équipe diététique (recommandations SRLF 2025
+   et SFAR 2026), à intégrer dans `assets/bibliography.json`.
+
+## 8. Pistes techniques (pour mémoire, à affiner à l'implémentation)
 
 - Décrire les phases dans un fichier de données (`assets/phases.json` : nom, rang, paliers, cible
   maximale, palier du cas particulier, bornes protéiques, règles d'applicabilité par pathologie)
