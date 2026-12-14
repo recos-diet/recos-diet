@@ -14,8 +14,10 @@
  * limitations under the License.
  */
 
+import type {Mock, MockInstance} from 'vitest';
 import {Domain} from './domain';
-import {InMemoryDomainEventBus} from './in-memory-domain-event-bus';
+import {DomainEvent, DomainEventType} from './domain.events';
+import {ConsumerErrorHandler, InMemoryDomainEventBus} from './in-memory-domain-event-bus';
 import {NutritionInfo, ProductInfo, ProductNutritionRepository, ProductsRepository} from './nutrition/products';
 import {NutritionType} from './nutrition/nutrition';
 import {Pathology} from './pathologies/pathologies.data';
@@ -107,6 +109,12 @@ class TestRepository implements ProductsRepository, ProductNutritionRepository, 
   }
 }
 
+function newDomain(events: InMemoryDomainEventBus): Domain {
+  const repository = new TestRepository();
+  return new Domain(events, repository, repository, {read: () => []},
+    repository, repository, repository, repository, {read: () => PHASES}, {read: () => INTAKES});
+}
+
 describe('Domain', () => {
 
   let events: InMemoryDomainEventBus;
@@ -114,9 +122,7 @@ describe('Domain', () => {
 
   beforeEach(() => {
     events = new InMemoryDomainEventBus();
-    const repository = new TestRepository();
-    domain = new Domain(events, repository, repository, {read: () => []},
-      repository, repository, repository, repository, {read: () => PHASES}, {read: () => INTAKES});
+    domain = newDomain(events);
   });
 
   afterEach(() => {
@@ -283,5 +289,54 @@ describe('Domain', () => {
       captors.forEach(captor => captor.expectEventsCount(0));
       captors.forEach(captor => captor.close());
     });
+  });
+});
+
+describe('Domain with a consumer that throws, served before the sub-domains', () => {
+
+  let events: InMemoryDomainEventBus;
+  let domain: Domain;
+  let onConsumerError: Mock<ConsumerErrorHandler>;
+  let consoleError: MockInstance<typeof console.error>;
+
+  beforeEach(() => {
+    consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    onConsumerError = vi.fn<ConsumerErrorHandler>();
+    events = new InMemoryDomainEventBus(onConsumerError);
+    const eventTypes: DomainEventType<DomainEvent>[] = [PatientInfoUpdatedEvent, SelectedPathologiesEvent, SelectedProductEvent];
+    eventTypes.forEach(eventType => events.subscribe(eventType, () => {
+      throw new Error('consumer failure');
+    }));
+    domain = newDomain(events);
+  });
+
+  afterEach(() => {
+    domain.micronutriments.close();
+    domain.warnings.close();
+  });
+
+  it('should still reach the final state of the cascade', () => {
+    const pathologiesCaptor = new EventsCaptor(SelectedPathologiesEvent, events);
+    const productCaptor = new EventsCaptor(SelectedProductEvent, events);
+    const targetFlowsCaptor = new EventsCaptor(DailyTargetFlowsUpdatedEvent, events);
+
+    domain.patient.updateSize({heightCm: 160, weightKg: 110});
+    domain.pathologies.addPathologyToSelection(Pathology.CVVHDF);
+
+    expect(domain.pathologies.selectedPathologies).toEqual([Pathology.OBESITE, Pathology.CVVHDF]);
+    expect(pathologiesCaptor.raisedEvents.at(-1)?.pathologies).toEqual([Pathology.OBESITE, Pathology.CVVHDF]);
+    expect(domain.products.getSelectedProduct()?.name).toBe('Nutrison Protein intense');
+    expect(productCaptor.raisedEvents.at(-1)?.selectedProduct).toBe('Nutrison Protein intense');
+    expect(domain.targetFlows.getPhases().map(phase => phase.rank)).toEqual([1, 2, 3]);
+    expect(targetFlowsCaptor.raisedEvents.at(-1)?.phases.map(phase => phase.rank)).toEqual([1, 2, 3]);
+    [pathologiesCaptor, productCaptor, targetFlowsCaptor].forEach(captor => captor.close());
+  });
+
+  it('should report each failure', () => {
+    domain.patient.updateSize({heightCm: 160, weightKg: 110});
+
+    expect(onConsumerError).toHaveBeenCalledWith(expect.any(PatientInfoUpdatedEvent), expect.any(Error));
+    expect(onConsumerError).toHaveBeenCalledWith(expect.any(SelectedPathologiesEvent), expect.any(Error));
+    expect(consoleError).toHaveBeenCalled();
   });
 });

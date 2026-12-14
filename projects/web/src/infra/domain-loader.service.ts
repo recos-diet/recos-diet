@@ -40,6 +40,7 @@ import {
   PathologyExclusions
 } from './memory-micronutriment-exclusions.repository';
 import {MemoryWarningsRepository, ProductOrPathologiesWarnings} from './memory-warnings.repository';
+import {DomainErrorService} from '../app/domain-error.service';
 
 
 @Injectable({
@@ -48,6 +49,8 @@ import {MemoryWarningsRepository, ProductOrPathologiesWarnings} from './memory-w
 export class DomainLoaderService {
 
   private jsonAssets = inject(JsonAssetLoaderService);
+
+  private domainErrors = inject(DomainErrorService);
 
   private domain!: Domain
 
@@ -81,7 +84,8 @@ export class DomainLoaderService {
          nonNutritionalIntakesRead,
        ]) =>
         this.domain = new Domain(
-          new InMemoryDomainEventBus(),
+          // a consumer that throws no longer stops the others: the user is told the page may be incomplete
+          new InMemoryDomainEventBus(() => this.domainErrors.consumerFailed()),
           productsRepository,
           productsRepository,
           bibliographyRepository,

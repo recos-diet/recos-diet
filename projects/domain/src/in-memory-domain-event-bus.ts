@@ -16,13 +16,22 @@
 
 import {Consumer, DomainEvent, DomainEventBus, DomainEventType, Subscription} from './domain.events';
 
+/** Told of each consumer that throws, with the event it was given. */
+export type ConsumerErrorHandler = (event: DomainEvent, error: unknown) => void;
+
 /**
  * Delivers each event synchronously to the subscribers of its class, in subscription order. A subscription removed
  * while an event is being published does not receive it anymore.
+ *
+ * A consumer that throws does not stop the delivery: the error goes to `console.error` and to the `onConsumerError`
+ * handler, and the next consumers still receive the event.
  */
 export class InMemoryDomainEventBus implements DomainEventBus {
 
   private readonly subscriptions = new Set<EventSubscription>();
+
+  constructor(private readonly onConsumerError?: ConsumerErrorHandler) {
+  }
 
   subscribe<T extends DomainEvent>(eventType: DomainEventType<T>, consumer: Consumer<T>): Subscription {
     const subscription = new EventSubscription(eventType, consumer as Consumer<DomainEvent>, this.subscriptions);
@@ -31,7 +40,23 @@ export class InMemoryDomainEventBus implements DomainEventBus {
   }
 
   publish(event: DomainEvent): void {
-    this.subscriptions.forEach(subscription => subscription.deliver(event));
+    this.subscriptions.forEach(subscription => {
+      try {
+        subscription.deliver(event);
+      } catch (error) {
+        this.consumerFailed(event, error);
+      }
+    });
+  }
+
+  private consumerFailed(event: DomainEvent, error: unknown) {
+    // the event itself, never its class name: the production build minifies class names
+    console.error('Domain event consumer failed', event, error);
+    try {
+      this.onConsumerError?.(event, error);
+    } catch (handlerError) {
+      console.error('Domain event consumer error handler failed', handlerError);
+    }
   }
 }
 

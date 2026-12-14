@@ -14,7 +14,8 @@
  * limitations under the License.
  */
 
-import {InMemoryDomainEventBus} from './in-memory-domain-event-bus';
+import type {MockInstance} from 'vitest';
+import {ConsumerErrorHandler, InMemoryDomainEventBus} from './in-memory-domain-event-bus';
 
 describe('InMemoryDomainEventBus', () => {
   // The production build minifies class names, and several classes can end up with the same one: esbuild emitted
@@ -89,5 +90,86 @@ describe('InMemoryDomainEventBus', () => {
     events.publish(new FirstEvent());
 
     expect(laterConsumer).not.toHaveBeenCalled();
+  });
+
+  describe('when a consumer throws', () => {
+
+    const error = new Error('consumer failure');
+
+    let consoleError: MockInstance<typeof console.error>;
+
+    beforeEach(() => {
+      consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    });
+
+    it('should still forward the event to the next consumers', () => {
+      const nextConsumer = vi.fn();
+      events.subscribe(FirstEvent, () => {
+        throw error;
+      });
+      events.subscribe(FirstEvent, nextConsumer);
+      const event = new FirstEvent();
+
+      events.publish(event);
+
+      expect(nextConsumer).toHaveBeenCalledExactlyOnceWith(event);
+    });
+
+    it('should log the event itself and the error', () => {
+      events.subscribe(FirstEvent, () => {
+        throw error;
+      });
+      const event = new FirstEvent();
+
+      events.publish(event);
+
+      expect(consoleError).toHaveBeenCalledExactlyOnceWith(expect.any(String), event, error);
+    });
+
+    it('should report the event and the error to the consumer error hook', () => {
+      const onConsumerError = vi.fn<ConsumerErrorHandler>();
+      events = new InMemoryDomainEventBus(onConsumerError);
+      events.subscribe(FirstEvent, () => {
+        throw error;
+      });
+      const event = new FirstEvent();
+
+      events.publish(event);
+
+      expect(onConsumerError).toHaveBeenCalledExactlyOnceWith(event, error);
+    });
+
+    it('should still forward the event to the next consumers when the consumer error hook throws too', () => {
+      const hookError = new Error('hook failure');
+      events = new InMemoryDomainEventBus(() => {
+        throw hookError;
+      });
+      const nextConsumer = vi.fn();
+      events.subscribe(FirstEvent, () => {
+        throw error;
+      });
+      events.subscribe(FirstEvent, nextConsumer);
+
+      events.publish(new FirstEvent());
+
+      expect(nextConsumer).toHaveBeenCalledTimes(1);
+      expect(consoleError).toHaveBeenCalledWith(expect.any(String), hookError);
+    });
+
+    it('should let the consumer that published the failing event go on', () => {
+      const calls: string[] = [];
+      events.subscribe(FirstEvent, () => {
+        events.publish(new SecondEvent());
+        calls.push('after the nested publish');
+      });
+      events.subscribe(SecondEvent, () => {
+        throw error;
+      });
+      events.subscribe(SecondEvent, () => calls.push('second event'));
+
+      events.publish(new FirstEvent());
+
+      expect(calls).toEqual(['second event', 'after the nested publish']);
+    });
   });
 });

@@ -76,9 +76,9 @@ restores it, for example after an `ng update` migration that rewrote code as `{ 
 
 The production build enforces an `initial` bundle budget in `angular.json` (warning 1mb, error 1.5mb) and CI runs
 it, so exceeding the error fails the pipeline. Reference measure on 2026-12-14 (Angular 22.2, `application`
-builder, domain compiled from its sources, zoneless so no `polyfills` chunk): 975.57 kB initial (main 911.86 kB,
-styles 63.71 kB), after the target flows by phase (#42) added about 25 kB of their own components and domain; master
-was at 951.14 kB just before. A warning means the bundle drifted: find out why before raising the threshold.
+builder, domain compiled from its sources, zoneless so no `polyfills` chunk): 995.81 kB initial (main 931.73 kB,
+styles 64.08 kB), after the snackbar of the domain errors (#49) added about 18 kB (`MatSnackBar`, its container and
+theme); master was at 977.48 kB just before. A warning means the bundle drifted: find out why before raising the threshold.
 `ng build web --stats-json` writes the esbuild metafile (`dist/web/browser-stats.json`, delete it before deploying)
 that gives the bytes of each source in `main`. The `anyComponentStyle` budget (2 kB warning, 4 kB error) applies to
 the compiled styles of each component, emulated attributes included: split a component rather than raise it.
@@ -99,7 +99,10 @@ other directly; they communicate exclusively via events.
   `npm start`, not minified, worked). Each sub-domain has a sibling `*.events.ts` file.
   `InMemoryDomainEventBus` (`in-memory-domain-event-bus.ts`) is its only implementation, used by the app and by the
   specs: synchronous delivery in subscription order, and a subscription removed during a `publish` no longer
-  receives that event.
+  receives that event. A consumer that throws does not stop the delivery (#49): the bus logs the event and the error
+  with `console.error`, calls its optional `onConsumerError` handler, and the next consumers still receive the event.
+  The web app passes a handler that opens a snackbar asking to reload the page (`DomainErrorService`). The sub-domains
+  keep mutating their state before they publish: a failing consumer leaves the publisher's state up to date.
 - The standard sub-domain shape: subscribe to input events in the constructor, keep private state, recompute,
   publish an `...UpdatedEvent`. Expose a getter so the UI can read the current value at startup before any event
   fires.
