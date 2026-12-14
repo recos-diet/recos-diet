@@ -23,7 +23,7 @@ export class MemoryWarningsRepository implements WarningsRead {
 
   nutritionistOpinionRequirement(pathology: Pathology): WarningLevel {
     const item = this.requirements.find(item => item.pathology === pathology);
-    return parseRequirementLevel(item?.nutritionistOpinionRequirementLevel ?? 'none');
+    return parseRequirementLevel(item?.nutritionistOpinionRequirementLevel);
   }
 
   pathologyWarnings(pathology: Pathology): Warning[] {
@@ -51,19 +51,25 @@ export class MemoryWarningsRepository implements WarningsRead {
 
 }
 
-const requirementLevels = new Map<string, WarningLevel>([
+export type RequirementLevel = 'medium' | 'high';
+
+const requirementLevels = new Map<RequirementLevel, WarningLevel>([
   ['medium', WarningLevel.MEDIUM],
   ['high', WarningLevel.HIGH]
 ]);
 
-const parseRequirementLevel = function (s?: string): WarningLevel {
-  if (!s) {
+// No level gives none. An unknown one is a data error, which must not silently hide a banner such as « Avis diététique
+// fortement recommandé »: clinical-data.spec.ts rejects it before any release.
+const parseRequirementLevel = function (requirementLevel?: RequirementLevel): WarningLevel {
+  if (requirementLevel === undefined) {
     return WarningLevel.NONE;
   }
-  return requirementLevels.get(s) ?? WarningLevel.NONE;
+  const warningLevel = requirementLevels.get(requirementLevel);
+  if (warningLevel === undefined) {
+    throw new Error(`Unknown warning level: ${JSON.stringify(requirementLevel)}, expected one of ${[...requirementLevels.keys()].join(', ')}`);
+  }
+  return warningLevel;
 };
-
-export type RequirementLevel = 'medium' | 'high';
 
 export interface ProductOrPathologiesWarnings {
   pathology?: Pathology;
@@ -74,6 +80,7 @@ export interface ProductOrPathologiesWarnings {
 
 export interface WarningDTO {
   text: string;
-  level?: string;
-  sources: string[];
+  level?: RequirementLevel;
+  // the template only shows the references of a warning that has some
+  sources?: string[];
 }
