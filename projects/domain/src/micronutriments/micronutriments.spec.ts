@@ -302,6 +302,80 @@ describe('Micronutriments', () => {
     ]);
   });
 
+  it('should only keep the sources of a shared recommendation replaced by a pathology one, and merge the pathology ones', () => {
+    // Given
+    const sharedReco: MicronutrimentRecommendation = {
+      ...recoWithAdministrationTerms('a', 42, 'shared unit'),
+      clauses: ['shared clause'],
+      sources: ['shared source']
+    };
+    const replacingReco: MicronutrimentRecommendation = {
+      ...recoWithClauses('a', ['replacing clause']),
+      sources: ['replacing source'],
+      replacesShared: true
+    };
+    const otherPathologyReco: MicronutrimentRecommendation = {
+      ...recoWithAdministrationTerms('a', 7, 'pathology unit'),
+      clauses: ['pathology clause'],
+      sources: ['pathology source']
+    };
+    const enteraleRecommendationsRead = new TestRecosRead(
+      [sharedReco],
+      new Map([
+        [Pathology.ANOREXIE_MENTALE, [replacingReco]],
+        [Pathology.CVVHDF, [otherPathologyReco]]
+      ]));
+    recommendations = new Micronutriments({
+      enteraleRecommendationsRead: enteraleRecommendationsRead,
+      parenteraleRecommendationsRead: emptyRecoRead(),
+      exclusionsRead: new TestRecoEclusionsRead(),
+      nutritionType: NutritionType.ENTERALE,
+      pathologies: []
+    }, events);
+
+    // When
+    events.publish(new SelectedPathologiesEvent([Pathology.ANOREXIE_MENTALE, Pathology.CVVHDF]));
+
+    // Then
+    eventsCaptor.expectEventsCount(1);
+    const summarizedRecommendations = eventsCaptor.mapSingleEvent(
+      evt => evt.recommendations.map(reco => cloneSummarizedReco(reco))); // getting rid of returned reco internal methods preventing equal comparison
+    expect(summarizedRecommendations).toEqual([{
+      micronutriment: 'a',
+      administrationTerms: new AdministrationTerms(7, 'pathology unit'),
+      clauses: ['replacing clause', 'pathology clause'],
+      sources: ['shared source', 'replacing source', 'pathology source']
+    }]);
+  });
+
+  it('should leave the shared recommendations of other micronutriments untouched when a pathology one replaces a shared one', () => {
+    // Given
+    const enteraleRecommendationsRead = new TestRecosRead(
+      [recoWithClauses('b', ['shared clause'])],
+      new Map([
+        [Pathology.ANOREXIE_MENTALE, [{...recoWithClauses('a', ['replacing clause']), replacesShared: true}]]
+      ]));
+    recommendations = new Micronutriments({
+      enteraleRecommendationsRead: enteraleRecommendationsRead,
+      parenteraleRecommendationsRead: emptyRecoRead(),
+      exclusionsRead: new TestRecoEclusionsRead(),
+      nutritionType: NutritionType.ENTERALE,
+      pathologies: []
+    }, events);
+
+    // When
+    events.publish(new SelectedPathologiesEvent([Pathology.ANOREXIE_MENTALE]));
+
+    // Then
+    eventsCaptor.expectEventsCount(1);
+    const summarizedRecommendations = eventsCaptor.mapSingleEvent(
+      evt => evt.recommendations.map(reco => cloneSummarizedReco(reco))); // getting rid of returned reco internal methods preventing equal comparison
+    expect(summarizedRecommendations).toEqual([
+      summarizedRecoWithClauses('a', ['replacing clause']),
+      summarizedRecoWithClauses('b', ['shared clause']),
+    ]);
+  });
+
   it('should sort recommendations by micronutriment', () => {
     // Given
     const enteraleRecommendationsRead = new TestRecosRead(

@@ -20,8 +20,7 @@
         "unit": "mg/jour"
       },
       "clauses": [
-        "100 à 300 mg/jour",
-        "pendant 3 à 4 jours"
+        "100 à 300 mg/jour les 3 à 4 premiers jours"
       ],
       "sources": [
         "espen-p27"
@@ -68,8 +67,7 @@
             "en IV"
           ],
           "excludedClauses": [
-            "100 à 300 mg/jour",
-            "pendant 3 à 4 jours"
+            "100 à 300 mg/jour les 3 à 4 premiers jours"
           ],
           "sources": [
             "tnctav-p2742",
@@ -150,15 +148,14 @@
           ]
         },
         {
-          "micronutriment": "Vit. B1 ",
-          "administrationTerms": {
-            "quantity": "100",
-            "unit": "mg/jour"
-          },
-          "clauses": [],
+          "micronutriment": "Vit. B1",
+          "clauses": [
+            "100 mg/jour à partir du 5ème jour"
+          ],
           "excludedClauses": [
-            "100 à 300 mg/jour",
-            "pendant 3 à 4 jours"
+            "pendant 10 jours minimum",
+            "en IV",
+            "majorer à 1g/jour pendant 10 jours en cas de dénutrition-SRI"
           ],
           "sources": []
         },
@@ -207,8 +204,8 @@
             "pendant 10 jours minimum"
           ],
           "excludedClauses": [
-            "100 à 300 mg/jour",
-            "pendant 3 à 4 jours"
+            "100 à 300 mg/jour les 3 à 4 premiers jours",
+            "100 mg/jour à partir du 5ème jour"
           ],
           "sources": [
             "nice"
@@ -248,8 +245,8 @@
             "majorer à 1g/jour pendant 10 jours en cas de dénutrition-SRI"
           ],
           "excludedClauses": [
-            "100 à 300 mg/jour",
-            "pendant 3 à 4 jours"
+            "100 à 300 mg/jour les 3 à 4 premiers jours",
+            "100 mg/jour à partir du 5ème jour"
           ],
           "sources": [
             "sri-prev"

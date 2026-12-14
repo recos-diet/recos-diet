@@ -24,9 +24,24 @@ import {SelectedPathologiesEvent} from '../pathologies/pathologies.event';
 import {Comparable, maxOf} from '../comparison/comparison';
 
 
+// a shared recommendation replaced by a pathology one (MN-5) only keeps its references (MN-3)
+const referencesOnly = function (sharedReco: MicronutrimentRecommendation): MicronutrimentRecommendation {
+  return {
+    micronutriment: sharedReco.micronutriment,
+    clauses: [],
+    sources: sharedReco.sources
+  };
+}
+
 const groupRecosByMicronutriment = function (sharedRecos: MicronutrimentRecommendation[], pathosRecos: MicronutrimentRecommendation[], micronutrimentExclusions: string[]): Map<string, MicronutrimentRecommendation[]> {
+  const replacedMicronutriments = pathosRecos
+    .filter(reco => reco.replacesShared)
+    .map(reco => reco.micronutriment);
+  const effectiveSharedRecos = sharedRecos.map(sharedReco => replacedMicronutriments.includes(sharedReco.micronutriment)
+    ? referencesOnly(sharedReco)
+    : sharedReco);
   const recos = [
-    ...sharedRecos,
+    ...effectiveSharedRecos,
     ...pathosRecos
   ].filter(reco => !micronutrimentExclusions.includes(reco.micronutriment));
   return group(recos).by(reco => reco.micronutriment);
@@ -59,6 +74,9 @@ export interface MicronutrimentRecommendation {
   readonly clauses: string[];
   readonly excludedClauses?: string[];
   readonly sources: string[];
+  // on a pathology recommendation: the shared recommendation of the same micronutriment no longer gives its
+  // administration terms nor its clauses, only its sources (MN-5)
+  readonly replacesShared?: boolean;
 
 }
 
