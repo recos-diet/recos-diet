@@ -19,12 +19,13 @@ import {faStickyNote} from '@fortawesome/free-solid-svg-icons';
 import {MatCard, MatCardHeader, MatCardTitle, MatCardContent} from '@angular/material/card';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {MatDivider} from '@angular/material/list';
+import {BiblioLinksComponent} from '../../bibliography/biblio-links/biblio-links.component';
 
 @Component({
   selector: 'app-page-sri',
   templateUrl: './page-sri.component.html',
   styleUrls: ['./page-sri.component.css'],
-  imports: [MatCard, MatCardHeader, MatCardTitle, FaIconComponent, MatDivider, MatCardContent]
+  imports: [MatCard, MatCardHeader, MatCardTitle, FaIconComponent, MatDivider, MatCardContent, BiblioLinksComponent]
 })
 export class PageSriComponent {
 
