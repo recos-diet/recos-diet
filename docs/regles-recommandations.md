@@ -291,6 +291,19 @@ clinique.
 | 2026-12-14 | Décision de l'équipe relayée par [#50](https://github.com/recos-diet/recos-diet/issues/50) : l'état d'ouverture, rétabli par « Nouveau patient », n'a aucune information sur le patient (ni taille ni poids), tout le reste dans son état par défaut | P-2, P-6, DC-3 |
 | 2026-12-14 | Implémentation des règles de micronutriments du questionnaire du 2026-10-28 ([#46](https://github.com/recos-diet/recos-diet/issues/46)) : marqueur `replacesShared` pour la Vit. K sous anorexie, plus de retrait de la Vit. B1 sous EER continue ni d'espace finale ; mentions de B1-9 et B1-10 toujours en attente | MN-1, MN-3, MN-5, B1-1, B1-3, B1-8, B1-9 et B1-10 (dose et références), K-2, NC-3, section 6.3 ; contrôle de D-2 |
 
+La page « À propos » affiche la date de la dernière validation des recommandations par l'équipe diététique
+(`lastValidationDate` de `clinical-data-info.json`, [#80](https://github.com/recos-diet/recos-diet/issues/80)). C'est
+la date de la dernière ligne de ce tableau qui change ce que l'application recommande :
+
+- **compte** : une ligne sur les calculs qui alimentent les cibles (P-3 à P-5), les pathologies, les produits, les
+  débits cibles, les alertes, les micronutriments ou leurs références, même si elle touche aussi l'affichage ;
+- **ne compte pas** : une ligne qui ne touche que la saisie, la navigation ou l'affichage (P-1, P-2, P-6, infobulles,
+  libellés), ni une implémentation ou un choix du mainteneur.
+
+Une pull request qui ajoute une ligne qui compte met aussi à jour `lastValidationDate`. Au 2026-12-14, c'est le
+2026-12-13 ([#166](https://github.com/recos-diet/recos-diet/issues/166) à
+[#169](https://github.com/recos-diet/recos-diet/issues/169), maquette version 12 des débits cibles).
+
 ## Annexe : références citées
 
 Numérotation de `bibliography.json` au 2026-10-28 ; elle changera avec la refonte des références.

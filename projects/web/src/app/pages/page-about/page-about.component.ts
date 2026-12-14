@@ -14,20 +14,24 @@
  * limitations under the License.
  */
 
-import {Component} from '@angular/core';
+import {Component, inject} from '@angular/core';
+import {AsyncPipe} from '@angular/common';
+import {RouterLink} from '@angular/router';
 import {faQuestionCircle} from '@fortawesome/free-solid-svg-icons';
 import {MatCard, MatCardHeader, MatCardTitle, MatCardContent} from '@angular/material/card';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {MatDivider} from '@angular/material/list';
+import {ClinicalDataInfo, ClinicalDataInfoService} from '../../clinical-data-info/clinical-data-info.service';
 
 @Component({
   selector: 'app-page-about',
   templateUrl: './page-about.component.html',
   styleUrls: ['./page-about.component.css'],
-  imports: [MatCard, MatCardHeader, MatCardTitle, FaIconComponent, MatDivider, MatCardContent]
+  imports: [MatCard, MatCardHeader, MatCardTitle, FaIconComponent, MatDivider, MatCardContent, AsyncPipe, RouterLink]
 })
 export class PageAboutComponent {
 
   faQuestionCircle = faQuestionCircle;
+  readonly clinicalDataInfo$: Promise<ClinicalDataInfo> = inject(ClinicalDataInfoService).get();
 
 }

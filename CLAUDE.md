@@ -182,7 +182,7 @@ that hold subscriptions (`Warnings`, `Micronutriments`) expose `close()`; call i
 
 All recommendations live in `projects/web/src/assets/*.json`: `products.json`, `recos-enterale.json`,
 `recos-parenterale.json`, `recos-exclusions.json`, `warnings.json`, `target-flow-phases.json`,
-`non-nutritional-intakes.json`, `bibliography.json`, `survey.json`. Most
+`non-nutritional-intakes.json`, `bibliography.json`, `clinical-data-info.json`, `survey.json`. Most
 `fix:`/`chore:` commits in history are edits to these files. Their shapes are the `Json*` / `*Entity` interfaces
 in the corresponding `infra/memory-*.repository.ts`.
 
@@ -195,6 +195,12 @@ warnings, micronutriments), each with its status (validated, to apply, to valida
 the domain or the JSON is a bug. A rule change is validated by the dietetics team first, then lands in that file in
 the same pull request as the data, code and tests that apply it. Its expected micronutriment results are the cases
 the non-regression tests check.
+
+The « À propos » page shows the date of the last validation of the recommendations by the dietetics team,
+`lastValidationDate` of `clinical-data-info.json` (`ClinicalDataInfoService`, #80). It is the date of the last row
+of section 9 of `docs/regles-recommandations.md` (« Historique des validations ») that changes what the application
+recommends; the criterion is written under that table. A pull request that adds such a row updates
+`lastValidationDate` too. No test compares them: sorting the rows would mean reading their text.
 
 ## Versioning, release and deploy
 

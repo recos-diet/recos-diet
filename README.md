@@ -35,4 +35,6 @@ prévue. La production porte la version publiée.
 
 Les messages de commit suivent les [Conventional Commits](https://www.conventionalcommits.org/) : `feat:`, `fix:` et
 `perf:` déclenchent une nouvelle version. Seule une version arrive en production : une modification des données
-cliniques (JSON) est un commit `fix(data):`.
+cliniques (JSON) est un commit `fix(data):`. Quand l'équipe diététique valide une recommandation, la même pull request
+met à jour la date affichée par la page « À propos » (`clinical-data-info.json`), selon le critère de la section 9 de
+`docs/regles-recommandations.md`.

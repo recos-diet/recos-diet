@@ -34,6 +34,12 @@
       <li>Am&eacute;lie Defossez</li>
       <li>V&eacute;ronique Fouss</li>
     </ul>
+    @if ((clinicalDataInfo$ | async)?.lastValidation; as lastValidation) {
+      <p class="last-validation">Dernière validation des recommandations par l'équipe diététique :
+        <time [attr.datetime]="lastValidation.iso">{{lastValidation.display}}</time></p>
+    }
+    <p class="sources">Les sources de chaque recommandation sont citées à côté d'elle et réunies dans la page
+      <a routerLink="/bibliography">Bibliographie</a>.</p>
 
     <mat-divider></mat-divider>
 
