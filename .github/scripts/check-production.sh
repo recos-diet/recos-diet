@@ -61,7 +61,7 @@ else
   elif [ -z "$served" ]; then
     fail "\`/version.json\` ne donne pas de version"
   else
-    fail "\`/version.json\` annonce $(quote "$served") au lieu de \`$tag\` : la production ne sert pas la dernière release"
+    fail "\`/version.json\` annonce $(quote "$served") au lieu de \`$tag\` : le site ne sert pas la dernière release"
   fi
 fi
 echo
