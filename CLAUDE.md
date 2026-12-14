@@ -43,6 +43,7 @@ npm start                       # ng serve (web, development config), also watch
 npm run build                   # generate:version (prebuild), then ng build web (production)
 npm test                        # ng test domain --no-watch && ng test web --no-watch
 npm run test:domain             # domain tests in watch mode, with coverage
+npm run test:data               # the specs of the clinical JSON assets only (schemas, cross-checks, expected results)
 npm run lint                    # ng lint: every project (domain, then web)
 npm run lint:domain
 npm run lint:web
@@ -186,9 +187,17 @@ All recommendations live in `projects/web/src/assets/*.json`: `products.json`, `
 `fix:`/`chore:` commits in history are edits to these files. Their shapes are the `Json*` / `*Entity` interfaces
 in the corresponding `infra/memory-*.repository.ts`.
 
+The specs of the web project check them, so a hand-editing error fails the required `Build and test` check rather than
+reaching production silently (section 7 of `docs/regles-recommandations.md`, #53): `clinical-data.spec.ts` validates
+each clinical asset against its ajv schema (`infra/clinical-data.schemas.ts`, imported by the specs only: ajv stays out
+of the bundle and the app never validates at startup) and cross-checks the files (pathologies, products, bibliography
+references, units); `domain-loader.service.spec.ts` builds the domain from the real assets through
+`HttpTestingController`; the `*-data.spec.ts` pin the expected clinical results. `npm run test:data` runs them alone.
+A new key or unit in a JSON file goes into its schema in the same change.
+
 The domain enums are **serialized display strings** and are used verbatim as keys in the JSON
 (`Pathology.DENUTRITION_SRI = 'Dénutrition-SRI'`, `NutritionType.PARENTERALE = 'Parentérale'`). Renaming an enum
-value silently breaks data matching; change both sides together.
+value silently breaks data matching (the schemas now reject it); change both sides together.
 
 `docs/regles-recommandations.md` is the reference for the rules (patient, pathologies, products, target flows,
 warnings, micronutriments), each with its status (validated, to apply, to validate, pending): a gap between it and

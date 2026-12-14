@@ -3,7 +3,7 @@
     {
       "micronutriment": "Nutryelt",
       "administrationTerms": {
-        "quantity": "1",
+        "quantity": 1,
         "unit": "ampoule 10ml/jour"
       },
       "clauses": [],
@@ -14,7 +14,7 @@
     {
       "micronutriment": "Cernevit",
       "administrationTerms": {
-        "quantity": "1",
+        "quantity": 1,
         "unit": "ampoule 5ml/jour"
       },
       "clauses": [],
@@ -25,7 +25,7 @@
     {
       "micronutriment": "Vit. K",
       "administrationTerms": {
-        "quantity": "10",
+        "quantity": 10,
         "unit": "mg par semaine"
       },
       "clauses": [
@@ -40,7 +40,7 @@
     {
       "micronutriment": "Vit. B1",
       "administrationTerms": {
-        "quantity": "250",
+        "quantity": 250,
         "unit": "mg/jour"
       },
       "clauses": [
@@ -58,7 +58,7 @@
         {
           "micronutriment": "Nutryelt",
           "administrationTerms": {
-            "quantity": "1",
+            "quantity": 1,
             "unit": "ampoule 10ml/jour"
           },
           "clauses": [
@@ -70,7 +70,7 @@
         {
           "micronutriment": "Cernevit",
           "administrationTerms": {
-            "quantity": "1",
+            "quantity": 1,
             "unit": "ampoule 5ml/jour"
           },
           "clauses": [
@@ -82,7 +82,7 @@
         {
           "micronutriment": "Vit. B1",
           "administrationTerms": {
-            "quantity": "500",
+            "quantity": 500,
             "unit": "mg/jour"
           },
           "clauses": [
@@ -98,7 +98,7 @@
         {
           "micronutriment": "Vit. B9",
           "administrationTerms": {
-            "quantity": "25",
+            "quantity": 25,
             "unit": "mg/jour"
           },
           "clauses": [
@@ -122,7 +122,7 @@
         {
           "micronutriment": "Zinc",
           "administrationTerms": {
-            "quantity": "10",
+            "quantity": 10,
             "unit": "mg/jour"
           },
           "clauses": [
@@ -143,7 +143,7 @@
         {
           "micronutriment": "Zinc",
           "administrationTerms": {
-            "quantity": "15",
+            "quantity": 15,
             "unit": "mg/jour"
           },
           "clauses": [
@@ -163,7 +163,7 @@
         {
           "micronutriment": "Nutryelt",
           "administrationTerms": {
-            "quantity": "2",
+            "quantity": 2,
             "unit": "ampoules 10ml/jour"
           },
           "clauses": [],
@@ -174,7 +174,7 @@
         {
           "micronutriment": "Cernevit",
           "administrationTerms": {
-            "quantity": "2",
+            "quantity": 2,
             "unit": "ampoules 5ml/jour"
           },
           "clauses": [],
@@ -196,7 +196,7 @@
         {
           "micronutriment": "Vit. B6",
           "administrationTerms": {
-            "quantity": "100",
+            "quantity": 100,
             "unit": "mg/jour"
           },
           "clauses": [],
@@ -218,7 +218,7 @@
         {
           "micronutriment": "Vit. B1",
           "administrationTerms": {
-            "quantity": "500",
+            "quantity": 500,
             "unit": "mg/jour"
           },
           "clauses": [
@@ -235,7 +235,7 @@
         {
           "micronutriment": "Vit. B9",
           "administrationTerms": {
-            "quantity": "25",
+            "quantity": 25,
             "unit": "mg/jour"
           },
           "clauses": [
@@ -258,7 +258,7 @@
         {
           "micronutriment": "Vit. B1",
           "administrationTerms": {
-            "quantity": "500",
+            "quantity": 500,
             "unit": "mg/jour"
           },
           "clauses": [
@@ -275,7 +275,7 @@
         {
           "micronutriment": "Vit. B6",
           "administrationTerms": {
-            "quantity": "250",
+            "quantity": 250,
             "unit": "mg/jour"
           },
           "clauses": [

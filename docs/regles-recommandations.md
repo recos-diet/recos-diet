@@ -252,14 +252,21 @@ triées par numéro. `micronutriments-data.spec.ts` vérifie chacun de ces cas s
 ## 7. Saisie des données cliniques
 
 Ces règles techniques garantissent que les JSON produisent les résultats ci-dessus ; elles ne demandent pas de validation
-clinique.
+clinique. Leurs contrôles tournent avec les tests web, donc dans le check `Build and test` de chaque pull request et de
+chaque push sur `master` : une erreur de saisie fait échouer la livraison au lieu d'atteindre la production en silence
+([#53](https://github.com/recos-diet/recos-diet/issues/53)). `npm run test:data` lance ces contrôles seuls.
+`domain-loader.service.spec.ts` construit en plus le domaine depuis les JSON réels, comme au démarrage de l'application.
 
 | # | Règle | Contrôle |
 |---|---|---|
-| D-1 | Les noms de pathologie et de type de nutrition s'écrivent dans les JSON exactement comme dans le domaine (`Pathology`, `NutritionType`). | Aucun |
+| D-1 | Les noms de pathologie et de type de nutrition s'écrivent dans les JSON exactement comme dans le domaine (`Pathology`, `NutritionType`). | `clinical-data.spec.ts` |
 | D-2 | Un micronutriment porte le même nom dans toutes ses recommandations et dans les exclusions, sans espace en début ni en fin : la fusion compare les noms à l'identique ([#46](https://github.com/recos-diet/recos-diet/issues/46)). Une recommandation qui remplace la générale (MN-5) le déclare par `"replacesShared": true`, seulement dans une recommandation de pathologie dont le micronutriment a une recommandation générale. | `recos-data.spec.ts` |
-| D-3 | Une recommandation n'utilise que les clés connues, et ne retire que des mentions présentes dans le même fichier. | `recos-data.spec.ts` |
+| D-3 | Une recommandation n'utilise que les clés connues, et ne retire que des mentions présentes dans le même fichier. | `clinical-data.spec.ts`, `recos-data.spec.ts` |
 | D-4 | Le nom d'un produit, qui l'identifie, n'est que son nom commercial, sans mention entre parenthèses : ses indications vont dans `indications` (PR-6), une liste éventuellement vide. | `products-data.spec.ts` |
+| D-5 | Chaque JSON clinique suit son schéma (`clinical-data.schemas.ts`) : clés connues, types attendus, textes non vides et sans espace en début ni en fin, quantités en nombre strictement positif, unités de la liste fermée, niveaux d'alerte `medium` ou `high` (un niveau inconnu lève aussi une erreur, signalée par la snackbar d'erreur du domaine, au lieu de masquer en silence le bandeau d'avis diététique). `survey.json` et `theme.json`, sans donnée clinique, n'en ont pas. | `clinical-data.spec.ts` |
+| D-6 | Toute référence citée, par une recommandation ou une alerte, existe dans `bibliography.json`. Les identifiants y sont uniques, les numéros vont de 1 au nombre d'entrées, sans trou, et un libellé n'est pas tronqué. Le libellé de `tnctav-p2137` (« p.2137 chapitre », sans numéro) attend la correction de l'équipe. | `clinical-data.spec.ts` |
+| D-7 | Une unité dénombrable (ampoule, comprimé) s'écrit au pluriel à partir d'une quantité de 2, et un micronutriment garde la même unité, au pluriel près, dans un même fichier : la fusion compare les quantités seules et garde l'unité de la plus haute (MN-1). | `clinical-data.spec.ts` |
+| D-8 | Une pathologie, ou un produit dans `warnings.json`, n'a qu'une entrée par fichier ; un produit d'alerte existe dans `products.json` ; un micronutriment retiré (MN-4) a une recommandation. | `clinical-data.spec.ts` |
 
 ## 8. En attente
 
