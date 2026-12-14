@@ -14,11 +14,13 @@
  * limitations under the License.
  */
 
+import type {Mock} from 'vitest';
 import {TestBed} from '@angular/core/testing';
 import {provideHttpClient} from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 import {Domain, NutritionType, Pathology, WarningLevel} from '@recos-diet/domain';
 import {DomainLoaderService} from './domain-loader.service';
+import {DomainErrorService} from '../app/domain-error.service';
 import productsAsset from '../assets/products.json';
 import bibliographyAsset from '../assets/bibliography.json';
 import recosEnteraleAsset from '../assets/recos-enterale.json';
@@ -55,11 +57,17 @@ const SELECTIONS: Pathology[][] = [
 describe('DomainLoaderService', () => {
 
   let httpTesting: HttpTestingController;
+  let consumerFailed: Mock<() => void>;
   let domain: Domain;
 
   beforeEach(async () => {
+    consumerFailed = vi.fn();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()]
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {provide: DomainErrorService, useValue: {consumerFailed}}
+      ]
     });
     httpTesting = TestBed.inject(HttpTestingController);
 
@@ -80,6 +88,7 @@ describe('DomainLoaderService', () => {
   it('should build the domain from the assets', () => {
     expect(TestBed.inject(DomainLoaderService).getDomain()).toBe(domain);
     expect(domain.products.getSelectedProduct()?.name).toBe('Nutrison Protein Plus Energy');
+    expect(consumerFailed).not.toHaveBeenCalled();
   });
 
   Object.values(NutritionType).forEach(nutritionType => {
@@ -89,6 +98,12 @@ describe('DomainLoaderService', () => {
         beforeEach(() => {
           domain.nutrition.selectNutritionType(nutritionType);
           domain.pathologies.selectPathologies(pathologies);
+        });
+
+        // the bus carries on after a consumer that throws, such as on an unknown warning level, and the page only shows
+        // an error snackbar (#49)
+        it('should not make any consumer of the domain events fail', () => {
+          expect(consumerFailed).not.toHaveBeenCalled();
         });
 
         it('should show micronutriment doses as numbers, with references of the bibliography', () => {
@@ -128,6 +143,7 @@ describe('DomainLoaderService', () => {
       domain.pathologies.selectPathologies(pathologies);
 
       expect(domain.warnings.getNutritionistOpinionRequirementLevel()).toBe(expected);
+      expect(consumerFailed).not.toHaveBeenCalled();
     });
   });
 });
