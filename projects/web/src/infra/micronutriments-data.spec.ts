@@ -42,9 +42,8 @@ const {ENTERALE, PARENTERALE} = NutritionType;
 const BOTH = [ENTERALE, PARENTERALE];
 const {ANOREXIE_MENTALE, CIRRHOTIQUE, CVVHDF, DENUTRITION_SRI, OBESITE, OH} = Pathology;
 
-// quantities are strings in the JSON, as the application loads them
-const ENTERALE_RECOMMENDATIONS = recosEnteraleAsset as unknown as NutritionRecommendations;
-const PARENTERALE_RECOMMENDATIONS = recosParenteraleAsset as unknown as NutritionRecommendations;
+const ENTERALE_RECOMMENDATIONS = recosEnteraleAsset as NutritionRecommendations;
+const PARENTERALE_RECOMMENDATIONS = recosParenteraleAsset as NutritionRecommendations;
 const REFERENCE_NUMBERS =new Map(bibliographyAsset.map(entry => [entry.reference, entry.index]));
 
 const SHARED_B1_CLAUSE = '100 à 300 mg/jour les 3 à 4 premiers jours';
