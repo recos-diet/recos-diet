@@ -27,8 +27,8 @@ Les numéros entre crochets sont ceux de la page Bibliographie de l'application 
 |---|---|---|
 | P-1 | La taille se saisit en centimètres entiers, entre 100 et 300 cm (une partie décimale est ignorée) ; le poids, entre 10 et 700 kg, accepte les décimales. Une valeur hors bornes ou non numérique est ignorée : rien n'est recalculé. | À valider |
 | P-2 | À l'ouverture, le patient mesure 170 cm et pèse 70 kg ([#50](https://github.com/recos-diet/recos-diet/issues/50)). | À valider |
-| P-3 | IMC = poids (kg) / taille (m)². | À valider |
-| P-4 | Poids ajusté : si l'IMC dépasse 25, poids idéal + 0,25 × (poids − poids idéal), avec poids idéal = 25 × taille (m)² ; sinon, poids réel. Il ne s'affiche que s'il est inférieur au poids réel, les deux arrondis au dixième. Il cite aujourd'hui [2] et [23] ; source à citer : [#136](https://github.com/recos-diet/recos-diet/issues/136). | Validée |
+| P-3 | IMC = poids (kg) / taille (m)². Il s'affiche au dixième, comme le poids dans l'en-tête du panneau Patient, avec une virgule et sans zéro final (DC-14). | À valider |
+| P-4 | Poids ajusté : si l'IMC dépasse 25, poids idéal + 0,25 × (poids − poids idéal), avec poids idéal = 25 × taille (m)² ; sinon, poids réel. Il ne s'affiche que s'il est inférieur au poids réel, les deux arrondis au dixième, et s'affiche lui aussi au dixième, sans zéro final (DC-14). Il cite aujourd'hui [2] et [23] ; source à citer : [#136](https://github.com/recos-diet/recos-diet/issues/136). | Validée |
 | P-5 | Les cibles par kilo (kcal/kg/j, g/kg/j) se calculent sur le poids ajusté. | Validée |
 | P-6 | Le bouton « Nouveau patient » du panneau Patient remet le site dans son état d'ouverture : la taille et le poids de P-2, aucune pathologie (Obésité suit l'IMC, PA-1), la nutrition entérale (PR-1) et son produit par défaut (PR-4), les débits cibles en phase 1 (DC-4) sans cas particulier (DC-11) ni apport non nutritionnel (DC-12). Le dernier produit choisi pour chaque type est oublié, comme en PR-5 ([#171](https://github.com/recos-diet/recos-diet/issues/171)). | Validée |
 
@@ -56,7 +56,8 @@ dans les JSON, écrits à l'identique.
 | PR-6 | Certains produits portent des indications, mentions courtes qui aident le médecin à choisir (tableau ci-dessous). Elles s'affichent à la suite du nom, plus petites, en italique et en bleu, dans la liste déroulante et sur la page Produits ([#166](https://github.com/recos-diet/recos-diet/issues/166)). Le nom du produit n'est que son nom commercial. | Validée |
 
 Produits compatibles aujourd'hui (`products.json`, qui porte aussi la densité énergétique, la teneur protéique, les
-indications et la description de chaque produit) :
+indications et la description de chaque produit ; la page Produits affiche la densité en kcal/L et la teneur en g/L,
+avec une virgule, une espace fine entre les milliers (1 500 kcal/L) et sans zéro final, comme en DC-14) :
 
 | Nutrition | Compatibles avec l'anorexie | Compatible avec EER continue |
 |---|---|---|

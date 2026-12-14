@@ -32,6 +32,7 @@ import {MatTooltip} from '@angular/material/tooltip';
 import {MatFormField, MatLabel, MatError, MatHint} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {BiblioLinksComponent} from '../../bibliography/biblio-links/biblio-links.component';
+import {FrNumberPipe} from '../../fr-number.pipe';
 
 @Component({
   selector: 'app-patient-form',
@@ -52,7 +53,8 @@ import {BiblioLinksComponent} from '../../bibliography/biblio-links/biblio-links
     BiblioLinksComponent,
     MatExpansionPanelActionRow,
     MatButton,
-    MatTooltip
+    MatTooltip,
+    FrNumberPipe
   ]
 })
 export class PatientFormComponent {

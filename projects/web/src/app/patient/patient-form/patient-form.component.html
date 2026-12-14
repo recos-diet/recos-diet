@@ -20,7 +20,7 @@
       <fa-icon [icon]="faUserInjured" aria-hidden="true"></fa-icon>&nbsp;Patient
     </mat-panel-title>
     <mat-panel-description>
-      {{patient.heightCm.toFixed(0)}}cm/{{patient.weightKg.toFixed(0)}}kg
+      {{patient.heightCm | frNumber}}cm/{{patient.weightKg | frNumber: 1}}kg
     </mat-panel-description>
   </mat-expansion-panel-header>
 
@@ -60,7 +60,7 @@
         <mat-form-field>
           <mat-label>Poids ajusté (kg)</mat-label>
           <input matInput readonly
-                 [value]="patient.adjustedWeightKg.toFixed(1)">
+                 [value]="patient.adjustedWeightKg | frNumber: 1">
           <mat-hint>
             références
             <app-biblio-links [references]="['espen-p52', 'ideal-body-weight-equation']"></app-biblio-links>
@@ -73,7 +73,7 @@
       <mat-form-field>
         <mat-label>IMC</mat-label>
         <input matInput readonly
-               [value]="patient.bmi.toFixed(1)">
+               [value]="patient.bmi | frNumber: 1">
       </mat-form-field>
     </p>
 

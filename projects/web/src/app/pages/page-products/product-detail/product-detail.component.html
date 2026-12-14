@@ -30,8 +30,8 @@
         <mat-panel-title>Apports:</mat-panel-title>
       </mat-expansion-panel-header>
       <ul>
-        <li>Apport énergétique: {{product.nutritionInfo.kcalPerLiter}} kcal/L</li>
-        <li>Apport en protéines: {{product.nutritionInfo.proteinsGramsPerLiter}} g/L</li>
+        <li>Apport énergétique: {{product.nutritionInfo.kcalPerLiter | frNumber}} kcal/L</li>
+        <li>Apport en protéines: {{product.nutritionInfo.proteinsGramsPerLiter | frNumber: 1}} g/L</li>
       </ul>
     </mat-expansion-panel>
   </mat-card-footer>
