@@ -2,10 +2,8 @@ import recosEnterale from '../assets/recos-enterale.json';
 import recosParenterale from '../assets/recos-parenterale.json';
 import recosExclusions from '../assets/recos-exclusions.json';
 
-const ALLOWED_KEYS = ['micronutriment', 'administrationTerms', 'clauses', 'excludedClauses', 'sources', 'replacesShared'];
-
+// the known keys are checked by the schema of clinical-data.spec.ts (D-5)
 interface Reco {
-  [key: string]: unknown;
   micronutriment: string;
   clauses?: string[];
   excludedClauses?: string[];
@@ -32,11 +30,6 @@ describe('recos data', () => {
         ...file.sharedRecommendations,
         ...pathologiesRecos
       ];
-
-      it('should only use known recommendation keys', () => {
-        const unknownKeys = allRecos.flatMap(reco => Object.keys(reco).filter(key => !ALLOWED_KEYS.includes(key)));
-        expect(unknownKeys).toEqual([]);
-      });
 
       it('should only exclude clauses that exist in the same file', () => {
         const knownClauses = new Set(allRecos.flatMap(reco => reco.clauses ?? []));

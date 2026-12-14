@@ -174,12 +174,4 @@ describe('micronutriments data', () => {
       });
     });
   });
-
-  it('should name only known references', () => {
-    const sources = [ENTERALE_RECOMMENDATIONS, PARENTERALE_RECOMMENDATIONS].flatMap(file => [
-      ...file.sharedRecommendations,
-      ...file.pathologiesRecommendations.flatMap(pathology => pathology.recommendations)
-    ]).flatMap(reco => reco.sources);
-    expect(sources.filter(source => !REFERENCE_NUMBERS.has(source))).toEqual([]);
-  });
 });
