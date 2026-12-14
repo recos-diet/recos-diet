@@ -2,7 +2,7 @@
     {
       "pathology": "Anorexie mentale",
       "excludedNutriments":[
-        "Alvityl (po/sng)", "Vit. K"
+        "Alvityl (po/sng)"
       ]
     },
     {
@@ -11,7 +11,7 @@
     },
     {
       "pathology": "EER continue",
-      "excludedNutriments": ["Vit. B1"]
+      "excludedNutriments": []
     },
     {
       "pathology": "Dénutrition-SRI",

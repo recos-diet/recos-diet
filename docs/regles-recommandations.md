@@ -177,15 +177,16 @@ de chaque pathologie cochée. Les recommandations d'un même micronutriment fusi
 
 | # | Règle | Statut |
 |---|---|---|
-| MN-1 | Dose la plus haute : la ligne prend la dose la plus élevée des recommandations fusionnées. Aucune pathologie n'impose une dose plus basse que celle d'une autre pathologie ; seul un remplacement (MN-5) écarte la dose générale. | À appliquer : l'EER continue impose encore 100 mg/jour de Vit. B1 face aux 500 mg/jour d'une autre pathologie ([#46](https://github.com/recos-diet/recos-diet/issues/46)) |
+| MN-1 | Dose la plus haute : la ligne prend la dose la plus élevée des recommandations fusionnées. Aucune pathologie n'impose une dose plus basse que celle d'une autre pathologie ; seul un remplacement (MN-5) écarte la dose générale. | Validée |
 | MN-2 | Mentions cumulées : toutes les mentions s'affichent, dans l'ordre où les pathologies ont été cochées, sauf celles qu'une recommandation retire explicitement. | Validée |
-| MN-3 | Références cumulées : les références de toutes les recommandations qui entrent en jeu s'affichent, même quand une autre recommandation l'emporte sur la dose ou remplace la générale. | À appliquer : la référence d'une générale remplacée par un retrait disparaît (Vit. B1 sous EER continue, Vit. K sous anorexie) |
+| MN-3 | Références cumulées : les références de toutes les recommandations qui entrent en jeu s'affichent, même quand une autre recommandation l'emporte sur la dose ou remplace la générale. | Validée |
 | MN-4 | Retrait pour toute la sélection : une pathologie peut retirer un micronutriment, même si une autre pathologie cochée le recommande. Anorexie mentale retire l'Alvityl, car tout passe en IV. | Validée |
-| MN-5 | Remplacement de la générale : une recommandation de pathologie peut prendre la place de la recommandation générale. La dose et les mentions de la générale ne s'affichent plus ; sa référence reste (MN-3). | À appliquer : le code simule ce remplacement par un retrait du micronutriment et un nom à espace final (#46) |
+| MN-5 | Remplacement de la générale : une recommandation de pathologie peut prendre la place de la recommandation générale. La dose et les mentions de la générale ne s'affichent plus ; sa référence reste (MN-3). La recommandation de pathologie le déclare par `"replacesShared": true` ([#46](https://github.com/recos-diet/recos-diet/issues/46)). | Validée |
 
-Cas de remplacement : la Vit. B1 sous Dénutrition-SRI, OH et Anorexie mentale (le code l'obtient aujourd'hui en retirant
-les mentions de la générale, dont la dose est plus basse) ; la Vit. K sous Anorexie mentale en parentérale. L'EER
-continue, qui remplace aujourd'hui la Vit. B1 générale, n'y ajoutera plus qu'une mention (B1-8).
+Cas de remplacement : la Vit. B1 sous Dénutrition-SRI, OH et Anorexie mentale, que les données obtiennent en retirant
+les mentions de la générale, dont la dose est plus basse ; la Vit. K sous Anorexie mentale en parentérale, seule
+recommandation qui porte `replacesShared`. L'EER continue ne remplace pas la Vit. B1 générale : elle y ajoute une
+mention (B1-8).
 
 ### 6.2 Résultats attendus
 
@@ -193,20 +194,20 @@ Chaque cas donne la ligne affichée. Sauf indication contraire, elle est la mêm
 mention « en IV » ne s'affiche qu'en entérale. Obésité n'a aucune recommandation de micronutriment : un cas sans
 anorexie vaut avec ou sans elle. Pour un cas en attente, la ligne indiquée est l'affichage actuel, que le code garde
 jusqu'à la réponse. Les références sont listées dans l'ordre des recommandations fusionnées ; l'application les affiche
-triées par numéro.
+triées par numéro. `micronutriments-data.spec.ts` vérifie chacun de ces cas sur les JSON, avec et sans Obésité.
 
 #### Vitamine B1
 
 | # | Pathologies cochées | Dose | Mentions | Références | Statut |
 |---|---|---|---|---|---|
-| B1-1 | Aucune, ou Cirrhose | 250 mg/jour | 100 à 300 mg/jour les 3 à 4 premiers jours | [24] | À appliquer : une seule mention, au lieu de « 100 à 300 mg/jour » et « pendant 3 à 4 jours » |
+| B1-1 | Aucune, ou Cirrhose | 250 mg/jour | 100 à 300 mg/jour les 3 à 4 premiers jours | [24] | Validée |
 | B1-2 | Anorexie mentale | 500 mg/jour | en IV | [24] [13] [21] | Validée |
-| B1-3 | Dénutrition-SRI | 500 mg/jour | pendant 10 jours minimum | [24] [14] | Validée ; « 500 mg/jour » à appliquer en parentérale (6.3) |
+| B1-3 | Dénutrition-SRI | 500 mg/jour | pendant 10 jours minimum | [24] [14] | Validée |
 | B1-4 | OH | 500 mg/jour | en IV ; majorer à 1g/jour pendant 10 jours en cas de dénutrition-SRI | [24] [15] | En attente : mention de l'OH à revoir |
-| B1-7 | Dénutrition-SRI + OH | 500 mg/jour (« 500 mg/j » en parentérale quand Dénutrition-SRI est cochée avant OH : à dose égale, la fusion garde le libellé de la première ; 6.3) | pendant 10 jours minimum ; en IV ; majorer à 1g/jour pendant 10 jours en cas de dénutrition-SRI | [24] [14] [15] | En attente : 1 g/jour ? |
-| B1-8 | EER continue | 250 mg/jour | 100 à 300 mg/jour les 3 à 4 premiers jours ; 100 mg/jour à partir du 5ème jour | [24] | À appliquer |
-| B1-9 | EER continue + Dénutrition-SRI | 500 mg/jour | Aucune aujourd'hui ; en attente | [24] [14] | À appliquer pour la dose et les références ; mentions en attente |
-| B1-10 | EER continue + OH | 500 mg/jour | Aucune aujourd'hui ; en attente | [24] [15] | À appliquer pour la dose et les références ; mentions en attente |
+| B1-7 | Dénutrition-SRI + OH | 500 mg/jour | pendant 10 jours minimum ; en IV ; majorer à 1g/jour pendant 10 jours en cas de dénutrition-SRI | [24] [14] [15] | En attente : 1 g/jour ? |
+| B1-8 | EER continue | 250 mg/jour | 100 à 300 mg/jour les 3 à 4 premiers jours ; 100 mg/jour à partir du 5ème jour | [24] | Validée |
+| B1-9 | EER continue + Dénutrition-SRI | 500 mg/jour | Aucune aujourd'hui ; en attente | [24] [14] | Validée pour la dose et les références ; mentions en attente |
+| B1-10 | EER continue + OH | 500 mg/jour | Aucune aujourd'hui ; en attente | [24] [15] | Validée pour la dose et les références ; mentions en attente |
 
 #### Alvityl et vitamine C (nutrition entérale)
 
@@ -224,10 +225,10 @@ triées par numéro.
 | # | Pathologies cochées | Affichage | Mentions | Références | Statut |
 |---|---|---|---|---|---|
 | K-1 | Toute sélection sans anorexie | Vit. K 10 mg par semaine | si pas de contre-indication médicale | [6] [7] [17] | Validée |
-| K-2 | Anorexie mentale | Vit. K, sans dose | sur avis médical | [6] [7] [17] | Validée ; références à appliquer (MN-3), aucune aujourd'hui |
+| K-2 | Anorexie mentale | Vit. K, sans dose | sur avis médical | [6] [7] [17] | Validée |
 | NC-1 | Aucune, Cirrhose, Dénutrition-SRI ou OH | Nutryelt 1 ampoule 10ml/jour ; Cernevit 1 ampoule 5ml/jour | aucune | [10] | Validée |
 | NC-2 | Anorexie mentale | Nutryelt 1 ampoule 10ml/jour ; Cernevit 1 ampoule 5ml/jour | aucune | [10] [13] | Validée |
-| NC-3 | EER continue | Nutryelt 2 ampoules 10ml/jour ; Cernevit 2 ampoules 5ml/jour | aucune | [10] [5] | Validée ; libellé « /jour » à appliquer (6.3) |
+| NC-3 | EER continue | Nutryelt 2 ampoules 10ml/jour ; Cernevit 2 ampoules 5ml/jour | aucune | [10] [5] | Validée |
 | C-3 | EER continue | Vit. C, sans dose | 250 mg/jour maximum ; incluse dans le Cernevit | aucune | À valider |
 
 #### Vitamine B6, vitamine B9 et zinc
@@ -243,9 +244,9 @@ triées par numéro.
 
 ### 6.3 Libellés
 
-- Les doses quotidiennes s'écrivent « /jour » : « 500 mg/j » (Vit. B1, Dénutrition-SRI en parentérale) devient
-  « 500 mg/jour » ; « 2 ampoules 10ml » et « 2 ampoule 5ml » (EER continue en parentérale) deviennent
-  « 2 ampoules 10ml/jour » et « 2 ampoules 5ml/jour ». À appliquer.
+- Les doses quotidiennes s'écrivent « /jour » : « 500 mg/jour » (Vit. B1, Dénutrition-SRI en parentérale, autrefois
+  « 500 mg/j ») ; « 2 ampoules 10ml/jour » et « 2 ampoules 5ml/jour » (EER continue en parentérale, autrefois
+  « 2 ampoules 10ml » et « 2 ampoule 5ml »). Validée.
 - « majorer à 1g/jour » n'est pas réécrit. En attente : la mention de l'OH est à revoir (B1-4).
 
 ## 7. Saisie des données cliniques
@@ -256,14 +257,16 @@ clinique.
 | # | Règle | Contrôle |
 |---|---|---|
 | D-1 | Les noms de pathologie et de type de nutrition s'écrivent dans les JSON exactement comme dans le domaine (`Pathology`, `NutritionType`). | Aucun |
-| D-2 | Un micronutriment porte le même nom dans toutes ses recommandations et dans les exclusions, sans espace en début ni en fin : la fusion compare les noms à l'identique ([#46](https://github.com/recos-diet/recos-diet/issues/46)). Aujourd'hui « Vit. B1 » et « Vit. K » s'écrivent avec une espace finale dans les recommandations qui remplacent la générale (MN-5). | À ajouter à `recos-data.spec.ts`, avec #46 |
+| D-2 | Un micronutriment porte le même nom dans toutes ses recommandations et dans les exclusions, sans espace en début ni en fin : la fusion compare les noms à l'identique ([#46](https://github.com/recos-diet/recos-diet/issues/46)). Une recommandation qui remplace la générale (MN-5) le déclare par `"replacesShared": true`, seulement dans une recommandation de pathologie dont le micronutriment a une recommandation générale. | `recos-data.spec.ts` |
 | D-3 | Une recommandation n'utilise que les clés connues, et ne retire que des mentions présentes dans le même fichier. | `recos-data.spec.ts` |
 | D-4 | Le nom d'un produit, qui l'identifie, n'est que son nom commercial, sans mention entre parenthèses : ses indications vont dans `indications` (PR-6), une liste éventuellement vide. | `products-data.spec.ts` |
 
 ## 8. En attente
 
 1. **B1-9 et B1-10 :** mentions affichées avec EER continue + Dénutrition-SRI ou OH. Soit les mentions de la pathologie
-   associée, sans « 100 mg/jour à partir du 5ème jour », soit aucune mention.
+   associée, sans « 100 mg/jour à partir du 5ème jour », soit aucune mention. En attendant, aucune ne s'affiche : la
+   Vit. B1 de l'EER continue retire celles de Dénutrition-SRI et d'OH (`excludedClauses`) ; la première réponse
+   reviendrait à supprimer ce retrait.
 2. **Vit. B1 sous OH :** la mention « majorer à 1g/jour pendant 10 jours en cas de dénutrition-SRI » est à revoir
    (B1-4). Avec Dénutrition-SRI + OH (B1-7), la case réponse porte « ~~OK~~ non », et la question sur 1 g/jour « non,
    à confirmer ».
@@ -285,6 +288,7 @@ clinique.
 | 2026-12-13 | Demande de l'équipe relayée par [#171](https://github.com/recos-diet/recos-diet/issues/171) : bouton « Nouveau patient » | P-6 |
 | 2026-12-13 | Demande de l'équipe relayée par [#169](https://github.com/recos-diet/recos-diet/issues/169) : produit unique avec EER continue, quel que soit l'IMC | PR-3, PR-5 |
 | 2026-12-14 | Implémentation de la refonte des débits cibles ([#42](https://github.com/recos-diet/recos-diet/issues/42)) : le bouton « Nouveau patient » remet aussi la carte des débits cibles dans son état d'ouverture, choix validé par le mainteneur | P-6 |
+| 2026-12-14 | Implémentation des règles de micronutriments du questionnaire du 2026-10-28 ([#46](https://github.com/recos-diet/recos-diet/issues/46)) : marqueur `replacesShared` pour la Vit. K sous anorexie, plus de retrait de la Vit. B1 sous EER continue ni d'espace finale ; mentions de B1-9 et B1-10 toujours en attente | MN-1, MN-3, MN-5, B1-1, B1-3, B1-8, B1-9 et B1-10 (dose et références), K-2, NC-3, section 6.3 ; contrôle de D-2 |
 
 ## Annexe : références citées
 
