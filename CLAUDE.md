@@ -223,6 +223,18 @@ Actions (`.github/workflows/`):
   confined to the root of its site and cannot reach the other one: the mirror targets the directory it lands in (`.`)
   and deletes there whatever the build no longer has. Production is backed up as a run artifact (30 days) before each
   deploy. `.htaccess` in the build output provides the SPA rewrite.
+- `production-check.yml`: every day at 05:17 UTC (`schedule`) and on *Run workflow*, runs
+  `.github/scripts/check-production.sh` against production: `/version.json` announces the latest GitHub release, every
+  file of `projects/web/src/assets/` in its tag (listed from the tag, not by hand) is served under `/assets/` with the
+  same SHA-256, the scripts and stylesheets of `index.html` answer, `http://` redirects with a 301 to `https://`, and
+  the certificate expires in more than 14 days. No secret, no environment: the site is public and the `GITHUB_TOKEN`
+  reads the release. A failure keeps the issue *Production : le contrôle quotidien échoue* open: the first failed run
+  opens it, each next one comments it, the first run that passes again closes it. Only the `report` job has
+  `issues: write`. Run it by hand after a deploy (`gh workflow run production-check.yml`) to close that issue at once.
+  The script runs locally too (`bash .github/scripts/check-production.sh [<url>]`, with `gh` signed in). GitHub only
+  runs a schedule from the default branch, and disables it after 60 days without activity on a public repository:
+  *Enable workflow* on its Actions page restores it. It does not cover the JavaScript bundles,
+  which have no reference outside the 7-day build artifact.
 - `lint-review.yml`: on pull requests only, `reviewdog/action-eslint` runs `eslint` (not `ng lint`) on
   `projects/*/src` and posts its findings on the lines the pull request adds or changes as review comments. Never
   blocking, the Lint job of `verify.yml` stays the gate. It is a separate workflow because it needs
