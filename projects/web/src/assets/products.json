@@ -121,6 +121,16 @@
       "proteinsGramsPerLiter": 56
     },
     {
+      "name": "SMOFKABIVEN E",
+      "indications": ["avec électrolytes"],
+      "nutritionType": "Parentérale",
+      "description": "Produit hypercalorique hyperprotidique destiné aux patients dénutris ou à risque de dénutrition ayant des besoins Kcal et protéines majorées; Alimentation <strong><u>AVEC</u></strong> électrolytes.",
+      "compatibleWithAnorexia": false,
+      "compatibleWithEer": false,
+      "kcalPerLiter": 1100,
+      "proteinsGramsPerLiter": 50
+    },
+    {
       "name": "SMOFKABIVEN PROTEINE N10",
       "indications": ["Réa", "CVVH"],
       "nutritionType": "Parentérale",
