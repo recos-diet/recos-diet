@@ -19,6 +19,7 @@ import {ProductDetail} from '@recos-diet/domain';
 import {MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatCardFooter} from '@angular/material/card';
 import {MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle} from '@angular/material/expansion';
 import {ProductIndicationsComponent} from '../../../nutrition/product-indications/product-indications.component';
+import {FrNumberPipe} from '../../../fr-number.pipe';
 
 @Component({
   selector: 'app-product-detail',
@@ -33,7 +34,8 @@ import {ProductIndicationsComponent} from '../../../nutrition/product-indication
     MatExpansionPanel,
     MatExpansionPanelHeader,
     MatExpansionPanelTitle,
-    ProductIndicationsComponent
+    ProductIndicationsComponent,
+    FrNumberPipe
   ]
 })
 export class ProductDetailComponent {

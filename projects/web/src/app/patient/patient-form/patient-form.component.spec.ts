@@ -56,6 +56,31 @@ describe('PatientFormComponent', () => {
   const errors = () => Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('mat-error'))
     .map(e => (e.textContent ?? '').trim());
 
+  const readonlyValue = (label: string) => {
+    const field = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('mat-form-field'))
+      .find(f => f.querySelector('mat-label')?.textContent?.trim() === label);
+    return (field?.querySelector('input[readonly]') as HTMLInputElement | null)?.value;
+  };
+
+  // DC-14 of docs/regles-recommandations.md: a decimal comma, no trailing zero
+  it('should display the weight of the header, the adjusted weight and the BMI with a decimal comma', async () => {
+    await type('weight', '76.5');
+
+    expect(fixture.nativeElement.querySelector('mat-panel-description').textContent).toContain('170cm/76,5kg');
+    // ideal weight 25 × 1.7² = 72.25, adjusted weight 72.25 + 0.25 × (76.5 − 72.25) = 73.3125
+    expect(readonlyValue('Poids ajusté (kg)')).toBe('73,3');
+    // 76.5 / 1.7² = 26.47
+    expect(readonlyValue('IMC')).toBe('26,5');
+  });
+
+  it('should display the BMI without a trailing zero', async () => {
+    await type('height', '200');
+    await type('weight', '88');
+
+    // 88 / 2² = 22
+    expect(readonlyValue('IMC')).toBe('22');
+  });
+
   it('should update patient size with valid values', async () => {
     await type('height', '180');
     await type('weight', '82.5');
