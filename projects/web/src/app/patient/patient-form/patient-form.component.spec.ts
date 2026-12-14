@@ -62,8 +62,36 @@ describe('PatientFormComponent', () => {
     return (field?.querySelector('input[readonly]') as HTMLInputElement | null)?.value;
   };
 
+  const header = () => (fixture.nativeElement.querySelector('mat-panel-description').textContent ?? '').trim();
+
+  const inputValue = (name: string) =>
+    (fixture.nativeElement.querySelector(`input[name=${name}]`) as HTMLInputElement).value;
+
+  describe('opening (P-2)', () => {
+
+    it('should open with empty fields, without error nor BMI, the header asking for the size', () => {
+      expect(inputValue('height')).toBe('');
+      expect(inputValue('weight')).toBe('');
+      expect(errors()).toEqual([]);
+      expect(readonlyValue('IMC')).toBe('');
+      expect(readonlyValue('Poids ajusté (kg)')).toBeUndefined();
+      expect(header()).toBe('Taille et poids à renseigner');
+    });
+
+    it('should wait for both the height and the weight to show the size and the BMI', async () => {
+      await type('height', '200');
+      expect(header()).toBe('Taille et poids à renseigner');
+      expect(readonlyValue('IMC')).toBe('');
+
+      await type('weight', '88');
+      expect(header()).toBe('200cm/88kg');
+      expect(readonlyValue('IMC')).toBe('22');
+    });
+  });
+
   // DC-14 of docs/regles-recommandations.md: a decimal comma, no trailing zero
   it('should display the weight of the header, the adjusted weight and the BMI with a decimal comma', async () => {
+    await type('height', '170');
     await type('weight', '76.5');
 
     expect(fixture.nativeElement.querySelector('mat-panel-description').textContent).toContain('170cm/76,5kg');
@@ -96,6 +124,9 @@ describe('PatientFormComponent', () => {
     {name: 'weight', value: '0.5', message: 'Poids attendu entre 10 et 700 kg'},
   ].forEach(param => {
     it(`should keep patient size and show an error when ${param.name} is '${param.value}'`, async () => {
+      await type('height', '170');
+      await type('weight', '70');
+
       await type(param.name, param.value);
       expect(patient.heightCm).toBe(170);
       expect(patient.weightKg).toBe(70);
@@ -115,26 +146,25 @@ describe('PatientFormComponent', () => {
       fixture.detectChanges();
     }
 
-    const inputValue = (name: string) =>
-      (fixture.nativeElement.querySelector(`input[name=${name}]`) as HTMLInputElement).value;
-
-    it('should restore the opening size', async () => {
+    it('should empty the height and the weight, without error', async () => {
       await type('height', '180');
       await type('weight', '82.5');
 
       await clickNewPatient();
 
-      expect(patient.heightCm).toBe(170);
-      expect(patient.weightKg).toBe(70);
-      expect(inputValue('height')).toBe('170');
-      expect(inputValue('weight')).toBe('70');
-      expect(fixture.nativeElement.querySelector('mat-panel-description').textContent).toContain('170cm/70kg');
+      expect(patient.heightCm).toBeUndefined();
+      expect(patient.weightKg).toBeUndefined();
+      expect(inputValue('height')).toBe('');
+      expect(inputValue('weight')).toBe('');
+      expect(readonlyValue('IMC')).toBe('');
+      expect(errors()).toEqual([]);
+      expect(header()).toBe('Taille et poids à renseigner');
     });
 
     it('should explain what the button does in a tooltip', () => {
       const tooltip = fixture.debugElement.query(By.directive(MatTooltip)).injector.get(MatTooltip);
 
-      expect(tooltip.message).toContain('Efface les saisies du patient courant');
+      expect(tooltip.message).toContain('Efface les saisies du patient courant : ni taille ni poids, aucune pathologie');
       expect(tooltip.message).toContain('débits cibles en phase 1, sans cas particulier ni apport non nutritionnel');
     });
 
@@ -144,7 +174,7 @@ describe('PatientFormComponent', () => {
 
       await clickNewPatient();
 
-      expect(inputValue('height')).toBe('170');
+      expect(inputValue('height')).toBe('');
       expect(errors()).toEqual([]);
     });
   });

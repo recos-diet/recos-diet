@@ -24,6 +24,9 @@ export interface PatientSize {
 
 }
 
+/**
+ * A patient whose height and weight are both known.
+ */
 export interface PatientInfo {
   readonly heightCm: number;
   readonly weightKg: number
@@ -31,38 +34,55 @@ export interface PatientInfo {
   readonly adjustedWeightKg: number
 }
 
-const defaultPatientSize = {
-  heightCm: 170,
-  weightKg: 70
-}
-
-export class Patient implements PatientInfo {
+/**
+ * The patient entered by the user. At opening, and after a new patient (P-6), neither its height nor its weight is
+ * known (P-2): the BMI and the adjusted weight stay undefined, and no PatientInfoUpdatedEvent is published, until both
+ * are entered.
+ */
+export class Patient {
 
   static readonly IDEAL_BMI = 25
   static readonly HEIGHT_CM = {min: 100, max: 300}
   static readonly WEIGHT_KG = {min: 10, max: 700}
 
-  heightCm!: number;
-  weightKg!: number;
-  bmi!: number;
-  adjustedWeightKg!: number;
+  heightCm?: number;
+  weightKg?: number;
+  /**
+   * Undefined until both the height and the weight are known.
+   */
+  bmi?: number;
+  /**
+   * Undefined until both the height and the weight are known.
+   */
+  adjustedWeightKg?: number;
 
   constructor(private events: DomainEventBus) {
-    this.updateSize(defaultPatientSize);
-    this.events.subscribe(NewPatientEvent, () => this.updateSize(defaultPatientSize));
+    this.events.subscribe(NewPatientEvent, () => this.forgetSize());
   }
 
   /**
-   * Replaces the current patient with a new one: the patient, the pathologies, the nutrition type and the product
-   * return to their opening state (rule P-6).
+   * Replaces the current patient with a new one: the whole site returns to its opening state, the patient without
+   * height nor weight (rule P-6).
    */
   newPatient() {
     this.events.publish(new NewPatientEvent());
   }
 
   /**
+   * @return the patient once both its height and its weight are known, undefined before
+   */
+  getInfo(): PatientInfo | undefined {
+    const {heightCm, weightKg, bmi, adjustedWeightKg} = this;
+    if (heightCm === undefined || weightKg === undefined || bmi === undefined || adjustedWeightKg === undefined) {
+      return undefined;
+    }
+    return {heightCm, weightKg, bmi, adjustedWeightKg};
+  }
+
+  /**
    * Updates the patient size. Undefined fields are left unchanged.
    * If a given value is not a finite number within bounds, nothing is updated and no event is published.
+   * Once both the height and the weight are known, computes the BMI and the adjusted weight and publishes them.
    * @return true if the update has been applied
    */
   updateSize(patientSize: Partial<PatientSize>): boolean {
@@ -70,35 +90,41 @@ export class Patient implements PatientInfo {
       !Patient.isValid(patientSize.weightKg, Patient.WEIGHT_KG)) {
       return false;
     }
-    this.heightCm = patientSize.heightCm ?? this.heightCm;
-    this.weightKg = patientSize.weightKg ?? this.weightKg;
-    this.bmi = this.computeBMI();
-    this.adjustedWeightKg = this.computeAdjustedWeight();
-    this.events.publish(new PatientInfoUpdatedEvent(this));
+    const heightCm = patientSize.heightCm ?? this.heightCm;
+    const weightKg = patientSize.weightKg ?? this.weightKg;
+    this.heightCm = heightCm;
+    this.weightKg = weightKg;
+    if (heightCm === undefined || weightKg === undefined) {
+      return true;
+    }
+    const bmi = Patient.bmi(weightKg, heightCm / 100);
+    const adjustedWeightKg = Patient.isOverweightBmi(bmi) ? Patient.adjustWeight(heightCm, weightKg) : weightKg;
+    this.bmi = bmi;
+    this.adjustedWeightKg = adjustedWeightKg;
+    this.events.publish(new PatientInfoUpdatedEvent({heightCm, weightKg, bmi, adjustedWeightKg}));
     return true;
+  }
+
+  private forgetSize() {
+    this.heightCm = undefined;
+    this.weightKg = undefined;
+    this.bmi = undefined;
+    this.adjustedWeightKg = undefined;
   }
 
   private static isValid(value: number | undefined, bounds: {min: number, max: number}): boolean {
     return value === undefined || (Number.isFinite(value) && value >= bounds.min && value <= bounds.max);
   }
 
-  private computeBMI(): number {
-    const weightKg = this.weightKg;
-    const heightCm = this.heightCm;
-    const heightM = heightCm / 100;
-    return Patient.bmi(weightKg, heightM)
-  }
-
-  private computeAdjustedWeight(): number {
-    if (this.isOverweight()) {
-      return Patient.adjustWeight(this.heightCm, this.weightKg);
-    } else {
-      return this.weightKg;
-    }
-  }
-
+  /**
+   * @return false while the BMI is unknown
+   */
   isOverweight(): boolean {
-    return this.bmi > Patient.IDEAL_BMI;
+    return this.bmi !== undefined && Patient.isOverweightBmi(this.bmi);
+  }
+
+  private static isOverweightBmi(bmi: number): boolean {
+    return bmi > Patient.IDEAL_BMI;
   }
 
   private static bmi(weightKg: number, heightM: number): number {

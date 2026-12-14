@@ -15,5 +15,9 @@
   -->
 
 <app-non-nutritional-intakes></app-non-nutritional-intakes>
-<app-phase-strip></app-phase-strip>
-<app-phase-detail></app-phase-detail>
+@if (patientKnown()) {
+  <app-phase-strip></app-phase-strip>
+  <app-phase-detail></app-phase-detail>
+} @else {
+  <p class="unknown-patient">Renseignez la taille et le poids du patient pour calculer les débits cibles.</p>
+}

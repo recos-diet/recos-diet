@@ -20,7 +20,11 @@
       <fa-icon [icon]="faUserInjured" aria-hidden="true"></fa-icon>&nbsp;Patient
     </mat-panel-title>
     <mat-panel-description>
-      {{patient.heightCm | frNumber}}cm/{{patient.weightKg | frNumber: 1}}kg
+      @if (patient.getInfo(); as info) {
+        {{info.heightCm | frNumber}}cm/{{info.weightKg | frNumber: 1}}kg
+      } @else {
+        Taille et poids à renseigner
+      }
     </mat-panel-description>
   </mat-expansion-panel-header>
 
@@ -81,7 +85,7 @@
 
   <mat-action-row>
     <button matButton="outlined" type="button" (click)="newPatient(patientForm)"
-            matTooltip="Efface les saisies du patient courant : taille et poids par défaut, aucune pathologie, nutrition entérale et son produit par défaut, débits cibles en phase 1, sans cas particulier ni apport non nutritionnel">
+            matTooltip="Efface les saisies du patient courant : ni taille ni poids, aucune pathologie, nutrition entérale et son produit par défaut, débits cibles en phase 1, sans cas particulier ni apport non nutritionnel">
 
       <fa-icon [icon]="faEraser" aria-hidden="true"></fa-icon>&nbsp;Nouveau patient
     </button>

@@ -30,6 +30,7 @@ import {SelectedPathologiesEvent} from './pathologies/pathologies.event';
 import {SelectedNutritionTypeEvent} from './nutrition/nutrition.events';
 import {SelectedProductEvent} from './nutrition/products.events';
 import {DailyTargetFlowsUpdatedEvent} from './target-flows/daily-target-flows.events';
+import {PatientInfoUpdatedEvent} from './patient/patient.events';
 import {TargetFlowPhaseDefinition} from './target-flows/daily-target-flows';
 import {FlowUnit, NonNutritionalIntakeDefinition} from './target-flows/non-nutritional-intakes';
 import {EventsCaptor} from './shared.spec';
@@ -140,14 +141,38 @@ describe('Domain', () => {
 
   describe('new patient', () => {
 
-    it('should open on the default patient, without pathology, with the default product', () => {
+    it('should open without height nor weight, without pathology, with the default product (P-2)', () => {
       expect(openingState()).toEqual(expect.objectContaining({
-        heightCm: 170,
-        weightKg: 70,
+        heightCm: undefined,
+        weightKg: undefined,
         pathologies: [],
         nutritionType: NutritionType.ENTERALE,
         product: 'Nutrison Protein Plus Energy',
       }));
+      expect(domain.patient.bmi).toBeUndefined();
+      expect(domain.pathologies.isPathologySelectable(Pathology.ANOREXIE_MENTALE)).toBe(false);
+    });
+
+    it('should compute no target flow until both the height and the weight are known (DC-3)', () => {
+      expect(domain.targetFlows.getPhases()).toEqual([]);
+      expect(domain.targetFlows.getSelectedPhase()).toBeUndefined();
+
+      domain.patient.updateSize({heightCm: 170});
+      expect(domain.targetFlows.getPhases()).toEqual([]);
+
+      domain.patient.updateSize({weightKg: 70});
+      expect(domain.targetFlows.getPhases().map(phase => phase.rank)).toEqual([1, 2, 3]);
+      expect(domain.targetFlows.getSelectedPhase()?.rank).toBe(1);
+    });
+
+    it('should select obesity as soon as the bmi reaches 30 from the opening state (PA-1)', () => {
+      domain.patient.updateSize({heightCm: 160});
+      expect(domain.pathologies.selectedPathologies).toEqual([]);
+
+      domain.patient.updateSize({weightKg: 110});
+
+      expect(domain.pathologies.selectedPathologies).toEqual([Pathology.OBESITE]);
+      expect(domain.products.getSelectedProduct()?.name).toBe('Nutrison Protein Plus Energy');
     });
 
     it('should return to the opening state from a patient with EER in parenteral nutrition', () => {
@@ -177,7 +202,7 @@ describe('Domain', () => {
 
     it('should return to the opening state from an anorexic patient', () => {
       const opening = openingState();
-      domain.patient.updateSize({weightKg: 45});
+      domain.patient.updateSize({heightCm: 170, weightKg: 45});
       domain.pathologies.addPathologyToSelection(Pathology.ANOREXIE_MENTALE);
       domain.nutrition.selectNutritionType(NutritionType.PARENTERALE);
       expect(domain.products.getSelectedProduct()?.name).toBe('Periolimel N4E');
@@ -189,6 +214,8 @@ describe('Domain', () => {
     });
 
     it('should open the target flows on phase 1, without special case nor non-nutritional intake', () => {
+      domain.patient.updateSize({heightCm: 170, weightKg: 70});
+
       expect(openingState().selectedPhase).toBe(1);
       expect(domain.nonNutritionalIntakes.getIntakes().filter(intake => intake.selected)).toEqual([]);
       expect(domain.targetFlows.getPhases().map(phase => phase.rank)).toEqual([1, 2, 3]);
@@ -197,6 +224,7 @@ describe('Domain', () => {
 
     it('should return the target flows to their opening state', () => {
       const opening = openingState();
+      domain.patient.updateSize({heightCm: 170, weightKg: 70});
       domain.targetFlows.selectPhase(3);
       domain.targetFlows.selectSpecialCase(true);
       domain.nonNutritionalIntakes.select('Propofol', true);
@@ -207,6 +235,7 @@ describe('Domain', () => {
       domain.patient.newPatient();
 
       expect(openingState()).toEqual(opening);
+      expect(domain.nonNutritionalIntakes.getEnergyPerKg()).toBeUndefined();
     });
 
     it('should forget the last selected product of each nutrition type', () => {
@@ -222,6 +251,7 @@ describe('Domain', () => {
     });
 
     it('should end with the events of the opening state, for the views', () => {
+      domain.patient.updateSize({heightCm: 160, weightKg: 110});
       domain.pathologies.addPathologyToSelection(Pathology.OH);
       domain.nutrition.selectNutritionType(NutritionType.PARENTERALE);
       domain.products.selectProduct('Olimel N9');
@@ -235,21 +265,23 @@ describe('Domain', () => {
       expect(pathologiesCaptor.raisedEvents.at(-1)?.pathologies).toEqual([]);
       expect(nutritionTypeCaptor.raisedEvents.at(-1)?.selectedNutritionType).toBe(NutritionType.ENTERALE);
       expect(productCaptor.raisedEvents.at(-1)?.selectedProduct).toBe('Nutrison Protein Plus Energy');
-      expect(targetFlowsCaptor.raisedEvents.at(-1)?.phases).toEqual(domain.targetFlows.getPhases());
+      expect(targetFlowsCaptor.raisedEvents.at(-1)?.phases).toEqual([]);
+      expect(targetFlowsCaptor.raisedEvents.at(-1)?.selectedPhase).toBeUndefined();
       [pathologiesCaptor, nutritionTypeCaptor, productCaptor, targetFlowsCaptor].forEach(captor => captor.close());
     });
 
-    it('should publish nothing but the patient update when the site is in its opening state', () => {
+    it('should publish nothing when the site is in its opening state', () => {
+      const patientCaptor = new EventsCaptor(PatientInfoUpdatedEvent, events);
       const pathologiesCaptor = new EventsCaptor(SelectedPathologiesEvent, events);
       const nutritionTypeCaptor = new EventsCaptor(SelectedNutritionTypeEvent, events);
       const productCaptor = new EventsCaptor(SelectedProductEvent, events);
+      const targetFlowsCaptor = new EventsCaptor(DailyTargetFlowsUpdatedEvent, events);
+      const captors = [patientCaptor, pathologiesCaptor, nutritionTypeCaptor, productCaptor, targetFlowsCaptor];
 
       domain.patient.newPatient();
 
-      pathologiesCaptor.expectEventsCount(0);
-      nutritionTypeCaptor.expectEventsCount(0);
-      productCaptor.expectEventsCount(0);
-      [pathologiesCaptor, nutritionTypeCaptor, productCaptor].forEach(captor => captor.close());
+      captors.forEach(captor => captor.expectEventsCount(0));
+      captors.forEach(captor => captor.close());
     });
   });
 });

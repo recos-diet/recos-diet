@@ -354,15 +354,33 @@ describe('DailyTargetFlows', () => {
 
     beforeEach(() => openReferencePatient());
 
+    it('should forget the patient: no phase until the new one is known (P-2, DC-3)', () => {
+      events.publish(new NewPatientEvent());
+
+      expect(targetFlows.getPhases()).toEqual([]);
+      expect(targetFlows.getSelectedPhase()).toBeUndefined();
+      expect(captor.raisedEvents.at(-1)).toEqual(new DailyTargetFlowsUpdatedEvent([]));
+    });
+
     it('should return to phase 1 without the special case', () => {
       targetFlows.selectPhase(3);
       targetFlows.selectSpecialCase(true);
 
       events.publish(new NewPatientEvent());
+      events.publish(new PatientInfoUpdatedEvent(PATIENT_70_KG));
 
       expect(targetFlows.getSelectedPhase()?.rank).toBe(1);
       expect(phase(3).specialCase?.selected).toBe(false);
-      expect(captor.raisedEvents.at(-1)?.selectedPhase.rank).toBe(1);
+      expect(captor.raisedEvents.at(-1)?.selectedPhase?.rank).toBe(1);
+    });
+
+    it('should publish nothing when no patient was known yet', () => {
+      events.publish(new NewPatientEvent());
+      const published = captor.raisedEvents.length;
+
+      events.publish(new NewPatientEvent());
+
+      captor.expectEventsCount(published);
     });
   });
 

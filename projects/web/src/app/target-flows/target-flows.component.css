@@ -30,3 +30,6 @@
   display: grid;
   gap: 16px;
 }
+
+/* in place of the strip and the steps, in the colors of the information of the phase (DC-3) */
+.unknown-patient { margin: 0; color: #0c5460; background: #d1ecf1; border: 1px solid #bee5eb; border-radius: 4px; padding: 6px 12px; }

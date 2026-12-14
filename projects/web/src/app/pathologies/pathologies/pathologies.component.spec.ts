@@ -37,7 +37,7 @@ describe('PathologiesComponent', () => {
   beforeEach(async () => {
     const bus = new InMemoryDomainEventBus();
     pathologies = new Pathologies(bus);
-    // the patient comes after the pathologies, which receive its opening size (170 cm, 70 kg: BMI 24.2)
+    // opening without height nor weight (P-2): the BMI is unknown
     patient = new Patient(bus);
     await TestBed.configureTestingModule({
       imports: [PathologiesComponent],
@@ -93,7 +93,15 @@ describe('PathologiesComponent', () => {
 
   describe('obesity', () => {
 
-    it('should be disabled and explain why when the BMI is below 30', () => {
+    it('should be unchecked, disabled and explain why while the BMI is unknown', () => {
+      expect(itemOf(Pathology.OBESITE).checkbox.checked).toBe(false);
+      expect(itemOf(Pathology.OBESITE).checkbox.disabled).toBe(true);
+      expect(disabledReasonOf(Pathology.OBESITE)).toBe(OBESITY_REASON);
+    });
+
+    it('should be disabled and explain why when the BMI is below 30', async () => {
+      await updateSize(170, 70);
+
       expect(itemOf(Pathology.OBESITE).checkbox.disabled).toBe(true);
       expect(disabledReasonOf(Pathology.OBESITE)).toBe(OBESITY_REASON);
     });
@@ -110,7 +118,14 @@ describe('PathologiesComponent', () => {
 
   describe('anorexia', () => {
 
-    it('should be disabled and explain why when the BMI is at least 18', () => {
+    it('should be disabled and explain why while the BMI is unknown', () => {
+      expect(itemOf(Pathology.ANOREXIE_MENTALE).checkbox.disabled).toBe(true);
+      expect(disabledReasonOf(Pathology.ANOREXIE_MENTALE)).toBe(ANOREXIA_REASON);
+    });
+
+    it('should be disabled and explain why when the BMI is at least 18', async () => {
+      await updateSize(170, 70);
+
       expect(itemOf(Pathology.ANOREXIE_MENTALE).checkbox.disabled).toBe(true);
       expect(disabledReasonOf(Pathology.ANOREXIE_MENTALE)).toBe(ANOREXIA_REASON);
     });

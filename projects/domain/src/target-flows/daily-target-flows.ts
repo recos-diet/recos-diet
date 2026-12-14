@@ -164,7 +164,7 @@ const FIRST_RANK = 1;
 /**
  * The target flows by phase (rules DC-3 to DC-13 of docs/regles-recommandations.md). Computes every phase offered to
  * the patient, and keeps the phase chosen by the physician and the special case of the last phase. A new patient (P-6)
- * returns to phase 1 without the special case.
+ * is unknown, hence without phases, and returns to phase 1 without the special case.
  */
 export class DailyTargetFlows {
 
@@ -199,6 +199,7 @@ export class DailyTargetFlows {
       }
     });
     this.events.subscribe(NewPatientEvent, () => {
+      this.patient = undefined;
       this.selectedRank = FIRST_RANK;
       this.specialCaseSelected = false;
       this.update();
@@ -238,6 +239,7 @@ export class DailyTargetFlows {
 
   /**
    * A phase that is no longer offered gives way to the first phase, which stays selected afterwards (DC-10).
+   * Without a known patient or product, there is no phase (DC-3).
    */
   private update() {
     const offeredRanks = this.offeredRanks();
@@ -247,6 +249,7 @@ export class DailyTargetFlows {
     const patient = this.patient;
     const nutrition = this.nutrition;
     if (!patient || !nutrition) {
+      this.clearPhases();
       return;
     }
     this.phases = offeredRanks.map(rank => this.phase(rank, patient, nutrition));
@@ -255,6 +258,16 @@ export class DailyTargetFlows {
       throw new Error(`No phase ${this.selectedRank} among the phases offered`);
     }
     this.events.publish(new DailyTargetFlowsUpdatedEvent(this.phases, selectedPhase));
+  }
+
+  /**
+   * Publishes only if phases were shown: before the first patient, there is nothing to clear.
+   */
+  private clearPhases() {
+    if (this.phases.length > 0) {
+      this.phases = [];
+      this.events.publish(new DailyTargetFlowsUpdatedEvent([]));
+    }
   }
 
   private phase(rank: number, patient: PatientInfo, nutrition: NutritionInfo): TargetFlowPhase {

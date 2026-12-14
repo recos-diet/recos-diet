@@ -26,7 +26,8 @@ import {Pathology} from './pathologies.data';
  * - anorexia can only be selected below a BMI of 18, and is unselected when the BMI reaches it (PA-2);
  * - anorexia excludes every other pathology: selecting it unselects them, and they cannot be selected while it is
  *   (PA-3). Unselecting it restores nothing.
- * A new patient (P-6) has no pathology but obesity, which still follows the BMI.
+ * While the BMI is unknown, at opening and after a new patient (P-2, P-6), no pathology is selected, obesity included,
+ * and anorexia cannot be selected.
  */
 export class Pathologies {
 
@@ -40,9 +41,7 @@ export class Pathologies {
    */
   selectablePathologies: Pathology[];
 
-  private anorexiaAllowed = true;
-
-  private patientIsObese = false;
+  private anorexiaAllowed = false;
 
   constructor(private events: DomainEventBus) {
     this.selectablePathologies = this.computeSelectablePathologies();
@@ -91,19 +90,18 @@ export class Pathologies {
    */
   private updatePatientInfo(patient: PatientInfo) {
     this.anorexiaAllowed = patient.bmi < Pathologies.ANOREXIA_EXCLUDED_BMI;
-    this.patientIsObese = Pathologies.hasObesity(patient);
-    const pathologies = this.allowedSelection(this.patientIsObese ?
+    const pathologies = this.allowedSelection(Pathologies.hasObesity(patient) ?
       this.selectionWithObesity() :
       this.selectedPathologies.filter(pathology => pathology !== Pathology.OBESITE));
     this.updateSelection(pathologies);
   }
 
   /**
-   * Keeps obesity if the BMI known so far calls for it: the new patient may come before or after the patient
-   * update that goes with it.
+   * The new patient has no BMI yet.
    */
   private selectNewPatientPathologies() {
-    this.updateSelection(this.patientIsObese ? [Pathology.OBESITE] : []);
+    this.anorexiaAllowed = false;
+    this.updateSelection([]);
   }
 
   private updateSelection(pathologies: Pathology[]) {
