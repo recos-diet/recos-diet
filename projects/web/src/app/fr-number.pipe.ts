@@ -34,7 +34,10 @@ export function formatFrNumber(value: number, maximumFractionDigits = 0): string
 @Pipe({name: 'frNumber'})
 export class FrNumberPipe implements PipeTransform {
 
-  transform(value: number, maximumFractionDigits = 0): string {
-    return formatFrNumber(value, maximumFractionDigits);
+  /**
+   * @return an empty text for an unknown value, such as the BMI of a patient without height or weight
+   */
+  transform(value: number | undefined, maximumFractionDigits = 0): string {
+    return value === undefined ? '' : formatFrNumber(value, maximumFractionDigits);
   }
 }

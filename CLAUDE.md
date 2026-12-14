@@ -116,9 +116,14 @@ other directly; they communicate exclusively via events.
   of phase 3, both held by the domain. `NonNutritionalIntakes` holds the non-nutritional intakes entered (propofol,
   glucosé, CVVH citrate) and publishes their energy in `NonNutritionalIntakesUpdatedEvent`, which `DailyTargetFlows`
   adds to the real energy of each step, never to its flow.
+- The patient opens without height nor weight (rule P-2): `Patient` publishes `PatientInfoUpdatedEvent` only once both
+  are known, so at opening no BMI, no obesity and no target flow exist yet (`getPhases()` is empty). A sub-domain that
+  derives something from the patient starts without it.
 - `Patient.newPatient()` (the « Nouveau patient » button, rule P-6) publishes `NewPatientEvent`: Patient, Pathologies,
   Nutrition, Products, DailyTargetFlows and NonNutritionalIntakes each return to their opening state, in any order, and
-  publish their usual events for the views. A sub-domain that holds a new user input subscribes to it too.
+  publish their usual events for the views. No `PatientInfoUpdatedEvent` follows: the sub-domains that hold the patient
+  (or its BMI, its adjusted weight) forget it on `NewPatientEvent`. A sub-domain that holds a new user input subscribes
+  to it too.
 - Anything the web app needs must be exported from `public-api.ts`; that file is what the `@recos-diet/domain`
   alias resolves to.
 

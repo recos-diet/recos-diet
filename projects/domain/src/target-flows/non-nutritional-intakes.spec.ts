@@ -145,6 +145,17 @@ describe('NonNutritionalIntakes', () => {
       expect(captor.raisedEvents.at(-1)?.energyPerKg).toBeCloseTo(3.3, 6);
     });
 
+    it('should forget the adjusted weight for a new patient (P-2)', () => {
+      events.publish(new PatientInfoUpdatedEvent({heightCm: 170, weightKg: 70, bmi: 24.22, adjustedWeightKg: 70}));
+
+      events.publish(new NewPatientEvent());
+      intakes.select('Propofol', true);
+      intakes.updateFlow('Propofol', 10);
+
+      expect(intakes.getEnergyPerKg()).toBeUndefined();
+      expect(captor.raisedEvents.at(-1)?.energyPerKg).toBeUndefined();
+    });
+
     it('should count a zero flow as no energy', () => {
       intakes.select('Propofol', true);
       intakes.updateFlow('Propofol', 0);

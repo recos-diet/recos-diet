@@ -301,6 +301,43 @@ describe('TargetFlowsComponent', () => {
     expect(await (await checkbox('Propofol')).isChecked()).toBe(false);
     expect(flowInput('Propofol')).toBeNull();
     expect(host().querySelector('.nn-total')).toBeNull();
+    expect(tabs()).toEqual([]);
+
+    events.publish(new PatientInfoUpdatedEvent({heightCm: 170, weightKg: 70, bmi: 24.22, adjustedWeightKg: 70}));
+    await render();
     expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
+  });
+
+  describe('without height nor weight (P-2, DC-3)', () => {
+
+    const message = () => host().querySelector('.unknown-patient');
+
+    beforeEach(async () => {
+      events.publish(new NewPatientEvent());
+      await render();
+    });
+
+    it('should ask for the height and the weight instead of showing the phases', () => {
+      expect(text(message())).toBe('Renseignez la taille et le poids du patient pour calculer les débits cibles.');
+      expect(tabs()).toEqual([]);
+      expect(panel()).toBeNull();
+    });
+
+    it('should show the phases as soon as the patient is known', async () => {
+      events.publish(new PatientInfoUpdatedEvent({heightCm: 170, weightKg: 70, bmi: 24.22, adjustedWeightKg: 70}));
+      await render();
+
+      expect(message()).toBeNull();
+      expect(tabs()).toHaveLength(3);
+      expect(text(panel())).toContain('Débit cible 12 mL/h');
+    });
+
+    it('should total the non-nutritional intakes in kcal/j only', async () => {
+      await (await checkbox('Propofol')).check();
+      await render();
+      await typeFlow('Propofol', '10');
+
+      expect(text(host().querySelector('.nn-total'))).toBe('Total des apports non nutritionnels 264 kcal/j');
+    });
   });
 });

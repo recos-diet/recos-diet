@@ -87,8 +87,9 @@ export class PatientFormComponent {
   }
 
   /**
-   * The whole site returns to its opening state. The form is reset too: an invalid entry, which the patient ignored,
-   * would otherwise stay in its field.
+   * The whole site returns to its opening state, the patient without height nor weight (P-2). The form is reset too:
+   * an invalid entry, which the patient ignored, would otherwise stay in its field, and the emptied fields show no
+   * error until they are touched again.
    */
   newPatient(patientForm: NgForm): void {
     this.patient.newPatient();
@@ -96,9 +97,10 @@ export class PatientFormComponent {
   }
 
   shouldDisplayAdjustedWeight(): boolean {
-    return this.patient.isOverweight() &&
-      this.round(this.patient.adjustedWeightKg, 1) <
-      this.round(this.patient.weightKg, 1)
+    const patientInfo = this.patient.getInfo();
+    return patientInfo !== undefined && this.patient.isOverweight() &&
+      this.round(patientInfo.adjustedWeightKg, 1) <
+      this.round(patientInfo.weightKg, 1)
   }
 
   private static intValueFromInput(event: Event): number {

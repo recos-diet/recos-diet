@@ -59,8 +59,14 @@
   @if (anyIntakeSelected()) {
     <div class="nn-total">
       <span>Total des apports non nutritionnels</span>
-      <b>{{ (nonNutritionalIntakes().energyPerKg ?? 0) | frNumber: 1 }} kcal/kg/j</b>
-      <span class="alt">soit {{ nonNutritionalIntakes().energy | frNumber }} kcal/j</span>
+      <!-- per kg only once the weight of the patient is known (P-2) -->
+      @let energyPerKg = nonNutritionalIntakes().energyPerKg;
+      @if (energyPerKg !== undefined) {
+        <b>{{ energyPerKg | frNumber: 1 }} kcal/kg/j</b>
+        <span class="alt">soit {{ nonNutritionalIntakes().energy | frNumber }} kcal/j</span>
+      } @else {
+        <b>{{ nonNutritionalIntakes().energy | frNumber }} kcal/j</b>
+      }
     </div>
   }
 </section>

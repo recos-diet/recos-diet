@@ -26,11 +26,11 @@ Les numéros entre crochets sont ceux de la page Bibliographie de l'application 
 | # | Règle | Statut |
 |---|---|---|
 | P-1 | La taille se saisit en centimètres entiers, entre 100 et 300 cm (une partie décimale est ignorée) ; le poids, entre 10 et 700 kg, accepte les décimales. Une valeur hors bornes ou non numérique est ignorée : rien n'est recalculé. | À valider |
-| P-2 | À l'ouverture, le patient mesure 170 cm et pèse 70 kg ([#50](https://github.com/recos-diet/recos-diet/issues/50)). | À valider |
+| P-2 | À l'ouverture, le patient n'a ni taille ni poids : les deux champs sont vides, l'en-tête du panneau Patient affiche « Taille et poids à renseigner », l'IMC et le poids ajusté ne s'affichent pas, aucune pathologie n'est cochée, Anorexie mentale ne peut pas l'être tant que l'IMC n'est pas connu (PA-2), et aucun débit cible ne s'affiche (DC-3). L'IMC, le poids ajusté, Obésité (PA-1) et les débits cibles se calculent dès que la taille et le poids sont tous deux saisis ([#50](https://github.com/recos-diet/recos-diet/issues/50)). | Validée |
 | P-3 | IMC = poids (kg) / taille (m)². Il s'affiche au dixième, comme le poids dans l'en-tête du panneau Patient, avec une virgule et sans zéro final (DC-14). | À valider |
 | P-4 | Poids ajusté : si l'IMC dépasse 25, poids idéal + 0,25 × (poids − poids idéal), avec poids idéal = 25 × taille (m)² ; sinon, poids réel. Il ne s'affiche que s'il est inférieur au poids réel, les deux arrondis au dixième, et s'affiche lui aussi au dixième, sans zéro final (DC-14). Il cite aujourd'hui [2] et [23] ; source à citer : [#136](https://github.com/recos-diet/recos-diet/issues/136). | Validée |
 | P-5 | Les cibles par kilo (kcal/kg/j, g/kg/j) se calculent sur le poids ajusté. | Validée |
-| P-6 | Le bouton « Nouveau patient » du panneau Patient remet le site dans son état d'ouverture : la taille et le poids de P-2, aucune pathologie (Obésité suit l'IMC, PA-1), la nutrition entérale (PR-1) et son produit par défaut (PR-4), les débits cibles en phase 1 (DC-4) sans cas particulier (DC-11) ni apport non nutritionnel (DC-12). Le dernier produit choisi pour chaque type est oublié, comme en PR-5 ([#171](https://github.com/recos-diet/recos-diet/issues/171)). | Validée |
+| P-6 | Le bouton « Nouveau patient » du panneau Patient remet le site dans son état d'ouverture : le patient sans taille ni poids (P-2), aucune pathologie, la nutrition entérale (PR-1) et son produit par défaut (PR-4), les débits cibles en phase 1 (DC-4) sans cas particulier (DC-11) ni apport non nutritionnel (DC-12). Le dernier produit choisi pour chaque type est oublié, comme en PR-5 ([#171](https://github.com/recos-diet/recos-diet/issues/171)). | Validée |
 
 ## 2. Sélection des pathologies
 
@@ -97,7 +97,7 @@ protéique du produit (g/L), `A` apports énergétiques non nutritionnels (kcal/
 
 | # | Règle | Statut |
 |---|---|---|
-| DC-3 | Aucun débit ne s'affiche tant que le patient et le produit ne sont pas connus. | À valider |
+| DC-3 | Aucun débit ne s'affiche tant que la taille et le poids du patient ne sont pas saisis (P-2) : à la place de la frise et des paliers, la carte Débits cibles affiche « Renseignez la taille et le poids du patient pour calculer les débits cibles. » Les apports non nutritionnels restent saisissables, et leur total ne s'affiche alors qu'en kcal/j. Le produit, lui, est toujours connu (PR-4). | Validée |
 | DC-4 | Trois phases (tableau ci-dessous) ; le médecin en choisit une dans la frise (DC-10), la phase 1 par défaut, et seule celle-ci s'affiche. En phases 2 et 3, la réalimentation est progressive : tous les paliers de la phase s'affichent, dans l'ordre de progression. | Validée |
 | DC-5 | Anorexie mentale : seule la phase 1 est proposée, avec les mêmes chiffres. Les autres pathologies n'ont aucun effet sur les phases, les paliers, la cible protéique ni le cas particulier 30 (DC-11). | Validée |
 | DC-6 | Débit cible `D = P × E / K × 1000 / 24` (mL/h), sur 24 h, arrondi à l'entier le plus proche ; le débit avant arrondi ne s'affiche pas. L'énergie réelle (`V × K + A`, avec `V = D × 24 / 1000` L/j) et les protéines réelles (`V × G`) se calculent sur le débit arrondi, par jour et par kilo de poids ajusté. | Validée |
@@ -288,6 +288,7 @@ clinique.
 | 2026-12-13 | Demande de l'équipe relayée par [#171](https://github.com/recos-diet/recos-diet/issues/171) : bouton « Nouveau patient » | P-6 |
 | 2026-12-13 | Demande de l'équipe relayée par [#169](https://github.com/recos-diet/recos-diet/issues/169) : produit unique avec EER continue, quel que soit l'IMC | PR-3, PR-5 |
 | 2026-12-14 | Implémentation de la refonte des débits cibles ([#42](https://github.com/recos-diet/recos-diet/issues/42)) : le bouton « Nouveau patient » remet aussi la carte des débits cibles dans son état d'ouverture, choix validé par le mainteneur | P-6 |
+| 2026-12-14 | Décision de l'équipe relayée par [#50](https://github.com/recos-diet/recos-diet/issues/50) : l'état d'ouverture, rétabli par « Nouveau patient », n'a aucune information sur le patient (ni taille ni poids), tout le reste dans son état par défaut | P-2, P-6, DC-3 |
 | 2026-12-14 | Implémentation des règles de micronutriments du questionnaire du 2026-10-28 ([#46](https://github.com/recos-diet/recos-diet/issues/46)) : marqueur `replacesShared` pour la Vit. K sous anorexie, plus de retrait de la Vit. B1 sous EER continue ni d'espace finale ; mentions de B1-9 et B1-10 toujours en attente | MN-1, MN-3, MN-5, B1-1, B1-3, B1-8, B1-9 et B1-10 (dose et références), K-2, NC-3, section 6.3 ; contrôle de D-2 |
 
 ## Annexe : références citées

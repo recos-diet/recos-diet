@@ -132,17 +132,74 @@ describe('Patient', () => {
     expect(patientInfo.adjustedWeightKg).toBeCloseTo(69.05, 2);
   });
 
-  it('should return to the opening size for a new patient', () => {
+  describe('opening (P-2)', () => {
+
+    it('should open without height nor weight', () => {
+      expect(patient.heightCm).toBeUndefined();
+      expect(patient.weightKg).toBeUndefined();
+      expect(patient.bmi).toBeUndefined();
+      expect(patient.adjustedWeightKg).toBeUndefined();
+      expect(patient.isOverweight()).toBe(false);
+      expect(patient.getInfo()).toBeUndefined();
+    });
+
+    it('should publish nothing at opening', () => {
+      const openingCaptor = new EventsCaptor(PatientInfoUpdatedEvent, events);
+
+      new Patient(events);
+
+      openingCaptor.expectEventsCount(0);
+      openingCaptor.close();
+    });
+
+    [
+      {name: 'the height alone', size: {heightCm: 155}},
+      {name: 'the weight alone', size: {weightKg: 96}},
+    ].forEach(param => {
+      it(`should keep the BMI unknown and publish nothing with ${param.name}`, () => {
+        expect(patient.updateSize(param.size)).toBe(true);
+
+        expect(patient.bmi).toBeUndefined();
+        expect(patient.adjustedWeightKg).toBeUndefined();
+        expect(patient.getInfo()).toBeUndefined();
+        eventsCaptor.expectEventsCount(0);
+      });
+    });
+
+    it('should publish as soon as both the height and the weight are known', () => {
+      patient.updateSize({heightCm: 155});
+
+      patient.updateSize({weightKg: 96});
+
+      eventsCaptor.expectEventsCount(1);
+      expect(eventsCaptor.mapSingleEvent(evt => evt.patient)).toEqual(patient.getInfo());
+      expect(patient.getInfo()).toEqual({heightCm: 155, weightKg: 96, bmi: patient.bmi, adjustedWeightKg: patient.adjustedWeightKg});
+    });
+  });
+
+  it('should forget the height and the weight for a new patient (P-6)', () => {
     patient.updateSize({heightCm: 155, weightKg: 96});
 
     patient.newPatient();
 
-    expect(patient.heightCm).toBe(170);
-    expect(patient.weightKg).toBe(70);
-    expect(patient.bmi).toBeCloseTo(24.22, 2);
-    expect(patient.adjustedWeightKg).toBe(70);
+    expect(patient.heightCm).toBeUndefined();
+    expect(patient.weightKg).toBeUndefined();
+    expect(patient.bmi).toBeUndefined();
+    expect(patient.adjustedWeightKg).toBeUndefined();
+    expect(patient.getInfo()).toBeUndefined();
+    eventsCaptor.expectEventsCount(1);
+  });
+
+  it('should wait for both the height and the weight again after a new patient', () => {
+    patient.updateSize({heightCm: 155, weightKg: 96});
+    patient.newPatient();
+
+    patient.updateSize({weightKg: 80});
+    eventsCaptor.expectEventsCount(1);
+
+    patient.updateSize({heightCm: 180});
     eventsCaptor.expectEventsCount(2);
-    expect(eventsCaptor.raisedEvents[1].patient.weightKg).toBe(70);
+    expect(eventsCaptor.raisedEvents[1].patient).toEqual(expect.objectContaining({heightCm: 180, weightKg: 80}));
   });
 
   it('should publish a new patient event', () => {
@@ -155,6 +212,13 @@ describe('Patient', () => {
   });
 
   describe('invalid size', () => {
+
+    beforeEach(() => {
+      patient.updateSize({heightCm: 170, weightKg: 70});
+      eventsCaptor.close();
+      eventsCaptor = new EventsCaptor(PatientInfoUpdatedEvent, events);
+    });
+
     const invalidSizes = [
       {name: 'NaN height', size: {heightCm: NaN}},
       {name: 'NaN weight', size: {weightKg: NaN}},
@@ -171,7 +235,6 @@ describe('Patient', () => {
     invalidSizes.forEach(param => {
       it(`should ignore ${param.name}`, () => {
         const before = {height: patient.heightCm, weight: patient.weightKg, bmi: patient.bmi};
-        eventsCaptor.expectEventsCount(0);
         expect(patient.updateSize(param.size)).toBe(false);
         expect(patient.heightCm).toBe(before.height);
         expect(patient.weightKg).toBe(before.weight);

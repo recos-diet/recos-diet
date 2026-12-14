@@ -38,4 +38,8 @@ describe('FrNumberPipe', () => {
   it('should format without decimals by default', () => {
     expect(pipe.transform(267.6)).toBe('268');
   });
+
+  it('should format an unknown value as an empty text', () => {
+    expect(pipe.transform(undefined, 1)).toBe('');
+  });
 });

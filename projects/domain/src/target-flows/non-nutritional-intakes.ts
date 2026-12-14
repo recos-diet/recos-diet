@@ -104,7 +104,7 @@ interface IntakeEntry {
 /**
  * Energy brought by products that are not nutrition, such as propofol (rule DC-12 of docs/regles-recommandations.md).
  * It never changes the target flows: DailyTargetFlows adds it to the real energy of each step (DC-8).
- * Unselecting an intake clears its flow, and keeps its variant. A new patient (P-6) has no intake.
+ * Unselecting an intake clears its flow, and keeps its variant. A new patient (P-6) has no intake, and no weight yet.
  */
 export class NonNutritionalIntakes {
 
@@ -184,6 +184,7 @@ export class NonNutritionalIntakes {
   }
 
   private newPatient() {
+    this.adjustedWeightKg = undefined;
     this.entries.splice(0, this.entries.length, ...this.openingEntries());
     this.publish();
   }
