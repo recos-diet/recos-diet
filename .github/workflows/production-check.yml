@@ -1,0 +1,101 @@
+name: Production check
+
+# Every day, checks that production serves the latest GitHub release, with the clinical data of its tag
+# (.github/scripts/check-production.sh lists the checks). Needs no secret: the site is public, and the GITHUB_TOKEN reads
+# the release and the tag.
+# A failure keeps an issue open, titled as ISSUE_TITLE below: opened by the first failed run, commented by each next one,
+# closed by the first run that passes again. Run workflow (workflow_dispatch) checks at once, after a deploy for example,
+# and updates that issue the same way.
+# GitHub only runs a schedule from the default branch, and disables it after 60 days without activity on a public
+# repository: Enable workflow on its Actions page restores it.
+on:
+  schedule:
+    # 06:17 in Paris in winter, before the ward day; off the hour, when GitHub delays the schedules the most
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+# two runs at once could both open the issue
+concurrency:
+  group: production-check
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  ISSUE_TITLE: 'Production : le contrôle quotidien échoue'
+
+jobs:
+  check:
+    name: Check production
+    # not from a fork, which would check this production
+    if: github.repository == 'recos-diet/recos-diet'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      report: ${{ steps.check.outputs.report }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check production
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=0
+          bash .github/scripts/check-production.sh > report.md || status=$?
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          # a random delimiter: the report quotes what the server serves
+          delimiter=$(openssl rand -hex 16)
+          { echo "report<<$delimiter"; cat report.md; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
+          exit $status
+
+  # its own job: only it may write issues
+  report:
+    name: Report
+    needs: check
+    # a cancelled or skipped check reports nothing
+    if: ${{ always() && contains(fromJSON('["success", "failure"]'), needs.check.result) }}
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RESULT: ${{ needs.check.result }}
+      REPORT: ${{ needs.check.outputs.report }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Open, comment or close the issue
+        run: |
+          # the REST list, not gh issue list --search, whose index lags behind; pull requests excluded, since the
+          # release pull request is also opened by github-actions[bot]
+          issue=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+            --jq "map(select(.pull_request == null and .title == env.ISSUE_TITLE))[0].number // empty")
+          if [ "$RESULT" = success ]; then
+            if [ -n "$issue" ]; then
+              printf 'Le contrôle repasse : %s\n\n%s\n' "$RUN_URL" "$REPORT" > comment.md
+              gh api "repos/$GITHUB_REPOSITORY/issues/$issue/comments" -F body=@comment.md > /dev/null
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$issue" -f state=closed -f state_reason=completed > /dev/null
+              echo "Issue #$issue closed" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 0
+          fi
+          # an empty report: the check failed before the script ran (checkout...)
+          report=${REPORT:-"Le contrôle n'a pas produit de rapport : voir les logs du run."}
+          if [ -n "$issue" ]; then
+            printf 'Toujours en échec : %s\n\n%s\n' "$RUN_URL" "$report" > comment.md
+            gh api "repos/$GITHUB_REPOSITORY/issues/$issue/comments" -F body=@comment.md > /dev/null
+            echo "Issue #$issue commented" >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo 'Le contrôle quotidien de la production (`.github/workflows/production-check.yml`) échoue :'
+              echo "$RUN_URL"
+              echo
+              echo "Chaque run en échec commente cette issue, et le premier qui passe la ferme. Après un redéploiement, *Run workflow* sur la page du workflow relance le contrôle tout de suite."
+              echo
+              echo "$report"
+            } > body.md
+            issue=$(gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$ISSUE_TITLE" -F body=@body.md --jq .number)
+            echo "Issue #$issue opened" >> "$GITHUB_STEP_SUMMARY"
+          fi
