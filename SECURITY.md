@@ -1,8 +1,8 @@
 # Security policy
 
 Recos Diet is a static website: it stores no data, has no accounts and no cookies, and what you enter (weight,
-height, pathologies) never leaves your browser. What is at stake security-wise is the accuracy of the recommendations
-it displays.
+height, pathologies) never leaves your browser. Its host, IONOS, keeps visit statistics and server logs with anonymised
+IP addresses, as the « À propos » page details. What is at stake security-wise is the accuracy of the recommendations it displays.
 
 ## Reporting a vulnerability
 
