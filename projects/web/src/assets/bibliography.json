@@ -73,55 +73,61 @@
     "reference": "nice",
     "index": 14,
     "label": "NICE, National Institute for Health and Care Excellence (2017). Nutrition Support for adults : oral nutrition support, enteral tube feeding an parenteral nutrition.",
-    "url": "https://www.nice.org.uk/guidance/cg32/chapter/1-Guidance#ftn.footnote_8"
+    "url": "https://www.nice.org.uk/guidance/cg32/chapter/Recommendations#cg32-1_4_6"
   },
   {
     "reference": "sri-prev",
     "index": 15,
     "label": "Barras-Moret Anne-Catherine, Guex Esther, Coti Bertrand Pauline, Le syndrome de renutrition inapproprié : la clé du traitement est la prévention (2011).",
-    "url": "https://www.sfncm.org/images/stories/pdf_pratiquesnutrition/Barras-Moret%20NCM%202011.pdf"
+    "url": "https://doi.org/10.1016/j.nupar.2011.04.006"
   },
   {
     "reference": "pc-alcool-p376",
     "index": 16,
-    "label": "Airagnais G, Ducoutumany G, Laffy-Beaufils B, Le Faou A-L, Limousin F, La prise en charge du syndrome de sevrage de l’alcool : quelles nouveautés ? (2019). p.376"
+    "label": "Airagnais G, Ducoutumany G, Laffy-Beaufils B, Le Faou A-L, Limousin F, La prise en charge du syndrome de sevrage de l’alcool : quelles nouveautés ? (2019). p.376",
+    "url": "https://doi.org/10.1016/j.revmed.2019.02.001"
   },
   {
     "reference": "bd-pub-medocs-cernevit",
     "index": 17,
     "label": "Base de données publique des médicaments, Fiche info CERNEVIT (2020).",
-    "url": "http://base-donnees-publique.medicaments.gouv.fr/extrait.php?specid=61001031"
+    "url": "https://base-donnees-publique.medicaments.gouv.fr/medicament/61001031/extrait"
   },
   {
     "reference": "monitoring-in-cirrhosis-p927-928",
     "index": 18,
-    "label": "A.H.Koop, O Y. Mousa, L E. Pham, J.E. C-H, S.Pungpapong, A P.Keaveny, An argument for vitamin D, A and zinc monitoring in cirrhosis (2018). p.927-928"
+    "label": "A.H.Koop, O Y. Mousa, L E. Pham, J.E. C-H, S.Pungpapong, A P.Keaveny, An argument for vitamin D, A and zinc monitoring in cirrhosis (2018). p.927-928",
+    "url": "https://doi.org/10.5604/01.3001.0012.7192"
   },
   {
     "reference": "easl-cpgonicld-p14",
     "index": 19,
-    "label": "European Association for the Study of the liver (EASL), Clinical practice guideline on nutrition in chronic liver disease (2019). p.14"
+    "label": "European Association for the Study of the liver (EASL), Clinical practice guideline on nutrition in chronic liver disease (2019). p.14",
+    "url": "https://doi.org/10.1016/j.jhep.2018.06.024"
   },
   {
     "reference": "srmauozthe-p2-p5",
     "index": 20,
-    "label": "N C. Chavez-Tapia, A. Cesar-Arce, T. Barrientos-Gutiérrez, F A. Villegas-López, N. Méndez-Sanchez, M. Uribe, A systematic review and meta-analysis of the use of oral zinc in the treatment of hepatic encephalopathy (2013). p.2 et 5"
+    "label": "N C. Chavez-Tapia, A. Cesar-Arce, T. Barrientos-Gutiérrez, F A. Villegas-López, N. Méndez-Sanchez, M. Uribe, A systematic review and meta-analysis of the use of oral zinc in the treatment of hepatic encephalopathy (2013). p.2 et 5",
+    "url": "https://doi.org/10.1186/1475-2891-12-74"
   },
   {
     "reference": "md374smani",
     "index": 21,
-    "label": "Hanachi M, Dicembre M, Rives-Lange C, et al. Micronutrients Deficiencies in 374 Severely Malnourished Anorexia Nervosa Inpatients. Nutrients. 2019;11(4):792. Published 2019 Apr 5. doi:10.3390/nu11040792"
+    "label": "Hanachi M, Dicembre M, Rives-Lange C, et al. Micronutrients Deficiencies in 374 Severely Malnourished Anorexia Nervosa Inpatients. Nutrients. 2019;11(4):792. Published 2019 Apr 5. doi:10.3390/nu11040792",
+    "url": "https://doi.org/10.3390/nu11040792"
   },
   {
     "reference": "ncm-v25-p172-176",
     "index": 22,
-    "label": "Benoît Dupont, Servais Eloumou, Marie-Astrid Piquet ; Nutrition clinique et métabolisme, Volume 25, n° 3, (septembre 2011). p.172-176"
+    "label": "Benoît Dupont, Servais Eloumou, Marie-Astrid Piquet ; Nutrition clinique et métabolisme, Volume 25, n° 3, (septembre 2011). p.172-176",
+    "url": "https://doi.org/10.1016/j.nupar.2011.07.007"
   },
   {
     "reference": "ideal-body-weight-equation",
     "index": 23,
     "label": "Peterson CM, Thomas DM, Blackburn GL, Heymsfield SB. Universal equation for estimating ideal body weight and body weight at any BMI. Am J Clin Nutr 2016;103:1197-203",
-    "url": "http://refhub.elsevier.com/S0261-5614(18)32432-4/sref14"
+    "url": "https://doi.org/10.3945/ajcn.115.121178"
   },
   {
     "reference": "espen-p27",
