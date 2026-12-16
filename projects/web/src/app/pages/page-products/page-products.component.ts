@@ -22,7 +22,7 @@ import {AppService} from '../../app.service';
 import {Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {MatCard, MatCardHeader, MatCardTitle, MatCardContent} from '@angular/material/card';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
+import {IconComponent} from '../../icon/icon.component';
 import {MatDivider} from '@angular/material/list';
 import {ProductDetailComponent} from './product-detail/product-detail.component';
 import {AsyncPipe} from '@angular/common';
@@ -35,7 +35,7 @@ import {AsyncPipe} from '@angular/common';
     MatCard,
     MatCardHeader,
     MatCardTitle,
-    FaIconComponent,
+    IconComponent,
     MatDivider,
     MatCardContent,
     ProductDetailComponent,

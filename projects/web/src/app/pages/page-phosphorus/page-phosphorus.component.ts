@@ -17,13 +17,13 @@
 import {Component} from '@angular/core';
 import {faStickyNote} from '@fortawesome/free-solid-svg-icons';
 import {MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatCardSubtitle} from '@angular/material/card';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
+import {IconComponent} from '../../icon/icon.component';
 
 @Component({
   selector: 'app-page-phosphorus',
   templateUrl: './page-phosphorus.component.html',
   styleUrls: ['./page-phosphorus.component.css'],
-  imports: [MatCard, MatCardHeader, MatCardTitle, FaIconComponent, MatCardContent, MatCardSubtitle]
+  imports: [MatCard, MatCardHeader, MatCardTitle, IconComponent, MatCardContent, MatCardSubtitle]
 })
 export class PagePhosphorusComponent {
 

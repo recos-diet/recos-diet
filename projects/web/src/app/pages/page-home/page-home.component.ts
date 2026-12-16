@@ -20,7 +20,7 @@ import {PatientFormComponent} from '../../patient/patient-form/patient-form.comp
 import {NutritionFormComponent} from '../../nutrition/nutrition-form/nutrition-form.component';
 import {PathologiesComponent} from '../../pathologies/pathologies/pathologies.component';
 import {MatCard, MatCardHeader, MatCardTitle, MatCardContent} from '@angular/material/card';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
+import {IconComponent} from '../../icon/icon.component';
 import {MatDivider} from '@angular/material/list';
 import {TargetFlowsComponent} from '../../target-flows/target-flows.component';
 import {MicronutrimentsComponent} from '../../micronutriments/micronutriments.component';
@@ -36,7 +36,7 @@ import {MicronutrimentsComponent} from '../../micronutriments/micronutriments.co
     MatCard,
     MatCardHeader,
     MatCardTitle,
-    FaIconComponent,
+    IconComponent,
     MatDivider,
     MatCardContent,
     TargetFlowsComponent,

@@ -21,7 +21,7 @@
   @if ((isHandset$ | async) && !drawer.opened) {
     <div id="flyingMenu">
       <button mat-button color="primary" type="button" aria-label="Toggle sidenav" (click)="drawer.toggle()">
-        <fa-icon [icon]="faBars" aria-hidden="true"></fa-icon>&nbsp;<span>Menu</span>
+        <app-icon [icon]="faBars" aria-hidden="true"></app-icon>&nbsp;<span>Menu</span>
       </button>
     </div>
   }
@@ -34,7 +34,7 @@
       @if ((isHandset$ | async)) {
         <button mat-icon-button color="primary" type="button" aria-label="Toggle sidenav"
                 (click)="drawer.toggle()">
-          <fa-icon [icon]="faBars" aria-hidden="true"></fa-icon>
+          <app-icon [icon]="faBars" aria-hidden="true"></app-icon>
         </button>
       }
 
@@ -43,7 +43,7 @@
           <a mat-list-item [routerLink]="menu.route" routerLinkActive #rla="routerLinkActive"
              [routerLinkActiveOptions]="activeMenuOptions" [activated]="rla.isActive"
              (click)="closeDrawerIfHandset(drawer)">
-            <fa-icon [icon]="menu.icon" aria-hidden="true"></fa-icon>&nbsp;{{menu.label}}
+            <app-icon [icon]="menu.icon" aria-hidden="true"></app-icon>&nbsp;{{menu.label}}
           </a>
         }
       </mat-nav-list>

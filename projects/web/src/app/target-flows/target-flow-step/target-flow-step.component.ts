@@ -15,7 +15,7 @@
  */
 
 import {Component, computed, input} from '@angular/core';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
+import {IconComponent} from '../../icon/icon.component';
 import {faCheck, faTriangleExclamation} from '@fortawesome/free-solid-svg-icons';
 import {ProteinStatus, TargetFlowStep} from '@recos-diet/domain';
 import {formatFrNumber, FrNumberPipe} from '../../fr-number.pipe';
@@ -30,7 +30,7 @@ import {formatFrNumber, FrNumberPipe} from '../../fr-number.pipe';
   styleUrls: ['./target-flow-step.component.css'],
   // the spaces between elements keep the copied and the spoken texts apart, as in the mockup
   preserveWhitespaces: true,
-  imports: [FaIconComponent, FrNumberPipe]
+  imports: [IconComponent, FrNumberPipe]
 })
 export class TargetFlowStepComponent {
 

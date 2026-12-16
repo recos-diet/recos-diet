@@ -17,7 +17,7 @@
 <mat-expansion-panel expanded="true">
   <mat-expansion-panel-header>
     <mat-panel-title>
-      <fa-icon [icon]="faDisease" aria-hidden="true"></fa-icon>&nbsp;Pathologies
+      <app-icon [icon]="faDisease" aria-hidden="true"></app-icon>&nbsp;Pathologies
 
     </mat-panel-title>
     @if (selectedPathologies$ | async; as selectedPathologies) {
@@ -29,7 +29,7 @@
           <span>{{selectedPathologies.length}} sélectionnées</span>
         }
         @if (hasWarnings$ | async) {
-          <span>&nbsp;<fa-icon [icon]="faExclamationCircle" aria-hidden="true"></fa-icon></span>
+          <span>&nbsp;<app-icon [icon]="faExclamationCircle" aria-hidden="true"></app-icon></span>
         }
       </mat-panel-description>
     }

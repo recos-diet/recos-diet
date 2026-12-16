@@ -17,7 +17,7 @@
 import {Component} from '@angular/core';
 import {faStickyNote} from '@fortawesome/free-solid-svg-icons';
 import {MatCard, MatCardHeader, MatCardTitle, MatCardContent} from '@angular/material/card';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
+import {IconComponent} from '../../icon/icon.component';
 import {MatDivider} from '@angular/material/list';
 import {MatCheckbox} from '@angular/material/checkbox';
 import {FormsModule} from '@angular/forms';
@@ -26,7 +26,7 @@ import {FormsModule} from '@angular/forms';
   selector: 'app-page-denutrition',
   templateUrl: './page-denutrition.component.html',
   styleUrls: ['./page-denutrition.component.css'],
-  imports: [MatCard, MatCardHeader, MatCardTitle, FaIconComponent, MatDivider, MatCardContent, MatCheckbox, FormsModule]
+  imports: [MatCard, MatCardHeader, MatCardTitle, IconComponent, MatDivider, MatCardContent, MatCheckbox, FormsModule]
 })
 export class PageDenutritionComponent {
 

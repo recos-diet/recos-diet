@@ -17,7 +17,7 @@
 <mat-expansion-panel expanded="true">
   <mat-expansion-panel-header>
     <mat-panel-title>
-      <fa-icon [icon]="faUserInjured" aria-hidden="true"></fa-icon>&nbsp;Patient
+      <app-icon [icon]="faUserInjured" aria-hidden="true"></app-icon>&nbsp;Patient
     </mat-panel-title>
     <mat-panel-description>
       @if (patient.getInfo(); as info) {
@@ -87,7 +87,7 @@
     <button matButton="outlined" type="button" (click)="newPatient(patientForm)"
             matTooltip="Efface les saisies du patient courant : ni taille ni poids, aucune pathologie, nutrition entérale et son produit par défaut, débits cibles en phase 1, sans cas particulier ni apport non nutritionnel">
 
-      <fa-icon [icon]="faEraser" aria-hidden="true"></fa-icon>&nbsp;Nouveau patient
+      <app-icon [icon]="faEraser" aria-hidden="true"></app-icon>&nbsp;Nouveau patient
     </button>
   </mat-action-row>
 

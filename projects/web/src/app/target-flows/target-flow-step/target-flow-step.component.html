@@ -45,7 +45,7 @@
         <b>{{ current.proteinsPerKg | frNumber: 2 }} g/kg/j</b> <span class="muted">{{ current.proteins | frNumber: 1 }} g/j</span>
         <div>
           <span class="pill" [class.warn]="!proteinsWithinTarget()">
-            <fa-icon [icon]="proteinsWithinTarget() ? faCheck : faTriangleExclamation" aria-hidden="true"></fa-icon>
+            <app-icon [icon]="proteinsWithinTarget() ? faCheck : faTriangleExclamation" aria-hidden="true"></app-icon>
             {{ proteinStatus() }}
           </span>
         </div>
@@ -53,7 +53,7 @@
     </div>
     @if (current.excess; as excess) {
       <div class="alert">
-        <fa-icon [icon]="faTriangleExclamation" aria-hidden="true"></fa-icon>
+        <app-icon [icon]="faTriangleExclamation" aria-hidden="true"></app-icon>
         <span>
           Au-delà de la cible énergétique maximale recommandée de {{ maxEnergyPerKg() }} kcal/kg/j :
           <b>+{{ excess.energyPerKg | frNumber: 1 }} kcal/kg/j</b>

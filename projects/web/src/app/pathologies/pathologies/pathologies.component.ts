@@ -27,7 +27,7 @@ import {
   MatExpansionPanelTitle,
   MatExpansionPanelDescription
 } from '@angular/material/expansion';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
+import {IconComponent} from '../../icon/icon.component';
 import {MatCheckbox} from '@angular/material/checkbox';
 import {PathologiesWarningsComponent} from '../warnings/pathologies-warnings.component';
 import {AsyncPipe} from '@angular/common';
@@ -41,7 +41,7 @@ import {MatTooltip} from '@angular/material/tooltip';
     MatExpansionPanel,
     MatExpansionPanelHeader,
     MatExpansionPanelTitle,
-    FaIconComponent,
+    IconComponent,
     MatExpansionPanelDescription,
     MatCheckbox,
     PathologiesWarningsComponent,
