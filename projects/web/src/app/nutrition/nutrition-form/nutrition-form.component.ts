@@ -24,7 +24,7 @@ import {
   MatExpansionPanelTitle,
   MatExpansionPanelDescription
 } from '@angular/material/expansion';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
+import {IconComponent} from '../../icon/icon.component';
 import {MatFormField, MatLabel} from '@angular/material/form-field';
 import {MatSelect, MatOption, MatSelectTrigger} from '@angular/material/select';
 import {ProductWarningsComponent} from './warnings/product-warnings.component';
@@ -40,7 +40,7 @@ import {ProductIndicationsComponent} from '../product-indications/product-indica
     MatExpansionPanel,
     MatExpansionPanelHeader,
     MatExpansionPanelTitle,
-    FaIconComponent,
+    IconComponent,
     MatExpansionPanelDescription,
     MatFormField,
     MatLabel,

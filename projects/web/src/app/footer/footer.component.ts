@@ -18,13 +18,13 @@ import {Component, inject} from '@angular/core';
 import {faBalanceScale} from '@fortawesome/free-solid-svg-icons';
 import {AppService} from '../app.service';
 import {RouterLink} from '@angular/router';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
+import {IconComponent} from '../icon/icon.component';
 
 @Component({
   selector: 'app-footer',
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.css'],
-  imports: [RouterLink, FaIconComponent]
+  imports: [RouterLink, IconComponent]
 })
 export class FooterComponent {
 

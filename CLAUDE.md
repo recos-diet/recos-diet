@@ -16,7 +16,7 @@ Angular 22 workspace with two projects declared in `angular.json`:
   dependency. All clinical computation lives here. It is a `library` project with `test` and `lint` targets only:
   no build target, nothing is packaged. Its `test` target compiles the specs with the options of
   `web:build:development` (`buildTarget`), since the `unit-test` builder requires a build target.
-- `projects/web` — the Angular application (Material + FontAwesome). It imports the domain through the
+- `projects/web` — the Angular application (Material, Font Awesome icons). It imports the domain through the
   `@recos-diet/domain` alias, which `tsconfig.json` maps to the sources (`projects/domain/src/public-api.ts`).
 
 Consequence: the web app compiles the domain sources itself. No domain build is needed before `npm start` or the
@@ -76,13 +76,15 @@ single quotes (`quote_type` of `.editorconfig`) and `{X}` without inner spaces. 
 restores it, for example after an `ng update` migration that rewrote code as `{ X }`.
 
 The production build enforces an `initial` bundle budget in `angular.json` (warning 1mb, error 1.5mb) and CI runs
-it, so exceeding the error fails the pipeline. Reference measure on 2026-12-14 (Angular 22.2, `application`
-builder, domain compiled from its sources, zoneless so no `polyfills` chunk): 995.81 kB initial (main 931.73 kB,
-styles 64.08 kB), after the snackbar of the domain errors (#49) added about 18 kB (`MatSnackBar`, its container and
-theme); master was at 977.48 kB just before. A warning means the bundle drifted: find out why before raising the threshold.
-`ng build web --stats-json` writes the esbuild metafile (`dist/web/browser-stats.json`, delete it before deploying)
-that gives the bytes of each source in `main`. The `anyComponentStyle` budget (2 kB warning, 4 kB error) applies to
-the compiled styles of each component, emulated attributes included: split a component rather than raise it.
+it, so exceeding the error fails the pipeline. `@angular/build` counts 1 kB as 1,000 bytes: the warning falls at
+1,000,000 bytes, and the sizes the build prints use the same unit. A warning means the bundle drifted: find out why
+before raising the threshold. `ng build web --stats-json` writes the esbuild metafile (`dist/web/browser-stats.json`,
+delete it before deploying) that gives the bytes of each source in `main`: compare it with the metafile of an older
+commit, built in a `git worktree`, to find the sources that grew. Loading on demand (`loadComponent`, `@defer`,
+`import()`) saves little here, the pages sharing Material with the home page, and breaks long-lived tabs: the deploy
+deletes the chunks of the previous build, so a tab left open for days on the ward can no longer load them. The
+`anyComponentStyle` budget (2 kB warning, 4 kB error) applies to the compiled styles of each component, emulated
+attributes included: split a component rather than raise it.
 
 The web app builds with `@angular/build` (esbuild, Vite dev server); `outputPath.browser` is `""` so the build
 lands directly in `dist/web`, which the deploy uploads as is (with `.htaccess` and `version.json` at its root).
@@ -154,6 +156,10 @@ that hold subscriptions (`Warnings`, `Micronutriments`) expose `close()`; call i
   input or one of the template's own events. A value assigned in a `subscribe()`, `setTimeout` or DOM listener
   callback only shows up when something else refreshes the view (see `toSignal` in `AppComponent.currentRoute`).
   `AppUpdater` and `ThemeService` refresh no view: they only call `confirm()` and swap the theme `<link>`.
+- **Icons**: `<app-icon [icon]="faBars" aria-hidden="true">` (`app/icon/icon.component.ts`) draws an icon definition
+  of `@fortawesome/free-solid-svg-icons` (its path, CC BY 4.0, credited in the `3rdpartylicenses.txt` of the build)
+  with the base style of Font Awesome 7. Do not bring back `@fortawesome/angular-fontawesome`: its runtime,
+  `fontawesome-svg-core`, weighed about 100 kB of the initial bundle.
 - **`DomainService`** (`app/domain.service.ts`) exposes the built `Domain` and its sub-domains to Angular.
 - **Feature services** (`app/<feature>/<feature>.service.ts`) are the domain→RxJS bridge: seed a
   `BehaviorSubject` from the domain getter, then subscribe to the matching `...UpdatedEvent` on

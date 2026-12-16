@@ -16,13 +16,13 @@
 
 import {Component} from '@angular/core';
 import {faExclamationTriangle} from '@fortawesome/free-solid-svg-icons';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
+import {IconComponent} from '../icon/icon.component';
 
 @Component({
   selector: 'app-disclaimer',
   templateUrl: './disclaimer.component.html',
   styleUrls: ['./disclaimer.component.css'],
-  imports: [FaIconComponent]
+  imports: [IconComponent]
 })
 export class DisclaimerComponent {
 

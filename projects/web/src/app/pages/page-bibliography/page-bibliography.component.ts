@@ -23,14 +23,14 @@ import {map, tap} from 'rxjs/operators';
 import {BibliographyEntry} from '@recos-diet/domain';
 import {Verbose} from '../../../infra/utils';
 import {MatCard, MatCardHeader, MatCardTitle, MatCardContent} from '@angular/material/card';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
+import {IconComponent} from '../../icon/icon.component';
 import {MatDivider} from '@angular/material/list';
 
 @Component({
   selector: 'app-page-bibliography',
   templateUrl: './page-bibliography.component.html',
   styleUrls: ['./page-bibliography.component.css'],
-  imports: [MatCard, MatCardHeader, MatCardTitle, FaIconComponent, MatDivider, MatCardContent]
+  imports: [MatCard, MatCardHeader, MatCardTitle, IconComponent, MatDivider, MatCardContent]
 })
 export class PageBibliographyComponent implements AfterViewInit {
 

@@ -34,7 +34,7 @@ import {NoSurvey, Survey, SurveyService} from './survey/survey.service';
 import {DisclaimerComponent} from './disclaimer/disclaimer.component';
 import {MatButton, MatIconButton} from '@angular/material/button';
 import {MatNavList, MatListItem} from '@angular/material/list';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
+import {IconComponent} from './icon/icon.component';
 import {FooterComponent} from './footer/footer.component';
 import {AsyncPipe} from '@angular/common';
 
@@ -52,7 +52,7 @@ import {AsyncPipe} from '@angular/common';
     MatListItem,
     RouterLink,
     RouterLinkActive,
-    FaIconComponent,
+    IconComponent,
     MatSidenavContent,
     RouterOutlet,
     FooterComponent,

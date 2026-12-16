@@ -19,7 +19,7 @@ import {AsyncPipe} from '@angular/common';
 import {RouterLink} from '@angular/router';
 import {faQuestionCircle} from '@fortawesome/free-solid-svg-icons';
 import {MatCard, MatCardHeader, MatCardTitle, MatCardContent} from '@angular/material/card';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
+import {IconComponent} from '../../icon/icon.component';
 import {MatDivider} from '@angular/material/list';
 import {ClinicalDataInfo, ClinicalDataInfoService} from '../../clinical-data-info/clinical-data-info.service';
 
@@ -27,7 +27,7 @@ import {ClinicalDataInfo, ClinicalDataInfoService} from '../../clinical-data-inf
   selector: 'app-page-about',
   templateUrl: './page-about.component.html',
   styleUrls: ['./page-about.component.css'],
-  imports: [MatCard, MatCardHeader, MatCardTitle, FaIconComponent, MatDivider, MatCardContent, AsyncPipe, RouterLink]
+  imports: [MatCard, MatCardHeader, MatCardTitle, IconComponent, MatDivider, MatCardContent, AsyncPipe, RouterLink]
 })
 export class PageAboutComponent {
 

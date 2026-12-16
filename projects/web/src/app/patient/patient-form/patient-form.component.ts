@@ -25,7 +25,7 @@ import {
   MatExpansionPanelDescription,
   MatExpansionPanelActionRow
 } from '@angular/material/expansion';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
+import {IconComponent} from '../../icon/icon.component';
 import {FormsModule, NgForm} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MatTooltip} from '@angular/material/tooltip';
@@ -42,7 +42,7 @@ import {FrNumberPipe} from '../../fr-number.pipe';
     MatExpansionPanel,
     MatExpansionPanelHeader,
     MatExpansionPanelTitle,
-    FaIconComponent,
+    IconComponent,
     MatExpansionPanelDescription,
     FormsModule,
     MatFormField,
