@@ -16,7 +16,8 @@
     "test": "ng test domain --no-watch && ng test web --no-watch",
     "lint": "ng lint",
     "lint:domain": "ng lint domain",
-    "lint:web": "ng lint web"
+    "lint:web": "ng lint web",
+    "bundle:compare": "node scripts/bundle-compare.mjs"
   },
   "private": true,
   "engines": {
