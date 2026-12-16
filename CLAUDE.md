@@ -48,7 +48,7 @@ npm run lint                    # ng lint: every project (domain, then web)
 npm run lint:domain
 npm run lint:web
 npm run generate:version        # writes projects/web/src/version.json (gitignored) from package.json version
-npm run bundle:compare -- <ref>  # initial bundle of the checkout vs <ref>, by package (--modules, --each: by commit)
+npm run bundle:compare -- <ref>  # initial bundle of the checkout vs <ref> (bundle-budget skill)
 ```
 
 `ng build` targets a single project: always name it (`ng build web`), there is no default project.
@@ -79,13 +79,11 @@ restores it, for example after an `ng update` migration that rewrote code as `{ 
 The production build enforces an `initial` bundle budget in `angular.json` (warning 1mb, error 1.5mb) and CI runs
 it, so exceeding the error fails the pipeline. `@angular/build` counts 1 kB as 1,000 bytes: the warning falls at
 1,000,000 bytes, and the sizes the build prints use the same unit. A warning means the bundle drifted: find out why
-before raising the threshold. The `bundle-budget` skill (`.claude/skills/`) does it with
-`npm run bundle:compare -- <base>`, which compares the esbuild metafiles of the current checkout and of an older
-commit (`ng build web --stats-json` writes `dist/web/browser-stats.json`: never deploy it). Loading on demand
-(`loadComponent`, `@defer`, `import()`) saves little here, the pages sharing Material with the home page, and breaks
-long-lived tabs: the deploy deletes the chunks of the previous build, so a tab left open for days on the ward can no
-longer load them. The `anyComponentStyle` budget (2 kB warning, 4 kB error) applies to the compiled styles of each
-component, emulated attributes included: split a component rather than raise it.
+with the `bundle-budget` skill before raising the threshold. Loading on demand (`loadComponent`, `@defer`, `import()`)
+saves little here, the pages sharing Material with the home page, and breaks long-lived tabs: the deploy deletes the
+chunks of the previous build, so a tab left open for days on the ward can no longer load them. The
+`anyComponentStyle` budget (2 kB warning, 4 kB error) applies to the compiled styles of each component, emulated
+attributes included: split a component rather than raise it.
 
 The web app builds with `@angular/build` (esbuild, Vite dev server); `outputPath.browser` is `""` so the build
 lands directly in `dist/web`, which the deploy uploads as is (with `.htaccess` and `version.json` at its root).

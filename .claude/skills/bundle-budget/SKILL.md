@@ -30,7 +30,9 @@ chunks. A build takes about 45 seconds, and the base needs an `npm ci` of about 
 - `--top=<n>` shows more rows.
 
 The metafiles stay in `dist/bundle-compare/<commit>.json` (`outputs[...].inputs[...].bytesInOutput`) for a question
-the summary does not answer. Sizes are in kB of 1,000 bytes, as the budget counts them.
+the summary does not answer. Sizes are in kB of 1,000 bytes, as the budget counts them. Running
+`ng build web --stats-json` by hand leaves the metafile in `dist/web/browser-stats.json`: delete it, since the deploy
+uploads `dist/web` as is (the script moves it out).
 
 ## 2. Read the result
 
