@@ -54,7 +54,10 @@
             "assets": [
               "projects/web/src/assets",
               "projects/web/src/version.json",
-              "projects/web/src/.htaccess"
+              "projects/web/src/.htaccess",
+              "projects/web/src/_headers",
+              "projects/web/src/_redirects",
+              "projects/web/src/404.html"
             ],
             "styles": [
               "projects/web/src/theme.scss",

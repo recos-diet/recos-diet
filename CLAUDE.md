@@ -86,7 +86,8 @@ chunks of the previous build, so a tab left open for days on the ward can no lon
 attributes included: split a component rather than raise it.
 
 The web app builds with `@angular/build` (esbuild, Vite dev server); `outputPath.browser` is `""` so the build
-lands directly in `dist/web`, which the deploy uploads as is (with `.htaccess` and `version.json` at its root).
+lands directly in `dist/web`, which the deploy uploads as is (with `.htaccess`, `version.json`, and the `_headers`,
+`_redirects` and `404.html` of Cloudflare Pages at its root).
 
 ## Domain architecture (projects/domain/src)
 
@@ -250,7 +251,19 @@ Actions (`.github/workflows/`):
   `SFTP_HOST`/`SFTP_USERNAME`/`SFTP_PASSWORD` secrets and only accept deployments from `master`. Each SFTP user is
   confined to the root of its site and cannot reach the other one: the mirror targets the directory it lands in (`.`)
   and deletes there whatever the build no longer has. Production is backed up as a run artifact (30 days) before each
-  deploy. `.htaccess` in the build output provides the SPA rewrite.
+  deploy. `.htaccess` in the build output provides the SPA rewrite. A re-run uses the workflows of the run's own
+  commit: the `2.5.0` run, from before the SFTP users were confined, still looks for the old `recos-diet` folder.
+- Deployment in Y while the site moves from the IONOS hosting to Cloudflare Pages (`docs/migration-cloudflare-pages.md`,
+  runbook of the switch, rollback and end of the Y): `release.yml` also sends the same build to two Pages projects,
+  `recos-diet-staging` and `recos-diet` (production branch `master`), through `deploy-pages.yml` (`wrangler pages
+  deploy`, then a check of the production address), in a chain of its own: a failure on one host never blocks the other.
+  Its settings live on the `staging` and `production` environments only: secrets `CLOUDFLARE_API_TOKEN`,
+  `CLOUDFLARE_ACCOUNT_ID`, variable `PAGES_URL`. `_headers`, `_redirects` and `404.html` (`projects/web/src`, Pages only,
+  served as plain files by IONOS) reproduce `.htaccess`: each route of `app.routes.ts` is rewritten to the application,
+  any other url gets `404.html` (404, then the home page), so a missing bundle answers 404. Keep them aligned with
+  `.htaccess` in the same commit, a new route included: `hosting.spec.ts` compares them. `compare-sites.sh <reference>
+  <candidate>` compares two sites file by file (status, content, headers), for the staging at any time.
+  The Y ends with the IONOS hosting, by 2027-03-20 (expiry of its certificate).
 - `production-check.yml`: every day at 05:17 UTC (`schedule`) and on *Run workflow*, runs
   `.github/scripts/check-production.sh` against production: `/version.json` announces the latest GitHub release, every
   file of `projects/web/src/assets/` in its tag (listed from the tag, not by hand) is served under `/assets/` with the

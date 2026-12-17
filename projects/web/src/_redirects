@@ -1,0 +1,12 @@
+# Cloudflare Pages only (the Apache of IONOS serves this file as is): the SPA fallback of .htaccess.
+# 404.html, at the root of the build, turns off the fallback of Pages to index.html, which would also answer a missing
+# file (a bundle of a previous build, deleted by the deploy) with index.html. Each route of app.routes.ts is rewritten
+# here to the application instead; any other url gets 404.html, which leads to the home page like the '**' route.
+# A new route goes here and into _headers too: hosting.spec.ts compares both with app.routes.ts.
+/phosphorus / 200
+/sri / 200
+/denutrition / 200
+/bibliography / 200
+/products / 200
+/about / 200
+/survey / 200

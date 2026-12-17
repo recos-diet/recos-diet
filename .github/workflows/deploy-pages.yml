@@ -1,0 +1,127 @@
+name: Deploy to Cloudflare Pages
+
+# Deploys a build artifact to the production of a Cloudflare Pages project (docs/migration-cloudflare-pages.md).
+# During the move away from the IONOS hosting, release.yml runs it beside deploy.yml (SFTP), never after it: the two
+# hosts get the same build, and a failure of one never blocks the other, before the switch of the domain as after it.
+# Settings of each GitHub environment (staging, production), never of the repository: the token can edit every Pages
+# project of the account
+#   secrets   CLOUDFLARE_API_TOKEN (Account › Cloudflare Pages › Edit), CLOUDFLARE_ACCOUNT_ID
+#   variable  PAGES_URL: the production address of the project, https://<name>.pages.dev, whose name may carry a
+#             suffix that Cloudflare chose when it created the project
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+      project:
+        description: Name of the Cloudflare Pages project, whose production branch is master
+        type: string
+        required: true
+      artifact:
+        description: Name of the build artifact to deploy
+        type: string
+        required: true
+      version:
+        description: Version of the build, which /version.json of the new deployment must announce
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.environment }} (Cloudflare Pages)
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    concurrency:
+      group: deploy-pages-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PAGES_URL: ${{ vars.PAGES_URL }}
+    steps:
+      - name: Check the environment settings
+        run: |
+          missing=0
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID PAGES_URL; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is not set on the ${{ inputs.environment }} environment"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: Download the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.artifact }}
+          path: dist/web
+
+      # _headers, _redirects and 404.html make Pages behave like the .htaccess of IONOS: without them, Pages would
+      # answer a missing bundle with index.html and drop the security headers. .htaccess is for Apache only, and no
+      # other hidden file may be published
+      - name: Check what is published
+        run: |
+          for name in _headers _redirects 404.html index.html version.json; do
+            if [ ! -f "dist/web/$name" ]; then
+              echo "::error::$name is missing from the build"
+              exit 1
+            fi
+          done
+          rm dist/web/.htaccess
+          stray=$(find dist/web -name '.*' -print)
+          if [ -n "$stray" ]; then
+            echo "::error::hidden files in the build: $stray"
+            exit 1
+          fi
+
+      # wrangler 4 needs Node 22 or later. No checkout, no dependency of the repository is installed
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      # --branch=master, the production branch of the project: a deployment to any other branch would be a preview
+      - name: Deploy
+        env:
+          PROJECT: ${{ inputs.project }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -o pipefail
+          npx --yes wrangler@4.175.0 pages deploy dist/web --project-name="$PROJECT" --branch=master \
+            --commit-hash="$GITHUB_SHA" --commit-dirty=true | tee wrangler.log
+          deployment=$(grep -oE 'https://[a-z0-9-]+\.[a-z0-9-]+\.pages\.dev' wrangler.log | head -n 1)
+          echo "Deployment: $deployment, production: $PAGES_URL" >> "$GITHUB_STEP_SUMMARY"
+
+      # The production address serves the new build, with the behavior of the .htaccess: a route serves the
+      # application, a missing bundle answers 404, the security headers are there, and nothing is indexed
+      - name: Check the production address
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          site=${PAGES_URL%/}
+          failures=0
+          fail() { echo "::error::$*"; failures=$((failures + 1)); }
+          status() { curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 "$site$1"; }
+          # the production alias follows the new deployment within seconds
+          for _ in 1 2 3 4 5 6; do
+            served=$(curl --silent --max-time 30 "$site/version.json" | jq -r '.version // empty' 2>/dev/null)
+            [ "$served" = "$VERSION" ] && break
+            sleep 10
+          done
+          [ "$served" = "$VERSION" ] || fail "/version.json announces '$served' instead of '$VERSION'"
+          for path in / /phosphorus; do
+            [ "$(status "$path")" = 200 ] || fail "$path does not answer 200"
+          done
+          [ "$(status /main-ABSENT00.js)" = 404 ] || fail "a missing bundle does not answer 404"
+          headers=$(curl --silent --max-time 30 --dump-header - --output /dev/null "$site/" | tr -d '\r')
+          for header in 'strict-transport-security: max-age=' 'x-content-type-options: nosniff' \
+            'x-frame-options: SAMEORIGIN' 'cache-control: no-cache, must-revalidate' 'x-robots-tag: noindex'; do
+            printf '%s\n' "$headers" | grep -qiF "$header" || fail "/ lacks the header '$header'"
+          done
+          if printf '%s\n' "$headers" | grep -qi '^access-control-allow-origin:'; then
+            fail "/ sends Access-Control-Allow-Origin, which _headers removes"
+          fi
+          exit $((failures > 0))

@@ -105,3 +105,31 @@ jobs:
       artifact: web
       backup: true
     secrets: inherit
+
+  # Y deployment while the site moves from the IONOS hosting to Cloudflare Pages (docs/migration-cloudflare-pages.md):
+  # the same build also goes to Pages, in a chain of its own. A failure on one host never blocks the other, before the
+  # switch of the domain as after it. Removed with deploy.yml once the IONOS hosting is closed (2027-03-20 at the
+  # latest, when its certificate expires)
+  pages-staging:
+    name: Staging (Pages)
+    needs: [release-please, verify]
+    uses: ./.github/workflows/deploy-pages.yml
+    with:
+      environment: staging
+      project: recos-diet-staging
+      artifact: web
+      version: ${{ needs.release-please.outputs.version }}
+    secrets: inherit
+
+  # Pages keeps every previous deployment: a rollback is a click in the dashboard, no backup is needed
+  pages-production:
+    name: Production (Pages)
+    needs: [release-please, pages-staging]
+    if: needs.release-please.outputs.release_created == 'true'
+    uses: ./.github/workflows/deploy-pages.yml
+    with:
+      environment: production
+      project: recos-diet
+      artifact: web
+      version: ${{ needs.release-please.outputs.version }}
+    secrets: inherit
