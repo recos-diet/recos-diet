@@ -58,6 +58,17 @@ Mesurés avec `wrangler pages dev` contre le staging IONOS, sur le même build :
 - Pendant le Y, IONOS sert `/_headers`, `/_redirects` et `/404.html` en fichiers ordinaires : sans gravité, rien de
   sensible n'y figure, et il ne faut jamais rien y mettre de sensible.
 
+Sur le **domaine** (servi par Pages à travers la zone `yann-disanto.com`), un écart de plus avec l'adresse `pages.dev`,
+mesuré au passage du staging le 2026-12-17 :
+
+- **Fichiers statiques que Pages sert en `max-age=0`** (`theme-*.css`, favicons) : la zone les envoie en
+  `public, max-age=14400, must-revalidate` (réglage « Browser Cache TTL » de la zone, 4 h par défaut, commun à
+  `ultrastar`, `lotw` et l'apex : ne pas le changer pour ce site). Sans conséquence : les thèmes sont chargés avec
+  `?v=<version>`, donc une nouvelle version change leur URL ; `index.html`, les routes et les JSON restent
+  `no-cache, must-revalidate`, hors du cache de la zone (`cf-cache-status: DYNAMIC`) ; les bundles gardent leur cache
+  d'un an. `compare-sites.sh` entre le domaine et `pages.dev` signale donc 7 écarts de `Cache-Control` (4 thèmes,
+  3 favicons), et seulement ceux-là.
+
 ## Outils de vérification
 
 - `bash .github/scripts/compare-sites.sh <référence> <candidat>` : compare deux sites URL par URL (statut, SHA-256 du
@@ -73,16 +84,22 @@ un cache DNS local, forcer l'adresse avec `curl --resolve <hôte>:443:<IP>`.
 
 ## Calendrier
 
-Ce changement entre dans la `2.6.0`, en recette par l'équipe diététique sur le staging IONOS. Il ne change rien à
-l'application : trois fichiers statiques de plus dans le build, que Apache sert comme des fichiers ordinaires.
+Ce changement entre dans la `2.6.0`, en recette par l'équipe diététique. Il ne change rien à l'application : trois
+fichiers statiques de plus dans le build, que Apache sert comme des fichiers ordinaires.
 
-- **Pendant la recette** (étapes 1 à 4) : créer les projets, poser les réglages, fusionner la PR, valider le staging
-  sur son adresse `pages.dev`. Rien de cela ne touche au DNS ni aux utilisateurs.
-- **À la publication de la `2.6.0`** (étape 5) : le même run déploie la production sur IONOS et sur Pages ; valider la
-  production sur son adresse `pages.dev`.
-- **Après**, et seulement après : les bascules des domaines, staging (étape 6) puis production (étape 7). **Aucun
-  changement DNS tant que la `2.6.0` n'est pas en production sur IONOS et que `check-production.sh` ne passe pas sur
-  `https://recos-diet.yann-disanto.com`.**
+| Étape | État |
+|---|---|
+| 1 à 4 : projets, réglages, fusion (#200, #201), validation du staging sur `pages.dev` | **faites** le 2026-12-17 |
+| 6 : bascule du staging | **faite** le 2026-12-17, avant l'étape 5 (voir ci-dessous) |
+| 5 : publication de la `2.6.0`, validation de la production sur `pages.dev` | à la fin de la recette |
+| 7 : bascule de la production | après l'étape 5 |
+
+Le staging a basculé pendant la recette, sur décision de Yann : la règle « aucun changement DNS avant la `2.6.0` »
+protégeait la production et la recette. Le staging n'est pas le service hospitalier, et basculer tôt fait tourner la
+recette de la `2.6.0` sur Pages, c'est-à-dire sur l'hôte de la future production, avec IONOS en retour arrière.
+
+**La production ne bascule pas tant que la `2.6.0` n'est pas déployée sur IONOS, que `check-production.sh` ne passe
+pas sur `https://recos-diet.yann-disanto.com` et que la production `pages.dev` n'est pas validée (étape 5).**
 
 ## Préalable : le déploiement IONOS
 
@@ -91,8 +108,8 @@ dossier `SFTP_DEST` (`/recos-diet`) alors que l'utilisateur SFTP de production e
 (`mirror: Access failed: No such file (/recos-diet)` dans « Back up the deployed site »). Corrigé sur `master` le
 2026-12-13 (`67b4951`) ; le staging se déploie depuis sans erreur. La `2.6.0` sera le premier déploiement de production
 avec le `deploy.yml` corrigé : surveiller son job « Production ». Une relance des jobs du run de la `2.5.0` échouerait de
-nouveau (un run rejoue les workflows de son propre commit). La variable d'environnement `SFTP_DEST` ne sert plus : la
-supprimer de l'environnement `production` (et de `staging` si elle y est).
+nouveau (un run rejoue les workflows de son propre commit). La variable d'environnement `SFTP_DEST` ne sert plus :
+elle a été supprimée des environnements.
 
 ## Étape 1 — Créer les deux projets Pages (Yann)
 
@@ -112,6 +129,8 @@ npx --yes wrangler@4.175.0 logout
 Relever l'adresse `pages.dev` attribuée à chaque projet : les noms sont uniques au monde, Cloudflare ajoute un suffixe
 si le nom est pris (`ultrastar-ag7`, `lotw-aop`). Les noms de projet, eux, restent `recos-diet-staging` et `recos-diet`
 (ceux de `release.yml`).
+
+*Fait le 2026-12-17, sans suffixe : `https://recos-diet-staging.pages.dev` et `https://recos-diet.pages.dev`.*
 
 ## Étape 2 — Jeton et réglages des environnements GitHub (Yann)
 
@@ -155,6 +174,11 @@ curl -sI <PAGES_URL du staging>/ | grep -i x-robots-tag
 
 Chaque commit fusionné pendant la recette redéploie les deux staging : refaire la comparaison de temps en temps.
 
+*Fait le 2026-12-17 (`2.6.0-rc.27`) : « Les deux sites servent la même chose », thèmes compris, et passage dans le
+navigateur sans anomalie. Depuis la bascule du staging (étape 6), `recos-diet-staging.yann-disanto.com` est servi par
+Pages : cette commande compare alors Pages à lui-même à travers la zone (voir l'étape 6), et le staging IONOS n'a plus
+de nom pour être comparé.*
+
 ## Étape 5 — Publier la `2.6.0` et valider la production sur `pages.dev`
 
 Une fois la recette validée, fusionner la PR de release `2.6.0` (approuver d'abord les runs de son dernier commit). Le
@@ -171,10 +195,14 @@ Les trois doivent passer. Même passage dans le navigateur qu'à l'étape 4.
 
 ## Étape 6 — Basculer le staging
 
-Seulement une fois l'étape 5 passée. Dans Cloudflare › Workers & Pages › `recos-diet-staging` ›
-Custom domains › *Set up a custom domain* : `recos-diet-staging.yann-disanto.com`. Cloudflare remplace **exactement**
-l'A et l'AAAA de `recos-diet-staging` par un CNAME « Proxied » vers l'adresse `pages.dev` ; vérifier dans DNS › Records
-que rien d'autre n'a bougé (`recos-diet`, `home`, `lotw`, `ultrastar`). Attendre le statut « Active ».
+*Faite le 2026-12-17 vers 17 h 30 UTC, avant l'étape 5 (voir « Calendrier »), en prévenant l'équipe en recette.
+Cloudflare a remplacé l'A `217.160.0.196` et l'AAAA `2001:8d8:100f:f000::2f5`, rien d'autre ; « Active » en quelques
+minutes ; toutes les vérifications ci-dessous passées.*
+
+Dans Cloudflare › Workers & Pages › `recos-diet-staging` › Custom domains › *Set up a custom domain* :
+`recos-diet-staging.yann-disanto.com`. Cloudflare remplace **exactement** l'A et l'AAAA de `recos-diet-staging` par
+un CNAME « Proxied » vers l'adresse `pages.dev` ; vérifier dans DNS › Records que rien d'autre n'a bougé
+(`recos-diet`, `home`, `lotw`, `ultrastar`). Attendre le statut « Active ».
 
 Vérifier :
 
@@ -183,9 +211,17 @@ nslookup recos-diet-staging.yann-disanto.com braelyn.ns.cloudflare.com
 curl -sI https://recos-diet-staging.yann-disanto.com/ | grep -iE '^(server|x-robots-tag|strict-transport)'
 ```
 
-Attendu : des IP Cloudflare, `Server: cloudflare`, HSTS, **pas** de `X-Robots-Tag`. Puis `compare-sites.sh` du
-domaine contre l'adresse `pages.dev` (même déploiement : tout doit être identique, `noindex` excepté), et un passage
-dans le navigateur. Laisser le staging tourner ainsi au moins quelques jours avant la production.
+Attendu : des IP Cloudflare, `Server: cloudflare`, HSTS, **pas** de `X-Robots-Tag`, et `http://` en 301 vers
+`https://`. Puis :
+
+```bash
+bash .github/scripts/compare-sites.sh <PAGES_URL du staging> https://recos-diet-staging.yann-disanto.com
+```
+
+Même déploiement des deux côtés : statuts et contenus identiques, `noindex` sur `pages.dev` seulement, et exactement
+les 7 écarts de `Cache-Control` que pose la zone (thèmes et favicons, voir « Écarts connus ») ; tout autre écart est à
+comprendre avant d'aller plus loin. Enfin, un passage dans le navigateur. Laisser le staging tourner ainsi au moins
+quelques jours avant la production.
 
 ## Étape 7 — Basculer la production
 
@@ -200,10 +236,12 @@ Même geste qu'à l'étape 6, sur le projet `recos-diet` et `recos-diet.yann-dis
 nslookup recos-diet.yann-disanto.com braelyn.ns.cloudflare.com
 curl -sI https://recos-diet.yann-disanto.com/ | grep -iE '^(server|x-robots-tag|strict-transport)'
 bash .github/scripts/check-production.sh
+bash .github/scripts/compare-sites.sh <PAGES_URL de la production> https://recos-diet.yann-disanto.com
 gh workflow run production-check.yml
 ```
 
-Attendu : IP Cloudflare, `Server: cloudflare`, pas de `noindex`, contrôle vert. Ouvrir le site dans un navigateur
+Attendu : IP Cloudflare, `Server: cloudflare`, pas de `noindex`, contrôles verts, et la comparaison limitée aux
+7 écarts de `Cache-Control` de la zone, comme pour le staging. Ouvrir le site dans un navigateur
 (rechargement forcé) et faire un calcul complet. Le contrôle quotidien (`production-check.yml`) suit ensuite le
 domaine sans changement.
 
