@@ -1,0 +1,53 @@
+# Cloudflare Pages only (the Apache of IONOS serves this file as is): the headers of .htaccess, kept identical while
+# both hosts serve the site. A change of one goes into the other in the same commit (hosting.spec.ts compares them).
+# A request inherits the headers of every rule it matches, in the order of this file, and a header set by two rules
+# gets both values joined with a comma: a rule that changes a header set above detaches it first (`! <name>`).
+
+/*
+  # Pages adds it by default, Apache does not
+  ! Access-Control-Allow-Origin
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  # A short max-age while the hosting changes: a browser refuses HTTP for the whole duration, there is no going back
+  # before it expires. Same value as .htaccess
+  Strict-Transport-Security: max-age=86400
+
+# A stale index.html would reference the bundles of a previous build, deleted by the deploy: revalidate it on every
+# load, like the JSON data (version.json, assets/*.json). The routes of _redirects serve index.html: Pages matches
+# these rules against the requested url, not the file served
+/
+  Cache-Control: no-cache, must-revalidate
+/phosphorus
+  Cache-Control: no-cache, must-revalidate
+/sri
+  Cache-Control: no-cache, must-revalidate
+/denutrition
+  Cache-Control: no-cache, must-revalidate
+/bibliography
+  Cache-Control: no-cache, must-revalidate
+/products
+  Cache-Control: no-cache, must-revalidate
+/about
+  Cache-Control: no-cache, must-revalidate
+/survey
+  Cache-Control: no-cache, must-revalidate
+/*.json
+  Cache-Control: no-cache, must-revalidate
+
+# The bundles and the theme SVGs are named <name>-<hash of 8 characters>: a new content gets a new url.
+# theme-<name>.css are not hashed and stay out: ThemeService renews their url with ?v=<version>
+/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/styles-*.css
+  Cache-Control: public, max-age=31536000, immutable
+/media/*.svg
+  Cache-Control: public, max-age=31536000, immutable
+
+# Keep the *.pages.dev addresses (production, branches and deployments) out of search engines; the custom domains do
+# not match these rules
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
