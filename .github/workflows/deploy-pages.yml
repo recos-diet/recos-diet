@@ -102,26 +102,38 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           site=${PAGES_URL%/}
-          failures=0
-          fail() { echo "::error::$*"; failures=$((failures + 1)); }
+          failures=()
+          fail() { failures+=("$*"); }
           status() { curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 "$site$1"; }
-          # the production alias follows the new deployment within seconds
-          for _ in 1 2 3 4 5 6; do
+          check() {
+            failures=()
             served=$(curl --silent --max-time 30 "$site/version.json" | jq -r '.version // empty' 2>/dev/null)
-            [ "$served" = "$VERSION" ] && break
+            [ "$served" = "$VERSION" ] || fail "/version.json announces '$served' instead of '$VERSION'"
+            for path in / /phosphorus; do
+              [ "$(status "$path")" = 200 ] || fail "$path does not answer 200"
+            done
+            [ "$(status /main-ABSENT00.js)" = 404 ] || fail "a missing bundle does not answer 404"
+            headers=$(curl --silent --max-time 30 --dump-header - --output /dev/null "$site/" | tr -d '\r')
+            for header in 'strict-transport-security: max-age=' 'x-content-type-options: nosniff' \
+              'x-frame-options: SAMEORIGIN' 'cache-control: no-cache, must-revalidate' 'x-robots-tag: noindex'; do
+              printf '%s\n' "$headers" | grep -qiF "$header" || fail "/ lacks the header '$header'"
+            done
+            if printf '%s\n' "$headers" | grep -qi '^access-control-allow-origin:'; then
+              fail "/ sends Access-Control-Allow-Origin, which _headers removes"
+            fi
+          }
+          # The production alias follows the new deployment within seconds, and the rules of _headers may come a
+          # few seconds after its files: the first deployment of recos-diet-staging served the new /version.json
+          # without the headers of _headers. Check again until it all holds, and report the last attempt only
+          for attempt in 1 2 3 4 5 6 7 8 9; do
+            check
+            if [ ${#failures[@]} -eq 0 ]; then
+              echo "The production address serves $VERSION as expected (attempt $attempt)"
+              exit 0
+            fi
             sleep 10
           done
-          [ "$served" = "$VERSION" ] || fail "/version.json announces '$served' instead of '$VERSION'"
-          for path in / /phosphorus; do
-            [ "$(status "$path")" = 200 ] || fail "$path does not answer 200"
+          for failure in "${failures[@]}"; do
+            echo "::error::$failure"
           done
-          [ "$(status /main-ABSENT00.js)" = 404 ] || fail "a missing bundle does not answer 404"
-          headers=$(curl --silent --max-time 30 --dump-header - --output /dev/null "$site/" | tr -d '\r')
-          for header in 'strict-transport-security: max-age=' 'x-content-type-options: nosniff' \
-            'x-frame-options: SAMEORIGIN' 'cache-control: no-cache, must-revalidate' 'x-robots-tag: noindex'; do
-            printf '%s\n' "$headers" | grep -qiF "$header" || fail "/ lacks the header '$header'"
-          done
-          if printf '%s\n' "$headers" | grep -qi '^access-control-allow-origin:'; then
-            fail "/ sends Access-Control-Allow-Origin, which _headers removes"
-          fi
-          exit $((failures > 0))
+          exit 1
