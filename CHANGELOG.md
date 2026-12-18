@@ -1,5 +1,41 @@
 # Changelog
 
+## [2.6.0](https://github.com/recos-diet/recos-diet/compare/2.5.0...2.6.0) (2026-12-17)
+
+
+### Features
+
+* **about:** date de dernière validation des recommandations par l'équipe diététique ([#80](https://github.com/recos-diet/recos-diet/issues/80)) ([#193](https://github.com/recos-diet/recos-diet/issues/193)) ([c032234](https://github.com/recos-diet/recos-diet/commit/c032234af3d1be4ad22ab332382e0afcdfed7eec))
+* **pathologies:** infobulle expliquant pourquoi une pathologie ne peut pas être cochée ([#182](https://github.com/recos-diet/recos-diet/issues/182)) ([0d09d51](https://github.com/recos-diet/recos-diet/commit/0d09d51fae1d807f35a335c9ac59b8d42bdcf021))
+* **pathologies:** l'anorexie mentale exclut les autres pathologies ([#177](https://github.com/recos-diet/recos-diet/issues/177)) ([9b8c33a](https://github.com/recos-diet/recos-diet/commit/9b8c33adac7be191934ce6f6445a422e407195a3))
+* **patient:** bouton « Nouveau patient » qui remet le site à l'état d'ouverture ([#178](https://github.com/recos-diet/recos-diet/issues/178)) ([e57cabf](https://github.com/recos-diet/recos-diet/commit/e57cabf877aceeccb607f62de4569b7e96f23a21))
+* **patient:** état d'ouverture sans taille ni poids ([#50](https://github.com/recos-diet/recos-diet/issues/50)) ([#189](https://github.com/recos-diet/recos-diet/issues/189)) ([265223c](https://github.com/recos-diet/recos-diet/commit/265223c90841b642f1c583a7a4d95138f3ef27f2))
+* **products:** afficher les indications des produits ([#179](https://github.com/recos-diet/recos-diet/issues/179)) ([a80103b](https://github.com/recos-diet/recos-diet/commit/a80103b4e88352e2f0032afd3cfae6518d6da11d))
+* **products:** produit unique avec EER continue, quel que soit l'IMC ([#181](https://github.com/recos-diet/recos-diet/issues/181)) ([1b3a0f4](https://github.com/recos-diet/recos-diet/commit/1b3a0f4de436082cc751a7a7ffcbce1ffd93b429))
+* **target-flows:** débits cibles par phase et apports non nutritionnels ([#183](https://github.com/recos-diet/recos-diet/issues/183)) ([c490799](https://github.com/recos-diet/recos-diet/commit/c490799bf988f73c099a65246c0defb71354664e))
+* **theme:** thème été du 21 juin au 31 août ([#180](https://github.com/recos-diet/recos-diet/issues/180)) ([2691557](https://github.com/recos-diet/recos-diet/commit/2691557eb54ffe81ccc8e20e571e56b6a9f65b74))
+
+
+### Bug Fixes
+
+* **about:** retire le nom de l'outil WebStat de la section confidentialité ([#197](https://github.com/recos-diet/recos-diet/issues/197)) ([3efd791](https://github.com/recos-diet/recos-diet/commit/3efd7911fbf060bb88dc574bc8f59933166bda8a))
+* **about:** retire le pixel PayPal et informe de la mesure d'audience IONOS WebStat ([#196](https://github.com/recos-diet/recos-diet/issues/196)) ([a27faff](https://github.com/recos-diet/recos-diet/commit/a27faffea5c5e9a97e4d86813751f465842fccc3))
+* **data:** ordonner les produits de la liste déroulante ([9c7234a](https://github.com/recos-diet/recos-diet/commit/9c7234a6790b8b0dbc70198a645b3cc22eb54d92)), closes [#164](https://github.com/recos-diet/recos-diet/issues/164)
+* **data:** produit parentéral SMOFKABIVEN E, avec électrolytes ([#190](https://github.com/recos-diet/recos-diet/issues/190)) ([cf89d13](https://github.com/recos-diet/recos-diet/commit/cf89d13e2b0edba72ad5e6106471920e6bdb7653)), closes [#163](https://github.com/recos-diet/recos-diet/issues/163)
+* **data:** réparer les liens de la bibliographie et lier les articles par leur DOI ([#199](https://github.com/recos-diet/recos-diet/issues/199)) ([1a7da40](https://github.com/recos-diet/recos-diet/commit/1a7da40c6845fe45d55a95b1b51eba33d80d5e7f)), closes [#191](https://github.com/recos-diet/recos-diet/issues/191)
+* **data:** valider les JSON cliniques par schéma et cohérence croisée, quantités en nombres ([#53](https://github.com/recos-diet/recos-diet/issues/53)) ([#194](https://github.com/recos-diet/recos-diet/issues/194)) ([6f181a5](https://github.com/recos-diet/recos-diet/commit/6f181a5822c2f20018249f6df568086ea9d3aa3e))
+* **domain:** isoler chaque consommateur du bus d'événements, erreur signalée par une snackbar ([#49](https://github.com/recos-diet/recos-diet/issues/49)) ([#192](https://github.com/recos-diet/recos-diet/issues/192)) ([93e6ef5](https://github.com/recos-diet/recos-diet/commit/93e6ef511737d614c8e0e5b3bf0e37b4a7731c49))
+* **hosting:** déployer aussi sur Cloudflare Pages, en Y avec IONOS ([#200](https://github.com/recos-diet/recos-diet/issues/200)) ([94dce60](https://github.com/recos-diet/recos-diet/commit/94dce605934296dc267c0d37f3d2f5d81a1c4f60))
+* **micronutriments:** marqueur explicite de remplacement de la reco générale, Vit. B1 à 500 mg/jour sous EER + SRI ou OH ([#187](https://github.com/recos-diet/recos-diet/issues/187)) ([0217b76](https://github.com/recos-diet/recos-diet/commit/0217b76a56c0c2b4a5f5cbf9746768253645535c))
+* **pages:** code mort de la page Phosphore, coquille et source NICE de la page SRI ([#185](https://github.com/recos-diet/recos-diet/issues/185)) ([e21ea5b](https://github.com/recos-diet/recos-diet/commit/e21ea5b6f46cf1cb110a9f0f4ae876bc894fc2ce))
+* **products:** revenir au produit par défaut quand une restriction disparaît ([0606849](https://github.com/recos-diet/recos-diet/commit/0606849ab28b1c2d38cd155dca0b39e5e7a4892a)), closes [#167](https://github.com/recos-diet/recos-diet/issues/167)
+* **ui:** nombres à la française dans le panneau Patient et la page Produits ([#184](https://github.com/recos-diet/recos-diet/issues/184)) ([5a4bab8](https://github.com/recos-diet/recos-diet/commit/5a4bab87e1d699e292c4829b91af1c52e99b833c))
+
+
+### Performance Improvements
+
+* **icons:** dessiner les icônes sans le runtime de Font Awesome, bundle initial de 998 à 901 kB ([#198](https://github.com/recos-diet/recos-diet/issues/198)) ([3a2fdcb](https://github.com/recos-diet/recos-diet/commit/3a2fdcb34439c6c3b5f0b2197712a4b5869f4e02))
+
 ## [2.5.0](https://github.com/recos-diet/recos-diet/compare/2.4.2...2.5.0) (2026-12-07)
 
 
