@@ -155,7 +155,8 @@ that hold subscriptions (`Warnings`, `Micronutriments`) expose `close()`; call i
   zoneless (no zone.js, no `polyfills`): anything the template shows must come from an `async` pipe, a signal, an
   input or one of the template's own events. A value assigned in a `subscribe()`, `setTimeout` or DOM listener
   callback only shows up when something else refreshes the view (see `toSignal` in `AppComponent.currentRoute`).
-  `AppUpdater` and `ThemeService` refresh no view: they only call `confirm()` and swap the theme `<link>`.
+  `AppUpdater` opens a non-blocking snackbar without replacing a domain error. Only its action reloads the page.
+  `ThemeService` swaps the theme `<link>`.
 - **Icons**: `<app-icon [icon]="faBars" aria-hidden="true">` (`app/icon/icon.component.ts`) draws an icon definition
   of `@fortawesome/free-solid-svg-icons` (its path, CC BY 4.0, credited in the `3rdpartylicenses.txt` of the build)
   with the base style of Font Awesome 7. Do not bring back `@fortawesome/angular-fontawesome`: its runtime,

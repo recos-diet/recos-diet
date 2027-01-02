@@ -20,16 +20,15 @@ import {Observable} from 'rxjs';
 import {finalize} from 'rxjs/operators';
 import {environment} from '../environments/environment';
 import {Verbose} from '../infra/utils';
-
-// Chrome closes the dialog of a tab that is switched from, and confirm() then returns false as for a refusal. The page
-// only learns it is hidden right after: the answer counts as a refusal if the tab is still visible after this delay
-export const dismissalCheckDelay = 1000;
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {DomainErrorService} from './domain-error.service';
 
 export class AppUpdater {
 
   private checkForUpdateIntervalId: number | null = null;
   private checkingForUpdate = false;
   private lastWarningTimestamp = 0;
+  private warningOpen = false;
   // the same function each time: start() registers it only once however many times it runs, and stop() removes it
   private readonly checkOnTabReturn = () => {
     if (document.visibilityState === 'visible') {
@@ -37,7 +36,9 @@ export class AppUpdater {
     }
   };
 
-  constructor(private app: AppService, private http: HttpClient) {
+  constructor(private app: AppService, private http: HttpClient,
+              private snackBar: MatSnackBar, private domainErrors: DomainErrorService,
+              private page: Pick<Location, 'reload'>) {
   }
 
   start() {
@@ -62,8 +63,6 @@ export class AppUpdater {
   }
 
   private checkAppUpdate() {
-    // Chrome shows no confirm() called from a background tab, it returns false at once: a hidden tab checks when it
-    // comes back to the foreground
     if (document.visibilityState !== 'visible' || this.checkingForUpdate || this.userAlreadyNotified()) {
       return;
     }
@@ -80,7 +79,7 @@ export class AppUpdater {
 
   private userAlreadyNotified() {
     const elapsedFromLastWarning = new Date().getTime() - this.lastWarningTimestamp;
-    return elapsedFromLastWarning < environment.updateWarningSleep;
+    return this.warningOpen || elapsedFromLastWarning < environment.updateWarningSleep;
   }
 
   private requestLatestOnlineVersion(): Observable<VersionInfo> {
@@ -98,16 +97,19 @@ export class AppUpdater {
       if (document.visibilityState !== 'visible') {
         return;
       }
-      if (confirm('Une nouvelle version du site a été publiée, il est nécessaire de rafraîchir la page. Voulez-vous rafraîchir maintenant ?')) {
-        location.reload();
-      } else {
-        window.setTimeout(() => {
-          // a dialog closed by switching tabs was not answered: it does not put the reminders to sleep
-          if (document.visibilityState === 'visible') {
-            this.lastWarningTimestamp = new Date().getTime();
-          }
-        }, dismissalCheckDelay);
+      // Material shows only one snackbar. A version reminder must never dismiss a domain error.
+      if (this.domainErrors.isShowingError) {
+        return;
       }
+      const warning = this.snackBar.open(
+        'Une nouvelle version est disponible. Recharger réinitialisera la saisie en cours.',
+        'Recharger', {duration: 60_000, politeness: 'polite'});
+      this.warningOpen = true;
+      warning.onAction().subscribe(() => this.page.reload());
+      warning.afterDismissed().subscribe(() => {
+        this.warningOpen = false;
+        this.lastWarningTimestamp = Date.now();
+      });
     }
   }
 }

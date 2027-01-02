@@ -21,6 +21,8 @@ import {map} from 'rxjs/operators';
 import {environment} from '../environments/environment';
 import {HttpClient} from '@angular/common/http';
 import {AppUpdater} from './app.updater';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {DomainErrorService} from './domain-error.service';
 
 @Injectable({
   providedIn: 'root'
@@ -37,7 +39,7 @@ export class AppService {
 
     this.isHandset$ = breakpointObserver.observe(Breakpoints.Handset).pipe(map(result => result.matches));
     if (environment.production) {
-      new AppUpdater(this, http).start();
+      new AppUpdater(this, http, inject(MatSnackBar), inject(DomainErrorService), location).start();
     }
   }
 
