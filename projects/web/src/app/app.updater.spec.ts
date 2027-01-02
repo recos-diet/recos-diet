@@ -14,32 +14,41 @@
  * limitations under the License.
  */
 
-import type {MockInstance} from 'vitest';
+import type {Mock} from 'vitest';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {Subject} from 'rxjs';
+import {DomainErrorService} from './domain-error.service';
 import {TestBed} from '@angular/core/testing';
 import {HttpClient, HttpRequest, provideHttpClient} from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 import {environment} from '../environments/environment';
 import {AppService} from './app.service';
-import {AppUpdater, dismissalCheckDelay} from './app.updater';
+import {AppUpdater} from './app.updater';
 
 describe('AppUpdater', () => {
   const runningVersion = '2.3.1';
   let httpTesting: HttpTestingController;
-  let confirmSpy: MockInstance<typeof window.confirm>;
+  let open: Mock;
+  let reload: Mock;
+  let action: Subject<void>;
+  let dismissed: Subject<void>;
   let updater: AppUpdater;
   // the real visibility of the test page depends on where it runs (jsdom, a browser tab hidden behind another window)
   let tabVisibility: DocumentVisibilityState;
 
   beforeEach(() => {
+    action = new Subject<void>();
+    dismissed = new Subject<void>();
+    open = vi.fn().mockReturnValue({onAction: () => action, afterDismissed: () => dismissed});
+    reload = vi.fn();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()]
+      providers: [provideHttpClient(), provideHttpClientTesting(), {provide: MatSnackBar, useValue: {open}}]
     });
     httpTesting = TestBed.inject(HttpTestingController);
-    // declining the refresh keeps the test page from reloading
-    confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
     tabVisibility = 'visible';
     vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => tabVisibility);
-    updater = new AppUpdater({version: runningVersion} as AppService, TestBed.inject(HttpClient));
+    updater = new AppUpdater({version: runningVersion} as AppService, TestBed.inject(HttpClient),
+      TestBed.inject(MatSnackBar), TestBed.inject(DomainErrorService), {reload});
     vi.useFakeTimers();
   });
 
@@ -72,14 +81,21 @@ describe('AppUpdater', () => {
     updater.start();
     expectVersionRequest().flush({version: runningVersion});
 
-    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(open).not.toHaveBeenCalled();
   });
 
-  it('should ask to refresh when a new version is online', () => {
+  it('should warn about lost input and reload only on the action', () => {
     updater.start();
     expectVersionRequest().flush({version: '2.4.0'});
 
-    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledExactlyOnceWith(
+      'Une nouvelle version est disponible. Recharger réinitialisera la saisie en cours.',
+      'Recharger', {duration: 60_000, politeness: 'polite'});
+    expect(reload).not.toHaveBeenCalled();
+
+    action.next();
+
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it('should not check for updates while the tab is hidden', () => {
@@ -98,7 +114,7 @@ describe('AppUpdater', () => {
     changeTabVisibility('visible');
     expectVersionRequest().flush({version: '2.4.0'});
 
-    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   it('should ask to refresh once back to the foreground when the tab was hidden during the check', () => {
@@ -106,40 +122,47 @@ describe('AppUpdater', () => {
     const check = expectVersionRequest();
     tabVisibility = 'hidden';
     check.flush({version: '2.4.0'});
-    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(open).not.toHaveBeenCalled();
 
     changeTabVisibility('visible');
     expectVersionRequest().flush({version: '2.4.0'});
 
-    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
-  it('should ask again when the tab comes back after its dialog was closed by switching tabs', () => {
-    // the page only learns it is hidden after confirm() has returned
-    confirmSpy.mockImplementation(() => {
-      window.setTimeout(() => changeTabVisibility('hidden'));
-      return false;
-    });
+  it('should keep a single notification across checks and tab switches', () => {
     updater.start();
     expectVersionRequest().flush({version: '2.4.0'});
-    vi.advanceTimersByTime(dismissalCheckDelay);
-
-    changeTabVisibility('visible');
-    expectVersionRequest().flush({version: '2.4.0'});
-
-    expect(confirmSpy).toHaveBeenCalledTimes(2);
-  });
-
-  it('should not ask again for a while after a refusal', () => {
-    updater.start();
-    expectVersionRequest().flush({version: '2.4.0'});
-    vi.advanceTimersByTime(dismissalCheckDelay);
-
     changeTabVisibility('hidden');
     changeTabVisibility('visible');
-    vi.advanceTimersByTime(environment.appUpdateCheckDelay);
+    vi.advanceTimersByTime(environment.updateWarningSleep);
 
-    expect(httpTesting.match(isVersionRequest).length).toBe(0);
-    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('should delay reminders from dismissal without reloading the page', () => {
+    updater.start();
+    expectVersionRequest().flush({version: '2.4.0'});
+    vi.advanceTimersByTime(environment.appUpdateCheckDelay);
+    dismissed.next();
+
+    vi.advanceTimersByTime(environment.updateWarningSleep - 1);
+    expect(httpTesting.match(isVersionRequest)).toHaveLength(0);
+    expect(reload).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1);
+    expectVersionRequest().flush({version: '2.4.0'});
+    expect(open).toHaveBeenCalledTimes(2);
+  });
+
+  it('should not replace a domain error reported while the version request was pending', () => {
+    updater.start();
+    const check = expectVersionRequest();
+    TestBed.inject(DomainErrorService).consumerFailed();
+    check.flush({version: '2.4.0'});
+
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(reload).not.toHaveBeenCalled();
   });
 });

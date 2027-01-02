@@ -38,6 +38,10 @@ export class DomainErrorService {
   // one change can make several consumers fail: one message is enough
   private openedSnackBar?: MatSnackBarRef<TextOnlySnackBar>;
 
+  get isShowingError(): boolean {
+    return !!this.openedSnackBar;
+  }
+
   consumerFailed(): void {
     if (this.openedSnackBar) {
       return;
